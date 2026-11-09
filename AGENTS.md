@@ -23,6 +23,8 @@ Run throwaway verification in `.scratchpad/`, the session-local scratch, never e
 
 **Output is complete and ready for review when:** a single branch, one commit per iteration plus corresponding handover, type prefix per the [`git-discipline`](workflow/coding-agent/skills/git-discipline/SKILL.md) skill. Intermediate `wip:` and correction commits during the iteration are free-form; `wip:` commits squash into the delivery commit at iteration end. Only the delivery commit at iteration end is subject to format enforcement.
 
+**Makefile targets are the operator's.** `scripts/templates/Makefile.template` is the operator's curated alias table: do not add, rename or remove a target, and do not add another Makefile template, unless the operator asks. A change that needs an invocation adds a script and states the command in the document that uses it, or asks the operator for the alias.
+
 ## Collaboration Protocol
 
 These principles are stable. The operating workflow and policy documents are their realisations -- they will evolve; the principles do not.
