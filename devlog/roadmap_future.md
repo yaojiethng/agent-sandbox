@@ -96,6 +96,7 @@ Umbrella for the multi-agent milestones: coordinated dispatch of multiple task b
 - [ ] Implement automated SOP enforcement scripts covering agent lifecycle, output handling, and secrets
 - [ ] Enforce allowed file and task constraints at dispatch time (builds on M4.1 metadata)
 - [ ] Validate agent outputs against constraints before branch merge
+- [ ] Give a dispatched worker its own process scope, so it cannot signal the operator's process. Candidates: a pid namespace, a second container, or an image-level uid split. Measured 2026-11-06 in the serve container: uid 1000, `CapEff` 0, `Seccomp` 2, every `unshare` variant refused with EPERM, and no docker socket -- so in that container the protection is the brief alone, and a worker with the same uid can signal the door.
 
 ---
 
