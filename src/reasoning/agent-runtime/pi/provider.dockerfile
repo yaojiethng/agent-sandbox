@@ -12,6 +12,9 @@ ARG HOST_GID=1000
 COPY src/libs/                                          /opt/sandbox/lib/
 COPY src/reasoning/entrypoint.sh                        /opt/sandbox/bin/provider-entrypoint.sh
 COPY src/reasoning/agent-runtime/pi/preflight.sh            /opt/sandbox/bin/provider-preflight.sh
+COPY workflow/tg-bridge/code/telegram-bridge.mjs        /opt/sandbox/bin/telegram-bridge.mjs
+COPY workflow/tg-bridge/code/pi-supervise.mjs           /opt/sandbox/bin/pi-supervise.mjs
+COPY workflow/tg-bridge/code/tg-control.mjs             /opt/sandbox/bin/tg-control.mjs
 COPY src/reasoning/agent/skills/                        /opt/workflow/agent/skills/
 COPY src/reasoning/agent/prompts/                       /opt/workflow/agent/prompts/
 COPY workflow/coding-agent/prompts/                     /opt/workflow/agent/modules/coding-agent/prompts/
@@ -45,6 +48,7 @@ RUN mkdir -p $AGENT_HOME/agent/prompts \
              $AGENT_HOME/agent/sessions \
              $AGENT_HOME/agent/skills \
              $AGENT_HOME/agent/bin \
+             $AGENT_HOME/telegram \
              $WORKSPACE_DIR/input \
              $WORKSPACE_DIR/output
 

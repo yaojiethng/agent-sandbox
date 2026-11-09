@@ -163,6 +163,7 @@ Host-side export. Packages all project changes as `patches/*.diff`, `uncommitted
 | Provider | Serve behaviour |
 |---|---|
 | `opencode` | OpenCode runs in server mode; port exposed at `SERVE_PORT` on `127.0.0.1`; `OPENCODE_SERVER_PASSWORD` controls authentication |
+| `pi` | No terminal and no port. A supervisor runs the Telegram bridge, which drives `pi --mode rpc` on the session named by `TELEGRAM_SESSION_ID`; its conversations live in a directory of its own under the state directory, not in the agent session directory that every container of the project shares; the operator's doors are `docker logs -f` on the session container and `touch .pi/telegram/reload`, and the chat commands are the agent's `/tg-bridge` template |
 
 ## Mount Shape Guarantees
 

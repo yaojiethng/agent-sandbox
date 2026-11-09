@@ -10,3 +10,5 @@ mkdir -p "$SANDBOX_DIR/.pi/agent/prompts"
 mkdir -p "$SANDBOX_DIR/.pi/agent/skills"
 mkdir -p "$SANDBOX_DIR/.pi/agent/packages"
 mkdir -p "$SANDBOX_DIR/.pi/agent/extensions"
+# The Telegram chat binding (serve mode), so it survives the container.
+mkdir -p "$SANDBOX_DIR/.pi/telegram"

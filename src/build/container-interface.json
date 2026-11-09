@@ -24,6 +24,21 @@
     },
     {
       "provider": "pi",
+      "source": "workflow/tg-bridge/code/telegram-bridge.mjs",
+      "destination": "/opt/sandbox/bin/telegram-bridge.mjs"
+    },
+    {
+      "provider": "pi",
+      "source": "workflow/tg-bridge/code/pi-supervise.mjs",
+      "destination": "/opt/sandbox/bin/pi-supervise.mjs"
+    },
+    {
+      "provider": "pi",
+      "source": "workflow/tg-bridge/code/tg-control.mjs",
+      "destination": "/opt/sandbox/bin/tg-control.mjs"
+    },
+    {
+      "provider": "pi",
       "source": "src/reasoning/agent/skills/",
       "destination": "/opt/workflow/agent/skills/"
     },

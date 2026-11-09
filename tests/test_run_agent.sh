@@ -240,25 +240,27 @@ test_serve_port_unset_standard_is_quiet() {
   export SERVE_PORT="46553"
 }
 
-# Given: SERVE_PORT unset and a serve-mode session
+# Given: SERVE_PORT unset and a serve-mode session for a provider with no web door
 # When:  run_agent.sh resolves the port
-# Then:  the fallback warning names the default port and the session proceeds
-# Asserts: the serve-mode fallback warning
-test_serve_port_unset_serve_warns() {
+# Then:  it proceeds on the default without warning, because the port belongs to
+#        a provider that publishes one and pi's serve overlay does not
+# Asserts: no serve-mode fallback warning
+test_serve_port_unset_serve_does_not_warn() {
   local FIX="$FIXTURE_DIR/serve_port_unset_serve"
   make_run_agent_fixture "$FIX" pi
   unset SERVE_PORT
+  export SERVE_STARTUP_GRACE_SECONDS=0
 
   local out="$FIX/out.txt" rc=0
   invoke_run_agent "$out" serve || rc=$?
 
-  if [[ $rc -eq 0 ]] && grep -q "SERVE_PORT is not set" "$out" \
-     && grep -q "falling back to default (46553)" "$out"; then
-    pass "SERVE_PORT unset, serve mode: warning emitted, session proceeds on the default port"
+  if [[ $rc -eq 0 ]] && ! grep -q "SERVE_PORT is not set" "$out"; then
+    pass "SERVE_PORT unset, serve mode: no warning, session proceeds on the default"
   else
-    fail "SERVE_PORT unset, serve mode: expected warning + rc 0, got rc=$rc out='$(cat "$out")'"
+    fail "SERVE_PORT unset, serve mode: expected rc 0 without warning, got rc=$rc out='$(cat "$out")'"
   fi
   export SERVE_PORT="46553"
+  unset SERVE_STARTUP_GRACE_SECONDS
 }
 
 # Given: --help on the command line
@@ -495,7 +497,7 @@ run_test test_seeder_invocation_has_no_tty
 run_test test_compose_template_missing_refused
 run_test test_dry_run_overlay_missing_refused
 run_test test_serve_port_unset_standard_is_quiet
-run_test test_serve_port_unset_serve_warns
+run_test test_serve_port_unset_serve_does_not_warn
 run_test test_provider_overlay_reaches_compose_file_set
 run_test test_provider_overlay_absent_is_optional
 
@@ -1199,7 +1201,9 @@ test_invalid_sandbox_type_rejected() {
 # container's 137/143 status is not a session result, so the wait status is
 # swallowed and serve exits 0. A per-test PATH shim gives the shared docker
 # stub the failing-wait knob it lacks, without editing the shared stub.
-# Given: a serve session whose docker wait returns 137
+# The startup-failure window is disabled so the fake wait tests the teardown
+# path, not the short-lived-container report below.
+# Given: a serve session whose docker wait returns 137 after a real session
 # When:  run_agent.sh runs serve mode
 # Then:  the run exits 0
 # Asserts: the serve path's docker wait swallow
@@ -1224,6 +1228,7 @@ SHIM
   (
     export PATH="$shim:$STUB_DIR:$PATH"
     export DOCKER_STUB_WAIT_RC=137
+    export SERVE_STARTUP_GRACE_SECONDS=0
     bash "$REPO_ROOT/scripts/run_agent.sh" serve \
       --name="$PROJECT_NAME" \
       --sandbox="$SANDBOX_DIR" \
@@ -1233,6 +1238,46 @@ SHIM
   ) > "$FIXTURE_DIR/out.txt" 2>&1 || rc=$?
 
   assert_rc 0 "$rc" "serve: a non-zero docker wait status is swallowed"
+}
+
+# Given: a serve session whose container exits immediately with 137
+# When:  run_agent.sh is waiting on it
+# Then:  the short-lived container is reported as a startup failure
+# Asserts: the fast-exit branch surfaces the container exit
+test_serve_short_exit_is_reported() {
+  local FIXTURE_DIR="$FIXTURE_DIR/serve_short_exit"
+  mkdir -p "$FIXTURE_DIR"
+  setup_start_fixture "$FIXTURE_DIR"
+
+  local shim="$FIXTURE_DIR/shim"
+  mkdir -p "$shim"
+  cat > "$shim/docker" <<SHIM
+#!/usr/bin/env bash
+if [[ "\${1:-}" == "wait" ]]; then
+  printf '[%s] wait %s\n' "\$(date +%s)" "\$*" >> "\${DOCKER_TRACE_LOG:-/tmp/docker-trace.log}"
+  exit 137
+fi
+exec "$STUB_DIR/docker" "\$@"
+SHIM
+  chmod +x "$shim/docker"
+
+  local rc=0
+  (
+    export PATH="$shim:$STUB_DIR:$PATH"
+    export SERVE_STARTUP_GRACE_SECONDS=5
+    bash "$REPO_ROOT/scripts/run_agent.sh" serve \
+      --name="$PROJECT_NAME" \
+      --sandbox="$SANDBOX_DIR" \
+      --env="$SANDBOX_DIR/.env" \
+      --provider="$PROVIDER_NAME" \
+      --delivery=copy
+  ) > "$FIXTURE_DIR/out.txt" 2>&1 || rc=$?
+
+  if [[ $rc -ne 0 ]] && grep -q 'exited .*s after start' "$FIXTURE_DIR/out.txt"; then
+    pass "serve: a container that exits immediately is reported as a startup failure"
+  else
+    fail "serve: expected a non-zero rc and the startup failure message, got rc=$rc out='$(cat "$FIXTURE_DIR/out.txt")'"
+  fi
 }
 
 # ---------------------------------------------------------------------------
@@ -1259,6 +1304,7 @@ run_test test_serve_teardown_is_last_compose
 run_test test_standard_agent_failure_still_tears_down_and_propagates_rc
 run_test test_serve_up_failure_still_tears_down
 run_test test_serve_docker_wait_status_swallowed
+run_test test_serve_short_exit_is_reported
 run_test test_standard_up_failure_still_tears_down
 run_test test_standard_sandbox_unhealthy_still_tears_down
 run_test test_compose_file_persisted

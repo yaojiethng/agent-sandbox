@@ -257,6 +257,13 @@ INSTALL_DIR=~/.local/bin
 SERVE_PORT=46553
 # Autosave interval in seconds (how often session checkpoints are written mid-session)
 AUTOSAVE_INTERVAL=60
+
+# --- Telegram (make start SERVE=1) ---
+# Bot token from @BotFather. Serve mode runs a pi session in RPC mode and bridges
+# it to this bot; send the pairing code printed at startup to bind the chat.
+# TELEGRAM_BOT_TOKEN=
+# Fixed pairing code (optional; a random one is printed at each start when unset).
+# TELEGRAM_PAIR_CODE=
 ENVEOF
 }
 

@@ -65,7 +65,7 @@ Every pin is paired with a way to move it: one automated bump path across the re
 
 **Rationale:** An exact version is the right instinct and an incomplete guarantee. It fixes the name, and the registry may still serve different bytes under that name through a republish or a compromise, which is why the lockfile's integrity hash and the digest are the forms that actually fix the artifact. And a pin that never moves freezes whatever vulnerability the version carried, which is the cost the operator asked about and the reason the policy pairs every pin with a bump path rather than choosing a looser form.
 
-The unpinned list is measured rather than assumed. The census reads 41 install and copy steps and names the tier-1 apt set, the uv installer, the hermes apt sets, the hermes clone and its pip and npm resolution, and the unpinned `opencode-ai` in the opencode base.
+The unpinned list is measured rather than assumed. The census reads 41 install and copy steps and names the tier-1 apt set, the uv installer, the hermes apt sets, the hermes clone and its pip and npm resolution, and the unpinned `opencode-ai` in the opencode base. The tier-1 apt set is unpinned. A version pin there fixes the name and not the archive's bytes, which is why the apt class's form is the snapshot date rather than a version.
 
 **Rejected alternatives:**
 

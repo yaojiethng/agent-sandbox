@@ -67,8 +67,11 @@ Skills and prompt templates share four layers, highest precedence first. Where e
 <!-- BEGIN GENERATED: surface-table -->
 | Source | Destination | Provider |
 |---|---|---|
+| `workflow/tg-bridge/code/pi-supervise.mjs` | `/opt/sandbox/bin/pi-supervise.mjs` | pi |
 | `src/reasoning/entrypoint.sh` | `/opt/sandbox/bin/provider-entrypoint.sh` | opencode, pi |
 | `src/reasoning/agent-runtime/pi/preflight.sh` | `/opt/sandbox/bin/provider-preflight.sh` | pi |
+| `workflow/tg-bridge/code/telegram-bridge.mjs` | `/opt/sandbox/bin/telegram-bridge.mjs` | pi |
+| `workflow/tg-bridge/code/tg-control.mjs` | `/opt/sandbox/bin/tg-control.mjs` | pi |
 | `docs/reference/` | `/opt/sandbox/docs/reference/` | opencode, pi |
 | `src/libs/` | `/opt/sandbox/lib/` | opencode, pi |
 | `src/reasoning/agent-runtime/pi/config/` | `/opt/workflow/agent/config/` | pi |

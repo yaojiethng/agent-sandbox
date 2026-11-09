@@ -74,6 +74,30 @@ The tmpfs was removed for simplicity. If future tools add binaries that need a s
     gid: 1001
 ```
 
+## Serve mode: the Telegram bridge
+
+Pi has no web UI, so serve mode is not a server. It is the mode in which the session outlives the terminal, and Telegram is the door:
+
+- The container's main process is a supervisor that runs `telegram-bridge.mjs` and restarts it with backoff; the session ends on `make stop`.
+- The bridge runs `pi --mode rpc --session-id <TELEGRAM_SESSION_ID>` and drives it with commands. There is no terminal anywhere in the path, so there is nothing to attach to and no pty between the bridge and the agent.
+- `make start SERVE=1` starts it; `touch .pi/telegram/reload` (or `/tg-bridge reload` from the chat) restarts the bridge from the sandbox tree.
+
+The container's log is the reading door -- `docker logs -f` on the session container -- and it carries the pairing code on a line of its own at every start with no binding. `TELEGRAM_PAIR_CODE` fixes the code; without it each start mints a new one.
+
+The bridge keeps its conversations in `.pi/telegram/sessions`. Every container of a project mounts one agent session directory, and a resume by project there picks up whichever conversation another container last touched.
+
+**Binding is to the user, not the chat.** A Telegram account has one id across every chat it speaks in, so switching chat keeps working and replies follow the chat the operator last used. Pairing is a code printed at startup and sent to the bot once; `TELEGRAM_PAIR_CODE` fixes it, and the binding persists in `.pi/telegram/binding.json`.
+
+**Commands are the agent's.** The bridge parses no chat text. `/tg-bridge` is prompt template that pi resolves, and the agent runs `workflow/tg-bridge/code/tg-control.mjs` to publish one request into `.pi/telegram/requests`. The bridge drains that directory and owns the session, the routing table and the RPC pipe; the operations are `status`, `session <n>`, `new <n>`, `name <n>`, `compact` and `reload`. A request written while the bridge is down is applied by its start scan, and every operation is name-keyed and idempotent, so a replay is safe. Names belong to sessions, not to Telegram chats: a private chat has no settable title, and the session's name travels with the conversation.
+
+The same report -- branch, session, agent pid, project -- is sent to the bound chat whenever the bridge restarts, so a reload or a recreated container announces itself instead of going quiet.
+
+**One poller.** A bot token has one `getUpdates` caller, so the bridge holds a lock in `.pi/telegram/bridge.lock`. A second session's bridge waits for the holder and takes the lock once it is stale. `agent-runtime/pi/setup.sh` creates the state directory and never tests the lock, because a host-side check can only see the file: it cannot tell a live bridge from one whose container was stopped.
+
+**Reloading without a rebuild.** The bridge runs from the sandbox tree, falling back to the baked copy, and the supervisor restarts it on any exit. So a change takes effect with `touch .pi/telegram/reload` -- no rebuild, no `make stop`. The reload parses the candidate first and refuses one that does not load, then stops the agent and releases the poller lock before exiting, so the next bridge starts at once and no two agents share one session.
+
+The bot token is `TELEGRAM_BOT_TOKEN` in the host `.env`. It is never in the sandbox volume, so the container can neither read nor write it. An absent or rejected token leaves the container idle with Telegram off, logged once, and kept alive by the supervisor.
+
 ## auth.json  --  Ephemeral by Design
 
 `auth.json` stores env var **references** (e.g. `DEEPSEEK_API_KEY`), not actual secret values. Real API keys are injected as container environment variables. Keeping `auth.json` ephemeral prevents write-back of env var values to the host  -- a **security feature**, not an implementation gap.

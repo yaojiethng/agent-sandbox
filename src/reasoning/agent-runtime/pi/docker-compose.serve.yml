@@ -1,20 +1,42 @@
 # providers/pi/docker-compose.serve.yml
-# Pi has no native web UI or remote control equivalent.
-# serve mode is not supported for this provider.
+# Serve mode overlay for the Pi provider.
 #
-# Operators wanting a browser interface should use the opencode provider instead.
+# Pi has no web UI, so serve mode is not a server: it is the mode in which the
+# session outlives the terminal. The container's main process is a supervisor
+# that keeps the Telegram bridge running; the bridge owns a `pi --mode rpc`
+# process on a fixed session id, and Telegram is the door. There is no terminal
+# anywhere in this path.
 #
-# If serve mode is invoked (make serve PROVIDER=pi), the agent container will start
-# but Pi will run in its default interactive mode rather than a serve mode.
-# The run_agent.sh harness will emit a warning before starting.
+# A pty was tried here and removed. It has one input stream and no addressing,
+# so any second viewer -- or a second container -- delivers keystrokes to
+# whichever session owns the stream. The session directory is shared across
+# every container of this project, so a bridge that picked "the newest
+# transcript" sent one conversation's text into another conversation's chat.
+# RPC has none of that: a message is a command with an acknowledgement, and the
+# session id is configured rather than inferred.
 #
-# Future paths if serve becomes a requirement:
-#   1. RPC bridge  --  wrap Pi's --mode rpc over stdio with a thin HTTP adapter
-#   2. Open-source web UI that speaks to the RPC bridge
-# Neither is recommended without a specific use case driving it.
-
+# The command is an argv array, so no shell parses it: there is no variable
+# expansion and no quoting to get wrong. The supervisor is baked, because it
+# changes rarely; the bridge runs from the sandbox tree with the baked copy as
+# fallback, so a bridge change is `touch .pi/telegram/reload` rather than a rebuild.
+#
+# TELEGRAM_BOT_TOKEN is injected from the host .env and never enters the sandbox
+# volume. An absent token leaves the container idle instead of failing.
 services:
   agent:
-    command: ["pi"]
+    command: ["node", "/opt/sandbox/bin/pi-supervise.mjs"]
     environment:
-      - PI_SERVE_UNSUPPORTED=1
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+      - TELEGRAM_STATE_DIR=/home/agentuser/.pi/telegram
+      - TELEGRAM_SESSION_ID=${TELEGRAM_SESSION_ID:-telegram}
+      - TELEGRAM_PROJECT_DIR=/home/agentuser/sandbox
+      - TELEGRAM_SESSION_DIR=/home/agentuser/.pi/telegram/sessions
+      - TELEGRAM_PAIR_CODE=${TELEGRAM_PAIR_CODE:-}
+    volumes:
+      # The chat binding, the poller lock, the bridge log, and the bridge's own
+      # conversations. Shared by every session of the project, because one bot
+      # token has one poller. The conversations live here rather than in the
+      # agent's session directory, which every container of the project shares.
+      - type: bind
+        source: ${SANDBOX_DIR}/.pi/telegram
+        target: /home/agentuser/.pi/telegram

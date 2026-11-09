@@ -165,9 +165,6 @@ fi
 SERVE_PORT_DEFAULT=46553
 if [[ -z "${SERVE_PORT:-}" ]]; then
   SERVE_PORT="$SERVE_PORT_DEFAULT"
-  if [[ "$MODE" == "serve" ]]; then
-    echo "Warning: SERVE_PORT is not set in .env  --  falling back to default ($SERVE_PORT_DEFAULT)"
-  fi
 fi
 
 # -------------------------
@@ -320,6 +317,12 @@ _session_cleanup() {
     session_log_set "$SESSION_ID" last_stopped "$(date -u +%Y%m%d-%H%M%S)"
     session_end_hints "$SANDBOX_DIR" "$SESSION_ID"
   fi
+  # The serve session's poller is gone with the container, so its lock is
+  # stale by definition. Leaving it makes the next start wait out the staleness
+  # window for a bridge that is not there.
+  if [[ "${MODE:-}" == "serve" ]]; then
+    rm -f "$SANDBOX_DIR/.pi/telegram/bridge.lock"
+  fi
 }
 trap _session_cleanup EXIT
 
@@ -459,7 +462,13 @@ if [[ "$MODE" == "serve" ]]; then
   # suppress the resource progress table at source.
   docker compose "${COMPOSE_ARGS[@]}" --progress quiet up -d < /dev/null
   echo "Stop with: make stop"
-  echo "Interactive web running on http://127.0.0.1:${SERVE_PORT}"
+  # A serve overlay that publishes a port has a web door; pi's has none, and
+  # claiming one would send the operator to a URL that nothing answers.
+  if [[ -f "$SERVE_OVERLAY" ]] && grep -q 'SERVE_PORT' "$SERVE_OVERLAY"; then
+    echo "Interactive web running on http://127.0.0.1:${SERVE_PORT}"
+  else
+    echo "No web door in this serve mode; read the session with: make logs"
+  fi
 
   # Wait for the agent container to exit (triggered by make stop / docker stop).
   # Keeps run_agent.sh alive so teardown runs after the provider entrypoint has
@@ -467,7 +476,25 @@ if [[ "$MODE" == "serve" ]]; then
   # The container's exit code on make stop is SIGTERM/SIGKILL (137/143)  --  not
   # a session result  --  so it is swallowed here and serve exits 0 (teardown is
   # handled by run_agent.sh's own EXIT trap, _session_cleanup).
+  #
+  # A container that is gone within seconds did not run a session: its command
+  # could not start, and the cause is only in its log. Surface that instead of
+  # reporting a clean teardown, which hides the failure until someone reads
+  # `docker logs` on a container this script has already removed.
+  # The startup-failure window: a container that exits sooner did not run a
+  # session. Overridable so a test can pin either side without sleeping.
+  serve_startup_grace="${SERVE_STARTUP_GRACE_SECONDS:-5}"
+  serve_started=$(date +%s)
   docker wait "$AGENT_CONTAINER_NAME" >/dev/null 2>&1 || true
+  serve_elapsed=$(( $(date +%s) - serve_started ))
+  if (( serve_elapsed < serve_startup_grace )); then
+    serve_rc="$(docker inspect -f '{{.State.ExitCode}}' "$AGENT_CONTAINER_NAME" 2>/dev/null || echo unknown)"
+    echo "Error: the agent container exited ${serve_elapsed}s after start (exit ${serve_rc})" >&2
+    echo "--- agent container log ---" >&2
+    docker logs --tail 40 "$AGENT_CONTAINER_NAME" >&2 2>&1 || true
+    echo "--- end of log ---" >&2
+    agent_rc=1
+  fi
 
 else
   echo "Starting agent: $PROJECT_NAME"
