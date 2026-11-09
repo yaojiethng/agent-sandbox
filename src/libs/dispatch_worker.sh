@@ -115,6 +115,12 @@ dispatch_refusal_line() {
 dispatch_run_supervised() {
   local cmd="$1" log="$2" limit="$3" cli="$4"
   local stall="${5:-${DISPATCH_STALL:-15}}"
+  local tree="${6:-}"
+  local pulse="${7:-}"
+  local baseline=""
+  if [[ -n "$tree" ]]; then
+    baseline="$(git -C "$tree" status --porcelain --untracked-files=no 2>/dev/null | sort)"
+  fi
   local poll="${DISPATCH_POLL:-1}"
   local launcher=(bash -c)
   command -v setsid >/dev/null 2>&1 && launcher=(setsid bash -c)
@@ -126,6 +132,12 @@ dispatch_run_supervised() {
   last_change=$start
   while kill -0 "$pid" 2>/dev/null; do
     size=$(wc -c <"$log" 2>/dev/null || printf '0')
+    if [[ -n "$pulse" ]]; then
+      # The pulse is the liveness the parent cannot otherwise see: the worker
+      # pid, how much it has printed, and how many tracked files it has touched.
+      changed_now="$(git -C "$tree" status --porcelain --untracked-files=no 2>/dev/null | wc -l)"
+      printf '%s %s %s %s\n' "$(date +%s)" "$pid" "$size" "$changed_now" > "$pulse.tmp" && mv "$pulse.tmp" "$pulse"
+    fi
     # The classifier is a process, so it is asked once per new output rather
     # than once per poll: a line it has already answered cannot change its
     # verdict, and a found refusal ends the attempt here.
@@ -141,7 +153,17 @@ dispatch_run_supervised() {
       last_size=$size
       last_change=$(date +%s)
     elif (( size < 1024 && $(date +%s) - last_change >= stall )); then
-      # The silence is evidence only where the runtime was expected to speak.
+      # A silent runtime that has changed a tracked file is working, not
+      # retrying a refusal. The baseline is the attempt's own start, so a tree
+      # the caller already had dirty does not count as work.
+      if [[ -n "$tree" ]]; then
+        local current
+        current="$(git -C "$tree" status --porcelain --untracked-files=no 2>/dev/null | sort)"
+        if [[ "$current" != "$baseline" ]]; then
+          last_change=$(date +%s)
+          continue
+        fi
+      fi
       dispatch_stop_process "$pid" "$log" \
         "no output for ${stall}s, which is how this runtime retries a refused request"
       return 1
@@ -160,11 +182,14 @@ dispatch_run_supervised() {
 # attempt is ended.
 #
 # The OpenCode CLI prints its refusal in about a second and then stays alive on
-# an event subscription it never closes, so silence there means a refusal. pi
-# prints its banner and then nothing until the run finishes, which takes
-# minutes, so silence there is a run in progress and the attempt's own time
-# limit is the only bound. A window shorter than a pi run ends every pi attempt
-# at the window, which is how a role's paid fallback became unreachable.
+# an event subscription it never closes. A refusal is a line the classifier
+# reads; silence alone is not evidence of one. The supervisor treats a silent
+# attempt as a refusal only while the tree is unchanged: a runtime that edits
+# without printing is working, and its window restarts. pi prints its banner and
+# then nothing until the run finishes, which takes minutes, so silence there is
+# a run in progress and the attempt's own time limit is the only bound. A window
+# shorter than a pi run ends every pi attempt at the window, which is how a
+# role's paid fallback became unreachable.
 dispatch_stall_window() {
   case "$1" in
     opencode) printf '%s' "${DISPATCH_STALL:-15}" ;;

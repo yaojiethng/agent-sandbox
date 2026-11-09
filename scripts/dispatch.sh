@@ -197,6 +197,57 @@ if [[ ! -s "$BRIEF" ]]; then
   exit 2
 fi
 
+# json_str TEXT -- the JSON body for a value the run record carries.
+json_str() {
+  printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' | tr '\n' ' '
+}
+
+# write_record STATUS CHANGED VERDICT -- the durable run record. A reader that
+# finds the supervisor gone reads this file and the pulse beside it: what ran,
+# from which base, how much it changed, and where to recover. The pulse is
+# written by the supervisor on every poll; the record on every phase change.
+write_record() {
+  [[ -n "${RECORD:-}" ]] || return 0
+  local status="$1" changed="${2:-0}" verdict="${3:-}" now
+  now="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  {
+    printf '{\n'
+    printf '  "status": "%s",\n' "$(json_str "$status")"
+    printf '  "base": "%s",\n' "$(json_str "${BASE_SHA:-}")"
+    printf '  "worktree": "%s",\n' "$(json_str "${REPO_TREE:-}")"
+    printf '  "brief": "%s",\n' "$(json_str "${BRIEF:-}")"
+    printf '  "model": "%s",\n' "$(json_str "${ROUTE:-}")"
+    printf '  "pid": %s,\n' "$$"
+    printf '  "attempt": %s,\n' "${attempt:-0}"
+    printf '  "startedAt": "%s",\n' "${STARTED_AT:-$now}"
+    printf '  "updatedAt": "%s",\n' "$now"
+    printf '  "log": "%s",\n' "$(json_str "${LOG:-}")"
+    printf '  "pulse": "%s",\n' "$(json_str "${RECORD}.pulse")"
+    printf '  "changed": %s,\n' "$changed"
+    printf '  "verdict": "%s",\n' "$(json_str "$verdict")"
+    printf '  "recovery": "%s",\n' "$(json_str "${PRE_STATE:-}")"
+    printf '  "timeout": %s\n' "${TIMEOUT:-0}"
+    printf '}\n'
+  } > "$RECORD.tmp" && mv "$RECORD.tmp" "$RECORD"
+}
+
+# record_finalize -- the last write, on any exit. A timeout is the one verdict
+# the walk cannot see, so the supervisor's own sentence is what names it.
+record_finalize() {
+  [[ -n "${RECORD:-}" ]] || return 0
+  local status="done"
+  if (( ${rc:-0} != 0 )); then
+    if grep -q "the time limit" "${LOG:-/dev/null}" 2>/dev/null; then
+      status=timeout
+    else
+      status=failed
+    fi
+  fi
+  local verdict=""
+  [[ "$status" == "done" ]] || verdict="${_pclass:-} ${class:-} ${scope:-} ${reason:-}"
+  write_record "$status" "${changed:-0}" "$verdict"
+}
+
 # worker_preflight -- refuse a worker invocation that cannot run, then print
 # what the run is attributable to and where its evidence lands.
 #
@@ -208,7 +259,12 @@ fi
 worker_preflight() {
   local root base_sha pre entry
 
-  dispatch_run_dir "${TMPDIR:-/tmp}/dispatch-worker.XXXXXX" || exit 2
+  if [[ -n "${DISPATCH_STATE_DIR:-}" && -z "${RUN_DIR:-}" ]]; then
+    mkdir -p "$DISPATCH_STATE_DIR" || exit 2
+    dispatch_run_dir "$DISPATCH_STATE_DIR/dispatch-worker.XXXXXX" || exit 2
+  else
+    dispatch_run_dir "${TMPDIR:-/tmp}/dispatch-worker.XXXXXX" || exit 2
+  fi
 
   if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     printf 'dispatch: not inside a git work tree: %s\n' "$PWD" >&2
@@ -235,6 +291,11 @@ worker_preflight() {
 
   pre="$(dispatch_pre_state "$root")" || exit 1
   PRE_STATE="$pre"
+
+  RECORD="$RUN_DIR/record.json"
+  STARTED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  write_record starting 0 ""
+  trap record_finalize EXIT
 
   # A role the table cannot resolve refuses here, before the header claims a run
   # exists, and the message names the role.
@@ -399,6 +460,7 @@ attempt_open() {
       exit 1
     fi
     start=$(date +%s)
+    write_record running 0 ""
   else
     LOG="$(mktemp)"
   fi
@@ -409,7 +471,8 @@ attempt_open() {
 attempt_exec() {
   if [[ "$MODE" == worker ]]; then
     dispatch_run_supervised "$CMD" "$LOG" "$TIMEOUT" "$DISPATCH_CLI" \
-      "$(dispatch_stall_window "$RUNTIME")" || rc=$?
+      "$(dispatch_stall_window "$RUNTIME")" "$REPO_TREE" "$RECORD.pulse" || rc=$?
+
     elapsed=$(( $(date +%s) - start ))
   else
     bash -c "$CMD" >"$LOG" 2>&1 || rc=$?
@@ -426,6 +489,7 @@ attempt_close() {
     exit 1
   fi
   changed="$(awk 'END { print NR }' "$RUN_DIR/changes.txt")"
+  write_record running "$changed" ""
   TREE_CHANGED=no
   cmp -s "$RUN_DIR/changes-before.txt" "$RUN_DIR/changes.txt" || TREE_CHANGED=yes
   if [[ "$TREE_CHANGED" == "yes" ]]; then

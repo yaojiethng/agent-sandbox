@@ -340,6 +340,10 @@ for arg in "\$@"; do
   prev="\$arg"
 done
 case "\$action" in
+  edit)
+    printf '> build\n'
+    for _ in 1 2 3 4 5; do printf 'worker edit\n' >> "\$dir/file.txt"; sleep 1; done
+    exit 0 ;;
   fail) printf 'the model failed\n'; exit 1 ;;
   fail-edit) printf 'worker edit\n' >> "\$dir/$edit"; printf 'the model failed\n'; exit 1 ;;
   refuse)
@@ -721,6 +725,29 @@ test_worker_a_silent_attempt_is_stopped_and_falls_back() {
   pass "the silent attempt stopped in ${elapsed}s"
 }
 
+test_worker_a_silent_editing_attempt_is_not_stopped() {
+  local sandbox out rc run_dir elapsed start
+  sandbox="$(get_fixture_dir)"
+  make_workspace "$sandbox"
+  printf '_IMPLEMENTER: opencode/model-a-free at high\n' \
+    > "$sandbox/agenthome/model-recommendations.md"
+  write_model_stub "$sandbox/bin/opencode" "$sandbox/argv.log" worker.txt \
+    "opencode/model-a-free=edit"
+
+  export DISPATCH_STALL=2 DISPATCH_POLL=0.05
+  start=$(date +%s)
+  out="$(run_worker "$sandbox" HEAD)"; rc=$?
+  elapsed=$(( $(date +%s) - start ))
+  unset DISPATCH_STALL DISPATCH_POLL
+  run_dir="$(printf '%s\n' "$out" | sed -n 's/^run dir: //p')"
+  assert_rc 0 "$rc" "a silent editor runs to its own end"
+  if grep -q "aborted: no output" "$run_dir/worker-attempt-1.log" 2>/dev/null; then
+    fail "a silent editor must not be stopped as a refusal"
+  fi
+  (( elapsed >= 4 )) || fail "the attempt should have outlived the 2s window, took ${elapsed}s"
+  pass "a silent editing attempt ran ${elapsed}s without a refusal kill"
+}
+
 test_worker_reports_every_failed_candidate_at_the_end() {
   local sandbox out rc
   sandbox="$(get_fixture_dir)"
@@ -769,6 +796,50 @@ run_test test_worker_refuses_a_bad_brief
 run_test test_worker_refuses_a_bad_run_dir
 run_test test_worker_refuses_an_unresolvable_base
 run_test test_worker_a_role_with_no_line_refuses
+test_worker_writes_a_run_record() {
+  local sandbox out rc record
+  sandbox="$(get_fixture_dir)"
+  make_workspace "$sandbox"
+  printf '_IMPLEMENTER: opencode/model-a-free at high\n' \
+    > "$sandbox/agenthome/model-recommendations.md"
+  write_model_stub "$sandbox/bin/opencode" "$sandbox/argv.log" worker.txt \
+    "opencode/model-a-free=ok"
+  mkdir -p "$sandbox/state"
+
+  export DISPATCH_STATE_DIR="$sandbox/state"
+  out="$( worker_env "$sandbox" bash "$REPO_ROOT/scripts/dispatch.sh" \
+    --role _IMPLEMENTER --brief "$sandbox/brief.md" --worker --run --base HEAD )"; rc=$?
+  unset DISPATCH_STATE_DIR
+  assert_rc 0 "$rc" "the run succeeds"
+  record="$(find "$sandbox/state" -name record.json | head -1)"
+  [[ -n "$record" ]] || fail "the run writes a record"
+  assert_contains "$(cat "$record")" '"status": "done"' "the record says the run finished"
+  assert_contains "$(cat "$record")" '"changed": 1' "the record counts the tracked change"
+  [[ -f "$record.pulse" ]] || fail "the run writes a pulse beside the record"
+  assert_eq "$(awk '{print NF}' "$record.pulse")" "4" \
+    "the pulse names time, pid, log size and changed files"
+}
+
+test_worker_a_timeout_writes_the_record() {
+  local sandbox out rc record
+  sandbox="$(get_fixture_dir)"
+  make_workspace "$sandbox"
+  printf '_IMPLEMENTER: opencode/model-a-free at high\n' \
+    > "$sandbox/agenthome/model-recommendations.md"
+  write_model_stub "$sandbox/bin/opencode" "$sandbox/argv.log" worker.txt \
+    "opencode/model-a-free=hang"
+  mkdir -p "$sandbox/state"
+
+  export DISPATCH_TIMEOUT=2 DISPATCH_STATE_DIR="$sandbox/state"
+  out="$( worker_env "$sandbox" bash "$REPO_ROOT/scripts/dispatch.sh" \
+    --role _IMPLEMENTER --brief "$sandbox/brief.md" --worker --run --base HEAD )"; rc=$?
+  unset DISPATCH_TIMEOUT DISPATCH_STATE_DIR
+  record="$(find "$sandbox/state" -name record.json | head -1)"
+  [[ -n "$record" ]] || fail "a timed-out run writes a record"
+  assert_contains "$(cat "$record")" '"status": "timeout"' "the record names the timeout"
+  assert_contains "$(cat "$record")" '"recovery": "none"' "the record names the recovery point"
+}
+
 run_test test_worker_a_dirty_tree_is_accepted
 run_test test_worker_change_set_is_the_units_set
 run_test test_worker_change_set_uses_the_named_base
@@ -780,6 +851,8 @@ run_test test_worker_a_pi_route_survives_its_own_silence
 run_test test_worker_an_opencode_route_stops_on_silence
 run_test test_worker_a_failing_worker_stops
 run_test test_worker_a_changed_failure_does_not_fall_back
+run_test test_worker_writes_a_run_record
+run_test test_worker_a_timeout_writes_the_record
 
 # The fallback cases below cost about twelve seconds together, which is more
 # than this file's per-file deadline allows beside everything above, so they run
@@ -982,6 +1055,7 @@ if [[ "$WORKER_FALLBACK_CASES" == "1" ]]; then
   run_test test_worker_a_refused_model_is_stopped_early
   run_test test_worker_an_unrecoverable_refusal_names_its_scope
   run_test test_worker_a_silent_attempt_is_stopped_and_falls_back
+  run_test test_worker_a_silent_editing_attempt_is_not_stopped
   run_test test_worker_reports_every_failed_candidate_at_the_end
   run_test test_worker_the_callers_own_edits_do_not_block_the_fallback
 fi
