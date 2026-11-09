@@ -1,6 +1,8 @@
 // Fake Telegram Bot API. usage: node server.mjs <port> <scenario.json> <out.jsonl>
 // scenario: { "batches": [ [update, ...], ... ] } -- one batch per getUpdates.
-// Every sendMessage body is appended to <out.jsonl>.
+// With "holdPolls": true a long poll stays open until the client disconnects,
+// and "holdMarker" records that the poll is held. Every sendMessage body is
+// appended to <out.jsonl>.
 import { appendFileSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 
@@ -8,6 +10,7 @@ const port = Number(process.argv[2]);
 const scenario = JSON.parse(readFileSync(process.argv[3], "utf8"));
 const out = process.argv[4];
 const batches = [...scenario.batches];
+const holdPolls = scenario.holdPolls === true;
 
 const send = (res, payload) => {
   const body = JSON.stringify(payload);
@@ -30,6 +33,16 @@ createServer((req, res) => {
       // The door's first-run backlog drop asks with timeout 0; it must not eat
       // a batch meant for the poll loop.
       if (body.timeout === 0) return send(res, { ok: true, result: [] });
+      if (holdPolls) {
+        if (typeof scenario.holdMarker === "string") {
+          appendFileSync(scenario.holdMarker, "held\n");
+        }
+        await new Promise((resolve) => {
+          res.on("close", resolve);
+          req.on("aborted", resolve);
+        });
+        return;
+      }
       const batch = batches.shift() ?? [];
       if (batch.length === 0) await new Promise((resolve) => setTimeout(resolve, 300));
       return send(res, { ok: true, result: batch });

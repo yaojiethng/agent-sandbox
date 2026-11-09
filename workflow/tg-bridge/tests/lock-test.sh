@@ -32,7 +32,7 @@ sleep 0.3
 TELEGRAM_BOT_TOKEN=fake TELEGRAM_API_BASE="http://127.0.0.1:$PORT" \
 TELEGRAM_STATE_DIR="$STATE" TELEGRAM_SESSION_ID=harness TELEGRAM_PROJECT_DIR="$ROOT" \
 TELEGRAM_PI_BIN="$HERE/pi-stub.sh" \
-node "$ROOT/workflow/tg-bridge/code/telegram-bridge.mjs" > "$WORK/bridge.out" 2>&1 &
+node "$ROOT/workflow/tg-bridge/code/v1/telegram-bridge.mjs" > "$WORK/bridge.out" 2>&1 &
 BRIDGE=$!
 sleep 7
 

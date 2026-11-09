@@ -15,7 +15,7 @@ const STATE_DIR = process.env.TELEGRAM_STATE_DIR ?? "/home/agentuser/.pi/telegra
 const PROJECT_DIR = process.env.TELEGRAM_PROJECT_DIR ?? "/home/agentuser/sandbox";
 const SESSION_ID = process.env.TELEGRAM_SESSION_ID ?? "telegram";
 const REQUESTS_DIR = join(STATE_DIR, "requests");
-const OPS = ["status", "name", "session", "new", "compact", "reload"];
+const OPS = ["status", "name", "session", "new", "compact", "reload", "impl"];
 
 const [op, ...rest] = process.argv.slice(2);
 if (!OPS.includes(op)) {
@@ -27,6 +27,7 @@ const text = rest.join(" ").trim();
 const args = {};
 if (op === "name" || op === "session" || op === "new") args.name = text;
 if (op === "compact" && text !== "") args.instructions = text;
+if (op === "impl") args.impl = text;
 
 const id = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
 const directory = REQUESTS_DIR;

@@ -78,9 +78,9 @@ The tmpfs was removed for simplicity. If future tools add binaries that need a s
 
 Pi has no web UI, so serve mode is not a server. It is the mode in which the session outlives the terminal, and Telegram is the door:
 
-- The container's main process is a supervisor that runs `telegram-bridge.mjs` and restarts it with backoff; the session ends on `make stop`.
+- The container's main process is a supervisor that runs one door implementation -- `code/v1/telegram-bridge.mjs` by default, or `code/v2/telegram-bridge.ts` -- and restarts it with backoff; the session ends on `make stop`. `/tg-bridge impl v2` records the choice in `<state>/impl` and restarts into it.
 - The bridge runs `pi --mode rpc --session-id <TELEGRAM_SESSION_ID>` and drives it with commands. There is no terminal anywhere in the path, so there is nothing to attach to and no pty between the bridge and the agent.
-- `make start SERVE=1` starts it; `touch .pi/telegram/reload` (or `/tg-bridge reload` from the chat) restarts the bridge from the sandbox tree.
+- `make start SERVE=1` starts it; `touch .pi/telegram/reload` (or `/tg-bridge reload` from the chat) restarts the door from the sandbox tree.
 
 The container's log is the reading door -- `docker logs -f` on the session container -- and it carries the pairing code on a line of its own at every start with no binding. `TELEGRAM_PAIR_CODE` fixes the code; without it each start mints a new one.
 

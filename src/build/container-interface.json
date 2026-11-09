@@ -34,8 +34,53 @@
     },
     {
       "provider": "pi",
+      "source": "workflow/tg-bridge/code/load-check.mjs",
+      "destination": "/opt/sandbox/bin/load-check.mjs"
+    },
+    {
+      "provider": "pi",
       "source": "workflow/tg-bridge/code/tg-control.mjs",
       "destination": "/opt/sandbox/bin/tg-control.mjs"
+    },
+    {
+      "provider": "pi",
+      "source": "workflow/tg-bridge/code/v1/telegram-bridge.mjs",
+      "destination": "/opt/sandbox/bin/v1/telegram-bridge.mjs"
+    },
+    {
+      "provider": "pi",
+      "source": "workflow/tg-bridge/code/v1/identity.mjs",
+      "destination": "/opt/sandbox/bin/v1/identity.mjs"
+    },
+    {
+      "provider": "pi",
+      "source": "workflow/tg-bridge/code/v2/identity.mjs",
+      "destination": "/opt/sandbox/bin/v2/identity.mjs"
+    },
+    {
+      "provider": "pi",
+      "source": "workflow/tg-bridge/code/v2/telegram-bridge.ts",
+      "destination": "/opt/sandbox/bin/v2/telegram-bridge.ts"
+    },
+    {
+      "provider": "pi",
+      "source": "workflow/tg-bridge/code/v2/door.ts",
+      "destination": "/opt/sandbox/bin/v2/door.ts"
+    },
+    {
+      "provider": "pi",
+      "source": "workflow/tg-bridge/code/v2/records.ts",
+      "destination": "/opt/sandbox/bin/v2/records.ts"
+    },
+    {
+      "provider": "pi",
+      "source": "package.json",
+      "destination": "/opt/sandbox/bin/package.json"
+    },
+    {
+      "provider": "pi",
+      "source": "package-lock.json",
+      "destination": "/opt/sandbox/bin/package-lock.json"
     },
     {
       "provider": "pi",

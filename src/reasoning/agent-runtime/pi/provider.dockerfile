@@ -14,7 +14,17 @@ COPY src/reasoning/entrypoint.sh                        /opt/sandbox/bin/provide
 COPY src/reasoning/agent-runtime/pi/preflight.sh            /opt/sandbox/bin/provider-preflight.sh
 COPY workflow/tg-bridge/code/telegram-bridge.mjs        /opt/sandbox/bin/telegram-bridge.mjs
 COPY workflow/tg-bridge/code/pi-supervise.mjs           /opt/sandbox/bin/pi-supervise.mjs
+COPY workflow/tg-bridge/code/load-check.mjs             /opt/sandbox/bin/load-check.mjs
 COPY workflow/tg-bridge/code/tg-control.mjs             /opt/sandbox/bin/tg-control.mjs
+COPY workflow/tg-bridge/code/v1/telegram-bridge.mjs     /opt/sandbox/bin/v1/telegram-bridge.mjs
+COPY workflow/tg-bridge/code/v1/identity.mjs            /opt/sandbox/bin/v1/identity.mjs
+COPY workflow/tg-bridge/code/v2/telegram-bridge.ts      /opt/sandbox/bin/v2/telegram-bridge.ts
+COPY workflow/tg-bridge/code/v2/identity.mjs            /opt/sandbox/bin/v2/identity.mjs
+COPY workflow/tg-bridge/code/v2/door.ts                 /opt/sandbox/bin/v2/door.ts
+COPY workflow/tg-bridge/code/v2/records.ts              /opt/sandbox/bin/v2/records.ts
+COPY package.json                                       /opt/sandbox/bin/package.json
+COPY package-lock.json                                  /opt/sandbox/bin/package-lock.json
+RUN cd /opt/sandbox/bin && npm ci --omit=dev
 COPY src/reasoning/agent/skills/                        /opt/workflow/agent/skills/
 COPY src/reasoning/agent/prompts/                       /opt/workflow/agent/prompts/
 COPY workflow/coding-agent/prompts/                     /opt/workflow/agent/modules/coding-agent/prompts/

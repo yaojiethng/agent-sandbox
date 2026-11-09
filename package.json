@@ -1,0 +1,17 @@
+{
+  "name": "agent-sandbox",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test:tg-bridge": "bash workflow/tg-bridge/tests/run.sh"
+  },
+  "dependencies": {
+    "effect": "^3.22.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2"
+  }
+}

@@ -67,11 +67,20 @@ Skills and prompt templates share four layers, highest precedence first. Where e
 <!-- BEGIN GENERATED: surface-table -->
 | Source | Destination | Provider |
 |---|---|---|
+| `workflow/tg-bridge/code/load-check.mjs` | `/opt/sandbox/bin/load-check.mjs` | pi |
+| `package-lock.json` | `/opt/sandbox/bin/package-lock.json` | pi |
+| `package.json` | `/opt/sandbox/bin/package.json` | pi |
 | `workflow/tg-bridge/code/pi-supervise.mjs` | `/opt/sandbox/bin/pi-supervise.mjs` | pi |
 | `src/reasoning/entrypoint.sh` | `/opt/sandbox/bin/provider-entrypoint.sh` | opencode, pi |
 | `src/reasoning/agent-runtime/pi/preflight.sh` | `/opt/sandbox/bin/provider-preflight.sh` | pi |
 | `workflow/tg-bridge/code/telegram-bridge.mjs` | `/opt/sandbox/bin/telegram-bridge.mjs` | pi |
 | `workflow/tg-bridge/code/tg-control.mjs` | `/opt/sandbox/bin/tg-control.mjs` | pi |
+| `workflow/tg-bridge/code/v1/identity.mjs` | `/opt/sandbox/bin/v1/identity.mjs` | pi |
+| `workflow/tg-bridge/code/v1/telegram-bridge.mjs` | `/opt/sandbox/bin/v1/telegram-bridge.mjs` | pi |
+| `workflow/tg-bridge/code/v2/door.ts` | `/opt/sandbox/bin/v2/door.ts` | pi |
+| `workflow/tg-bridge/code/v2/identity.mjs` | `/opt/sandbox/bin/v2/identity.mjs` | pi |
+| `workflow/tg-bridge/code/v2/records.ts` | `/opt/sandbox/bin/v2/records.ts` | pi |
+| `workflow/tg-bridge/code/v2/telegram-bridge.ts` | `/opt/sandbox/bin/v2/telegram-bridge.ts` | pi |
 | `docs/reference/` | `/opt/sandbox/docs/reference/` | opencode, pi |
 | `src/libs/` | `/opt/sandbox/lib/` | opencode, pi |
 | `src/reasoning/agent-runtime/pi/config/` | `/opt/workflow/agent/config/` | pi |

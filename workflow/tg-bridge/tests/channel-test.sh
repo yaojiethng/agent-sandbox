@@ -28,12 +28,14 @@ sleep 0.3
 TELEGRAM_BOT_TOKEN=fake TELEGRAM_API_BASE="http://127.0.0.1:$PORT" \
 TELEGRAM_STATE_DIR="$STATE" TELEGRAM_SESSION_ID=harness TELEGRAM_PROJECT_DIR="$ROOT" \
 TELEGRAM_PI_BIN="$HERE/pi-rpc.sh" HARNESS_PI_LOG="$PI_LOG" \
-node "$ROOT/workflow/tg-bridge/code/telegram-bridge.mjs" > "$WORK/bridge.out" 2>&1 &
+node "$ROOT/workflow/tg-bridge/code/v1/telegram-bridge.mjs" > "$WORK/bridge.out" 2>&1 &
 BRIDGE=$!
 sleep 2.5
 
 sent() { cat "$SENDS" 2>/dev/null; }
 if sent | grep -q "Status."; then ok "durable: the pre-start request is applied"; else bad "durable: the pre-start request is applied"; fi
+grep -q '"impl": "v1"' "$STATE/run.json" 2>/dev/null && ok "identity: run.json names the impl" || bad "identity: run.json names the impl"
+sent | grep -q "impl     v1" && ok "identity: the status card names the impl" || bad "identity: the status card names the impl"
 if ls "$STATE/requests/"*.json >/dev/null 2>&1; then bad "durable: the request is unlinked after apply"; else ok "durable: the request is unlinked after apply"; fi
 
 ctl compact "focus on the bridge" > /dev/null
