@@ -142,6 +142,68 @@ test_attach_refuses_missing_record() {
   fi
 }
 
+# Given: one running session
+# When:  attach runs with --check
+# Then:  it prints the session id and exits 0 without attaching
+# Asserts: the pane wrapper can test for a running session without a TUI
+test_attach_check_reports_the_running_session() {
+  local dir="$FIXTURE_DIR"
+  make_attach_fixture "$dir" s1
+  export DOCKER_STUB_CONTAINER_RUNNING=true
+
+  local out rc=0
+  out="$(run_attach "$dir" --check)" || rc=$?
+  if [[ "$rc" -eq 0 && "$out" == "s1" ]] \
+     && ! grep -q 'attach --sig-proxy=false' "$dir/trace.log"; then
+    pass "attach --check reports the session id without attaching"
+  else
+    fail "check running: rc=$rc out='$out' trace=$(cat "$dir/trace.log" 2>/dev/null)"
+  fi
+  unset DOCKER_STUB_CONTAINER_RUNNING
+}
+
+# Given: no running session
+# When:  attach runs with --check
+# Then:  it exits 1 silently
+# Asserts: the pane wrapper starts a session only on a clean no-session result
+test_attach_check_is_silent_with_no_session() {
+  local dir="$FIXTURE_DIR"
+  make_attach_fixture "$dir" s1
+  export DOCKER_STUB_CONTAINER_RUNNING=false
+
+  local out rc=0
+  out="$(run_attach "$dir" --check)" || rc=$?
+  if [[ "$rc" -eq 1 && -z "$out" ]]; then
+    pass "attach --check exits 1 silently when no session is running"
+  else
+    fail "check no session: rc=$rc out='$out'"
+  fi
+  unset DOCKER_STUB_CONTAINER_RUNNING
+}
+
+# Given: two running sessions
+# When:  attach runs with --check
+# Then:  it exits 2 silently
+# Asserts: ambiguity is not mistaken for no session
+test_attach_check_exits_two_on_ambiguity() {
+  local dir="$FIXTURE_DIR"
+  make_attach_fixture "$dir" s1
+  make_attach_fixture "$dir" s2
+  export DOCKER_STUB_CONTAINER_RUNNING=true
+
+  local out rc=0
+  out="$(run_attach "$dir" --check)" || rc=$?
+  if [[ "$rc" -eq 2 && -z "$out" ]]; then
+    pass "attach --check exits 2 silently when two sessions are running"
+  else
+    fail "check ambiguity: rc=$rc out='$out'"
+  fi
+  unset DOCKER_STUB_CONTAINER_RUNNING
+}
+
+run_test test_attach_check_reports_the_running_session
+run_test test_attach_check_is_silent_with_no_session
+run_test test_attach_check_exits_two_on_ambiguity
 run_test test_attach_resolves_the_single_running_session
 run_test test_attach_refuses_when_no_session_is_running
 run_test test_attach_refuses_ambiguous_sessions

@@ -127,6 +127,10 @@ To recover to a specific checkpoint:
 git reset --hard agent-checkpoint/<worktree-id>/YYYYMMDD-HHMMSS
 ```
 
+## Remote access from a phone and a desktop
+
+The host-side herdr setup is in [`herdr_setup.md`](herdr_setup.md). The pane runs `agent-sandbox-herdr`, which attaches to a running session or starts a headless one and attaches. Do not run `agent-sandbox start --headless` in the pane by hand.
+
 ## References
 
 | Document | Purpose |
