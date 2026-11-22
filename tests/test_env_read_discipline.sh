@@ -46,6 +46,7 @@ test_env_resolution_call_census() {
   expected=$(
     printf '%s\n' \
       "scripts/agent-sandbox.sh 1" \
+      "scripts/attach.sh 1" \
       "scripts/install.sh 1" \
       "scripts/onboard.sh 1" \
       "scripts/resume_agent.sh 1" \

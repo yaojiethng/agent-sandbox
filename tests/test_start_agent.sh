@@ -335,7 +335,7 @@ test_help_flag_prints_full_usage() {
 
   if [[ "$rc" -eq 0 && "$output" == *"Usage: start_agent.sh"* \
       && "$output" == *"--provider"* \
-      && "$output" == *"standard"* && "$output" == *"--serve"* \
+      && "$output" == *"standard"* \
       && "$output" == *"--headless"* \
       && "$output" == *"dry-run"* ]]; then
     pass "start_agent.sh --help prints full usage and exits 0"
@@ -429,7 +429,7 @@ test_unresolvable_sandbox_reports_canonicalisation() {
 }
 
 # --interactive is standard-mode only; the deferral names the roadmap item for
-# serve/dry-run support.
+# dry-run support.
 # Given: dry-run --interactive
 # When:  start runs
 # Then:  it exits non-zero with the standard-mode-only message

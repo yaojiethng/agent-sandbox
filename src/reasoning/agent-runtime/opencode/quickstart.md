@@ -14,15 +14,11 @@ make build TARGETS=opencode
 # Start agent (interactive)
 make start PROVIDER=opencode
 
-# Start in serve mode (web UI)
-make serve PROVIDER=opencode
-
 # Liveness check
 make dry-run PROVIDER=opencode
 
 # Rebuild images then start
 make start PROVIDER=opencode REBUILD=1
-make serve PROVIDER=opencode REBUILD=1
 ```
 
 ## Apply changes

@@ -52,7 +52,7 @@ See [`project_onboarding_guide.md`](../reference/project_onboarding_guide.md) fo
 
 ## 3. Complete the setup
 
-**Edit `.env`** -- set `SERVE_PORT` and any provider-specific variables flagged in the file comments. Path variables are derived automatically; do not edit them.
+**Edit `.env`** -- set any provider-specific variables flagged in the file comments. Path variables are derived automatically; do not edit them.
 
 **Confirm prerequisites in `PROJECT_DIR`:**
 
@@ -83,7 +83,7 @@ A passing dry-run confirms both containers start, `sandbox/` initialises, and th
 
 - [ ] `agent-sandbox` CLI installed (`which agent-sandbox`)
 - [ ] `agent-sandbox onboard` run; sandbox directory exists
-- [ ] `.env` complete -- `SERVE_PORT` and provider variables set
+- [ ] `.env` complete -- provider variables set
 - [ ] `.env` gitignored in `PROJECT_DIR`
 - [ ] `PROJECT_DIR` is a git repo with at least one commit
 - [ ] Docker running (`docker info`)

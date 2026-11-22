@@ -1,13 +1,13 @@
 # Provider Onboarding Guide
 
-A provider is a directory under [`src/reasoning/agent-runtime/`](../../src/reasoning/agent-runtime/) holding its Dockerfiles and the serve overlay for one reasoning layer agent. This guide is a checklist of what to create. The contract it implements is [`../reference/tool_interface.md` -- Provider Interface](../reference/tool_interface.md#provider-interface).
+A provider is a directory under [`src/reasoning/agent-runtime/`](../../src/reasoning/agent-runtime/) holding its Dockerfiles and optional compose overlays for one reasoning layer agent. This guide is a checklist of what to create. The contract it implements is [`../reference/tool_interface.md` -- Provider Interface](../reference/tool_interface.md#provider-interface).
 
 Read a shipped provider before writing one. Each file below is a working example of the shape it names.
 
 | Provider | Use as the reference for |
 |---|---|
 | [`pi`](../../src/reasoning/agent-runtime/pi/) | every optional file: `setup.sh`, a provider compose overlay, `config/` |
-| [`opencode`](../../src/reasoning/agent-runtime/opencode/) | the minimum: one Dockerfile and the serve overlay |
+| [`opencode`](../../src/reasoning/agent-runtime/opencode/) | the minimum: one Dockerfile |
 
 ## Step 1 -- Create the directory
 
@@ -63,25 +63,13 @@ ENTRYPOINT ["/opt/sandbox/bin/provider-entrypoint.sh"]
 CMD ["<agent-command>"]
 ```
 
-`command:` in a compose overlay replaces the invocation, which is how serve mode and the dry-run probe select what runs. See [`../reference/tool_interface.md`](../reference/tool_interface.md#provider-interface) and the comment in [`opencode/provider.dockerfile`](../../src/reasoning/agent-runtime/opencode/provider.dockerfile).
+`command:` in a compose overlay replaces the invocation, which is how the dry-run probe selects what runs. See [`../reference/tool_interface.md`](../reference/tool_interface.md#provider-interface) and the comment in [`opencode/provider.dockerfile`](../../src/reasoning/agent-runtime/opencode/provider.dockerfile).
 
-## Step 4 -- Write `docker-compose.serve.yml`
-
-Required even when the provider has no serve mode, in which case the file carries a comment saying so. It must declare the serve `command:`.
-
-```yaml
-services:
-  agent:
-    command: ["<agent-command>", "<serve-args...>"]
-```
-
-Reference: [`pi/docker-compose.serve.yml`](../../src/reasoning/agent-runtime/pi/docker-compose.serve.yml).
-
-## Step 5 (optional) -- Environment variables
+## Step 4 (optional) -- Environment variables
 
 Compose passes only what a compose file declares, so a variable the agent needs must appear in a compose `environment:` block. For values that apply in every mode, write `docker-compose.<n>.yml`; [`scripts/run_agent.sh`](../../scripts/run_agent.sh) merges it before the mode overlay. Reference: [`pi/docker-compose.pi.yml`](../../src/reasoning/agent-runtime/pi/docker-compose.pi.yml).
 
-## Step 6 (optional) -- `config/`
+## Step 5 (optional) -- `config/`
 
 Files seeded into `AGENT_HOME` at container start, never overwriting what is already there. Name the environment stub `env.stub`; [`scripts/onboard.sh`](../../scripts/onboard.sh) renames it to `.env` on the host, which keeps a real `.env` out of the repository.
 
@@ -93,17 +81,17 @@ src/reasoning/agent-runtime/<n>/config/
 
 Copy the directory into the image and let the entrypoint do the seeding. The provider-layer `AGENTS.md` starts from [`AGENTS.template.md`](../../src/reasoning/agent-runtime/AGENTS.template.md) and covers only the container-local environment; the two-layer model is in [`../reference/agent_workflow.md`](../reference/agent_workflow.md#agent-context-model). Reference: [`pi/config/`](../../src/reasoning/agent-runtime/pi/config/). A provider that ships no config directory is supported too: it starts on its own defaults, and the opencode image is shaped that way.
 
-## Step 7 (optional) -- `setup.sh`
+## Step 6 (optional) -- `setup.sh`
 
 Sourced by [`scripts/run_agent.sh`](../../scripts/run_agent.sh) before compose generation. A non-zero exit aborts the session with the failure attributed to the provider. It can export vars the overlays interpolate and can pre-create the host config directory. Functions from [`src/build/compose.sh`](../../src/build/compose.sh) and [`src/libs/`](../../src/libs/) are in scope. No provider ships one today.
 
-## Step 8 -- Verify
+## Step 7 -- Verify
 
 ```sh
 make dry-run PROVIDER=<n>
 ```
 
-A pass confirms both images build, both containers start, the capability layer initialises `sandbox/`, the reasoning layer reaches it through the shared volume, and the diff pipeline produces output. Then `make serve PROVIDER=<n>` if the provider serves.
+A pass confirms both images build, both containers start, the capability layer initialises `sandbox/`, the reasoning layer reaches it through the shared volume, and the diff pipeline produces output. Then `agent-sandbox start --headless --provider=<n> ...` and `agent-sandbox attach` if you want to exercise the detached path.
 
 Providers hold no registry. The agent chooses a provider by name at run time, and the provider is available to every onboarded project once its files exist. A project onboarded earlier needs `agent-sandbox onboard --refresh` to pick up the new provider's config.
 

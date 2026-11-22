@@ -80,7 +80,6 @@ HEALTHCHECK --interval=2s --timeout=5s --start-period=60s --retries=10 \
 # provider-entrypoint.sh seeds config from the image template,
 # then execs opencode. Subcommand and args passed via compose:
 #   standard: no override  --  runs as `opencode` with no args
-#   serve:    docker-compose.serve.yml sets command: ["serve", ...]
 #   dry-run:  compose `command:` overrides CMD (-- e.g. ["bash", "/dry_run.sh"]) to run the probe
 #             as a script; the wrapper preflight still runs, pi is never launched
 ENV PATH=/opt/sandbox/bin:$PATH

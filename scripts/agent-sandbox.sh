@@ -8,7 +8,7 @@
 # Usage:
 #   agent-sandbox onboard  --name=<n> --project=<path> --sandbox=<path>
 #   agent-sandbox build    [--targets=<targets>] [identity] [--env=<path>]
-#   agent-sandbox start    [--serve|--headless] --provider=<n> [identity] [--env=<path>] [--refresh|--rebuild] [--interactive] [flags]
+#   agent-sandbox start    [--headless] --provider=<n> [identity] [--env=<path>] [--refresh|--rebuild] [--interactive] [flags]
 #   agent-sandbox dry-run  --provider=<n> [identity] [--env=<path>] [--fast] [flags]
 #   agent-sandbox resume   [identity] [--env=<path>] [--session-id=<id>] [--list] [--interactive]
 #   agent-sandbox attach   [--sandbox=<path>] [--session-id=<id>] [--env=<path>]

@@ -3,7 +3,7 @@
 # Merged at generation time by compose_generate  --  not operator-visible.
 #
 # Runs each bearer's self-check at container START-UP via a `command:` override
-# (same shape as the provider serve overlays) instead of orchestration exec'ing
+# instead of orchestration exec'ing
 # the probe after `up -d`.
 #
 #   sandbox (capability): command runs its probe as a start-up PRELUDE (after
