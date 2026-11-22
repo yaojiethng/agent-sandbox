@@ -77,6 +77,7 @@ Maintenance rules - task granularity, cleanup on completion, section removal - a
 | &nbsp;&nbsp;[M7 - Security and Network Hardening (Policy Layer)](roadmap_future.md#m7---security-and-network-hardening-policy-layer) | [Superseded in part by M3.4](#m34---container-execution-model-and-environment-ownership) |
 | &nbsp;&nbsp;[M9 - Governance Hardening](roadmap_future.md#m9----governance-hardening) | Not started |
 | &nbsp;&nbsp;[W2 - Communication Domain Taxonomy](roadmap_future.md#w2----communication-domain-taxonomy) | Not started |
+| &nbsp;&nbsp;[W3 - Detached Session Lifecycle and Terminal Access](#w3---detached-session-lifecycle-and-terminal-access) | [In progress](#w3---detached-session-lifecycle-and-terminal-access) |
 
 ---
 
@@ -912,6 +913,46 @@ The track owns the pinned `@earendil-works/pi-coding-agent` version and its bump
 - [ ] **The pi extension compat checker does not run in `make lint`** -- it needs network and npm, which the other four gates do not, and in the skill it runs once per bump where the version API call already needs the network. The cost is that a breaking import reaches `main` with no gate until the next bump notices. Raised by the agent (2026-10-02) from the compatibility study, since removed; the answer may change if the check is made offline-capable.
 - [ ] **Give `task-queue` its own bump-semantics record** -- the `pi-bump` skill dispatches each extension's assumption walk to the extension's own `README.md`, and `task-queue` has none, so its import surface is unaudited at a bump. Write the record: the assumptions `task-queue` makes about pi, and the code that would falsify each. Raised at the pi-bump skill correction, 2026-10-03.
 - [ ] **Flaky-model handling is a runtime capability, and the parked approach's value is unmeasured** -- a model worth keeping for its output is not disqualified by a high failure rate: the choice weighs output quality against dollar cost and time cost, and a free or cheap route that fails half its requests can still be the one to persist with, because its retries cost less than the quality does. Persistence is a runtime property rather than a routing decision -- the attempt stays on the model instead of walking to another, which changes nothing when the model is sound and buys cache rate or success rate when it is not. Three things are unknown. Whether the runtime can identify a model as flaky and hold a retryability metric, so persistence is sanctioned by the model still standing in the recommendation list rather than by a per-call judgement. Whether the parked [`model-failover`](../src/reasoning/agent-runtime/pi/config/agent/extensions/model-failover/README.md) extension's approach earns its place: it is the one implementation, it is un-enabled by default, and nothing has ever priced its retries. And what any such intervention is worth while nothing in the deployment fails that way, so the trigger to open this row is a model with flaky semantics rather than a task position. Served as an extension against pi for now; other runtimes are out of scope. Nature of change: not yet cut -- a runtime intervention whose evaluation is named and whose trigger is absent. Depends on `M3.6.2` for the attempt record an evaluation needs, and on `M3.6.3` for the route machine it would extend. It may converge with `M3.6.6`, which owns the failure rule across runtimes, and its remaining ambiguity is exactly whether the two are one mechanism seen from two sides.
+
+---
+
+### W3 - Detached Session Lifecycle and Terminal Access
+
+**Objective:** Decouple the container session lifecycle from the host terminal client, so one running agent session can be attached to, detached from, and reattached from any host terminal without the client owning teardown or the session export.
+
+**Depends on:** M3.4.1's session execution lifecycle state machine. That model owns the host-observable state set; W3 implements the detached transitions and adds no competing lifecycle table.
+
+**Scope:** The container stays a Compose service and Docker/Compose stays the lifecycle owner. A detached **lifecycle worker** waits for the agent container, then runs host teardown and records the stop; the capability entrypoint keeps the exit-time session export. The **attach client** only connects to the running agent container. `headless` means "no host attach", not "no TUI": the agent service keeps its TTY. `--serve` retires as a lifecycle mode; a provider's own server command is not replaced by `headless`. Herdr is the access layer on the host and is not patched. The `feat/tg-bridge` branch stays shelved and is not a dependency.
+
+**Tasks:**
+
+- [ ] **Detached start** -- `agent-sandbox start --headless` runs the standard agent service with `docker compose up -d`, records the session as running, spawns a lifecycle worker with `setsid --fork`, and returns without attaching. The spawning process disarms its own teardown trap. The worker writes `.compose/<session-id>.lifecycle.pid` and `.lifecycle.log`, waits on the agent container, then runs host teardown and records `last_stopped`. A second start for the same session refuses. **Class:** `code`. **Files:** `scripts/run_agent.sh`, `scripts/start_agent.sh`, `scripts/agent-sandbox.sh`, new `scripts/lifecycle_worker.sh`, new `src/libs/session_lifecycle.sh`.
+- [ ] **Attach client** -- `agent-sandbox attach [--session-id=<id>]` resolves the running session from `.compose/<session-id>.yml` and the session labels, then runs `docker attach --sig-proxy=false` against the agent container. It exits without stopping the container, writes no teardown and no activity-log stop, and refuses when no session is running. **Class:** `code`. **Files:** new `scripts/attach.sh`, `scripts/agent-sandbox.sh`, `src/libs/session_inventory.sh`.
+- [ ] **Stop delegates to the worker** -- `agent-sandbox stop` stops the agent container and leaves teardown to a live lifecycle worker; with no worker it keeps the current stop-and-remove path. Teardown and recording are idempotent, so a stop racing a natural exit writes once. **Class:** `code`. **Files:** `scripts/stop.sh`, `src/libs/session_lifecycle.sh`.
+- [ ] **Record the lifecycle mode** -- `.compose/<session-id>.log` carries `mode=headless|standard` and the worker identity, so attach and stop can tell the two without reading a process tree. `resume --list` shows the mode. **Class:** `data`. **Files:** `src/libs/session_inventory.sh`, `src/libs/resume_list.sh`, their tests.
+- [ ] **Lifecycle and attach tests** -- extend `tests/test_run_agent.sh` for detached start, worker survival, natural exit, stop, and double-start refusal; add `tests/test_attach.sh` for attach, detach, client death, `--sig-proxy=false`, and no-session refusal; extend `tests/stubs/docker` with `wait`, `attach`, and detached `compose up`. Remove the serve rows the replacement retires. **Class:** `gate`. **Files:** `tests/test_run_agent.sh`, new `tests/test_attach.sh`, `tests/stubs/docker`, `tests/test_start_agent.sh`.
+- [ ] **Retire `--serve` as a lifecycle mode** -- remove `SERVE=1`, `--serve`, `SERVE_PORT`, the serve start branch, and the serve overlays from the lifecycle path. If the OpenCode server command still has a user, it becomes an explicit provider command, not a lifecycle mode. Update the CLI help, `scripts/templates/Makefile.template` help, `docs/reference/execution_model.md`, `docs/reference/sandbox_lifecycle.md`, and every carrier that names `serve` as a start mode. **Class:** `record` and `code`.
+- [ ] **Operator access procedure** -- state the host layout in the reference: herdr runs on the host, its pane runs `agent-sandbox attach`, and the detached worker owns the wait and teardown. No herdr patch is required; a later herdr grace-window change is outside this milestone. **Class:** `procedure`. **Files:** `docs/reference/execution_model.md`, `docs/reference/sandbox_lifecycle.md`.
+- [ ] **Decision record** -- record that the access layer is a client and the lifecycle worker is the owner, with the `setsid --fork` boundary, the `--sig-proxy=false` rule, and the `--serve` retirement. Link the shelved `feat/tg-bridge` branch and its spec by commit, not by copying it into this tree. **Class:** `record`. **Files:** `docs/adr/`, the W3 roadmap entry.
+
+**Acceptance criteria:**
+
+- `agent-sandbox start --headless` returns without attaching; the agent container runs; `.compose/<sid>.lifecycle.pid` and `.lifecycle.log` exist; the session log says the session is running.
+- `agent-sandbox attach` attaches to that session; detaching or killing the attach client leaves the container and worker running; a second attach reconnects. The agent keeps running with no attach client.
+- `agent-sandbox stop` ends the container; the worker tears down, the container's exit-time export completes, and the session log records `last_stopped`; `resume --list` shows the session stopped; no container, network, or volume leaks.
+- A natural agent exit produces the same teardown and recording as `stop`.
+- A second `start --headless` while a session is running refuses; `attach` with no session refuses.
+- Standard mode is unchanged; the existing suite and `bash scripts/lint.sh` stay green.
+- No start path, help surface, or document still presents `--serve` as a lifecycle mode.
+
+**Not in scope:**
+
+- A herdr patch or a herdr-owned lifecycle.
+- Pi Durable or a replacement for pi's session store.
+- Reviving tg-bridge as an owner; it may return only as a herdr API client.
+- Multi-user access, authentication, or remote network exposure.
+- Replacing Docker or Compose as the container lifecycle.
+- Makefile aliases: targets are operator-owned; this milestone uses the approved `agent-sandbox start --headless` and `agent-sandbox attach` and adds none.
 
 ---
 
