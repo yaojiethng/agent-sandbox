@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # scripts/start_agent.sh
 # Usage:
-#   ./start_agent.sh <mode> [--serve] --name=<project_name> --project=<path> [--sandbox=<path>] [--env=<env>] [--provider=<n>]
+#   ./start_agent.sh <mode> [--serve|--headless] --name=<project_name> --project=<path> [--sandbox=<path>] [--env=<env>] [--provider=<n>]
 #
 # Modes:
 #   standard    --  normal execution, network access allowed (--serve toggles
-#                   provider serve mode, port exposed at SERVE_PORT)
+#                   provider serve mode, port exposed at SERVE_PORT; --headless
+#                   starts the same session without attaching)
 #   dry-run     --  e2e check: always rebuilds current source, exercises the
 #                   container pipeline (fresh + resume passes), verifies, tears
 #                   down; --fast skips the rebuild
@@ -51,7 +52,7 @@ Host-side pre-flight and session setup for agent-sandbox. This script is an
 internal implementation detail of the agent-sandbox CLI  --  prefer invoking it
 through:
 
-  agent-sandbox start     [--serve] --provider=<n> --name=<n> --project=<path> --sandbox=<path> [flags]
+  agent-sandbox start     [--serve|--headless] --provider=<n> --name=<n> --project=<path> --sandbox=<path> [flags]
   agent-sandbox dry-run   --provider=<n> --name=<n> --project=<path> --sandbox=<path> [flags]
 
 or, from a sandbox Makefile:
@@ -80,6 +81,8 @@ Optional flags:
   --flatten   flattened history: fresh git-init baseline, no host history (default: full history)
   --fast      dry-run only: skip the image build and run existing images
               (dry-run without --fast always rebuilds current source first)
+  --headless  start the standard session without attaching; attach later with
+              `agent-sandbox attach`
   --interactive  interactive config wizard: pick provider + build policy, confirm, then start
 
 Note: start always begins a NEW session. To resume a previous session, use
@@ -247,6 +250,7 @@ main() {
   FAST=false
   INTERACTIVE=false
   SERVE=false
+  HEADLESS=false
   _CLI_UNKNOWN_WORD="Unknown flag"
   # Delivery is a command input, not environment state: the default is parsed
   # once here, at ingestion. It is never exported and never read from the
@@ -271,6 +275,7 @@ main() {
     --fast \
     --interactive \
     --serve \
+    --headless \
     --flatten \
     --delivery=DELIVERY \
     -- "$@"
@@ -286,6 +291,11 @@ main() {
       ;;
   esac
 
+  if [[ "$SERVE" == true && "$HEADLESS" == true ]]; then
+    echo "Error: --serve and --headless are different lifecycle modes; pick one." >&2
+    exit 1
+  fi
+
   # Serve is a toggle on start, not a positional mode.
   if [[ "$SERVE" == true ]]; then
     if [[ "$MODE" != "standard" ]]; then
@@ -293,6 +303,15 @@ main() {
       exit 1
     fi
     MODE="serve"
+  fi
+
+  # Headless starts the same standard session without attaching.
+  if [[ "$HEADLESS" == true ]]; then
+    if [[ "$MODE" != "standard" ]]; then
+      echo "Error: --headless requires standard mode." >&2
+      exit 1
+    fi
+    MODE="headless"
   fi
 
   # Dry-run build policy: dry-run is the operator's e2e of CURRENT source, so

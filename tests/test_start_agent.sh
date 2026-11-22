@@ -307,6 +307,22 @@ test_removed_rebuild_base_flag_is_rejected() {
   fi
 }
 
+# --headless starts the standard session detached; it is not valid for dry-run.
+# Given: dry-run with --headless
+# When:  start_agent.sh runs
+# Then:  it exits non-zero and names the standard-mode requirement
+# Asserts: --headless is a lifecycle toggle on standard start only
+test_headless_rejects_non_standard_mode() {
+  local out rc=0
+  out=$(bash "$REPO_ROOT/scripts/start_agent.sh" dry-run --headless \
+        --name=h --project="$FIXTURE_DIR" --provider=pi 2>&1) || rc=$?
+  if [[ $rc -ne 0 && "$out" == *"--headless requires standard mode"* ]]; then
+    pass "--headless rejected outside standard mode"
+  else
+    fail "--headless mode gate: expected refusal, rc=$rc out=$out"
+  fi
+}
+
 # Functional check: start_agent.sh --help prints the full usage (all modes, all
 # required flags, provider required with no default) and exits 0.
 # Given: --help as the only argument
@@ -320,6 +336,7 @@ test_help_flag_prints_full_usage() {
   if [[ "$rc" -eq 0 && "$output" == *"Usage: start_agent.sh"* \
       && "$output" == *"--provider"* \
       && "$output" == *"standard"* && "$output" == *"--serve"* \
+      && "$output" == *"--headless"* \
       && "$output" == *"dry-run"* ]]; then
     pass "start_agent.sh --help prints full usage and exits 0"
   else
@@ -811,6 +828,7 @@ run_test test_dry_run_session_identity_is_dryrun_prefixed
 run_test test_rendered_compose_fully_substituted_and_names_both_containers
 run_test test_rendered_compose_labels_carry_concrete_session_identity
 run_test test_removed_rebuild_base_flag_is_rejected
+run_test test_headless_rejects_non_standard_mode
 run_test test_help_flag_prints_full_usage
 run_test test_help_short_flag_prints_usage
 run_test test_missing_provider_fails_fast_with_clear_error

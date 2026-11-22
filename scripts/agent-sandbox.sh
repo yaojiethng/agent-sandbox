@@ -8,9 +8,10 @@
 # Usage:
 #   agent-sandbox onboard  --name=<n> --project=<path> --sandbox=<path>
 #   agent-sandbox build    [--targets=<targets>] [identity] [--env=<path>]
-#   agent-sandbox start    [--serve] --provider=<n> [identity] [--env=<path>] [--refresh|--rebuild] [--interactive] [flags]
+#   agent-sandbox start    [--serve|--headless] --provider=<n> [identity] [--env=<path>] [--refresh|--rebuild] [--interactive] [flags]
 #   agent-sandbox dry-run  --provider=<n> [identity] [--env=<path>] [--fast] [flags]
 #   agent-sandbox resume   [identity] [--env=<path>] [--session-id=<id>] [--list] [--interactive]
+#   agent-sandbox attach   [--sandbox=<path>] [--session-id=<id>] [--env=<path>]
 #   agent-sandbox stop     [identity] [--env=<path>] [--session-id=<id>] [--prune]
 #   agent-sandbox prune    [identity] [--env=<path>] [--stale=<kind>] [--provider=<n>] [--age-days=<n>] [--interactive] [--dry-run]
 #   agent-sandbox apply    --project=<path> --sandbox=<path> --diff=<path> [--branch=<n>] [--force] [--interactive]
@@ -86,7 +87,7 @@ resolve_identity() {
 
 # print_subcommand_list  --  single source of truth for the valid set.
 print_subcommand_list() {
-  echo "Valid subcommands: onboard, build, start, dry-run, resume, stop, prune, apply, draft, confirm, reject, package-branch"
+  echo "Valid subcommands: onboard, build, start, dry-run, resume, attach, stop, prune, apply, draft, confirm, reject, package-branch"
 }
 
 # route_help SUB  --  '<sub> --help', 'help <sub>', and 'help --help' route to
@@ -107,6 +108,8 @@ route_help() {
       exec bash "$SCRIPTS/$sub.sh" --help ;;
     resume)
       exec bash "$SCRIPTS/resume_agent.sh" --help ;;
+    attach)
+      exec bash "$SCRIPTS/attach.sh" --help ;;
     apply|draft|confirm|reject)
       exec bash "$SCRIPTS/workflows/$sub.sh" --help ;;
     start|dry-run)
@@ -130,7 +133,7 @@ main() {
   shift || true
 
   if [[ -z "$SUBCOMMAND" ]]; then
-    echo "Usage: agent-sandbox <onboard|build|start|dry-run|resume|stop|prune|apply|draft|confirm|reject> <flags>"
+    echo "Usage: agent-sandbox <onboard|build|start|dry-run|resume|attach|stop|prune|apply|draft|confirm|reject> <flags>"
     exit 1
   fi
 
@@ -208,6 +211,16 @@ main() {
     resume)
       resolve_identity sandbox
       exec bash "$SCRIPTS/resume_agent.sh" \
+        --name="$PROJECT_NAME" \
+        --project="$PROJECT_DIR" \
+        --sandbox="$SANDBOX_DIR" \
+        --env="$ENV_REL" \
+        "${PASSTHROUGH[@]}"
+      ;;
+
+    attach)
+      resolve_identity sandbox
+      exec bash "$SCRIPTS/attach.sh" \
         --name="$PROJECT_NAME" \
         --project="$PROJECT_DIR" \
         --sandbox="$SANDBOX_DIR" \

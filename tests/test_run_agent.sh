@@ -1239,6 +1239,79 @@ SHIM
 # Run
 # ---------------------------------------------------------------------------
 
+# Given: a headless start whose docker wait is held open
+# When:  run_agent.sh returns
+# Then:  the parent has returned while the worker still owns the wait, and the
+#        worker later tears down and records the stop
+# Asserts: the lifecycle worker is detached from the start process
+test_headless_start_spawns_detached_worker() {
+  local FIXTURE_DIR="$FIXTURE_DIR/headless_start"
+  mkdir -p "$FIXTURE_DIR"
+  setup_start_fixture "$FIXTURE_DIR"
+  export DOCKER_STUB_WAIT_BLOCK=1
+
+  local out="$FIXTURE_DIR/out.txt" err="$FIXTURE_DIR/err.txt" rc=0
+  invoke_run_agent_streams "$out" "$err" "headless" --delivery=copy || rc=$?
+
+  local session_log="$SANDBOX_DIR/.compose/test01.log"
+  local lifecycle_log="$SANDBOX_DIR/.compose/test01.lifecycle.log"
+
+  if [[ "$rc" -eq 0 ]] && grep -q "Headless session started: test01" "$out"; then
+    pass "headless start returns after spawning the worker"
+  else
+    fail "headless start: expected rc=0 and a started message, rc=$rc out=$(cat "$out") err=$(cat "$err")"
+  fi
+
+  if [[ -f "$session_log" ]] && grep -q '^mode=headless$' "$session_log" \
+     && ! grep -q '^last_stopped=.' "$session_log"; then
+    pass "headless parent returns before the worker records the stop"
+  else
+    fail "headless parent return: session log=$(cat "$session_log" 2>/dev/null)"
+  fi
+
+  local deadline=$((SECONDS + 10))
+  while (( SECONDS < deadline )); do
+    grep -q '^last_stopped=.' "$session_log" 2>/dev/null && break
+    sleep 0.1
+  done
+
+  if grep -q '^last_stopped=.' "$session_log" 2>/dev/null \
+     && grep -q 'lifecycle worker' "$lifecycle_log" 2>/dev/null \
+     && trace_has "compose up -d agent" \
+     && trace_has "wait pi-test-project-test01" \
+     && trace_has "compose down"; then
+    pass "headless worker waits, tears down and records last_stopped"
+  else
+    fail "headless worker: session=$(cat "$session_log" 2>/dev/null) lifecycle=$(cat "$lifecycle_log" 2>/dev/null) trace=$(cat "$DOCKER_TRACE_LOG")"
+  fi
+
+  unset DOCKER_STUB_WAIT_BLOCK
+}
+
+# Given: a live lifecycle worker pidfile for the session
+# When:  headless start runs again
+# Then:  it refuses before starting another worker or touching the session
+# Asserts: one lifecycle worker per session
+test_headless_refuses_a_live_worker() {
+  local FIXTURE_DIR="$FIXTURE_DIR/headless_live_worker"
+  mkdir -p "$FIXTURE_DIR"
+  setup_start_fixture "$FIXTURE_DIR"
+  mkdir -p "$SANDBOX_DIR/.compose"
+  printf '%s\n' "$$" > "$SANDBOX_DIR/.compose/test01.lifecycle.pid"
+
+  local out="$FIXTURE_DIR/out.txt" err="$FIXTURE_DIR/err.txt" rc=0
+  invoke_run_agent_streams "$out" "$err" "headless" --delivery=copy || rc=$?
+
+  if [[ "$rc" -ne 0 ]] && grep -q "lifecycle worker is already running" "$err" \
+     && ! trace_has "compose up -d agent"; then
+    pass "headless start refuses a live worker before starting another"
+  else
+    fail "live worker: expected refusal before up, rc=$rc err=$(cat "$err") trace=$(cat "$DOCKER_TRACE_LOG")"
+  fi
+}
+
+run_test test_headless_refuses_a_live_worker
+run_test test_headless_start_spawns_detached_worker
 run_test test_start_standard_shutdown_resume_hint
 run_test test_start_standard_shutdown_draft_hint
 run_test test_start_standard_shutdown_draft_hint_suppressed_for_empty_export

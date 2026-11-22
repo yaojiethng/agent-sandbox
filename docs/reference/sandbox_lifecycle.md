@@ -20,6 +20,12 @@ A capability layer session has three phases:
 2. **Work** -- the agent operates exclusively inside the sandbox. The host is untouched.
 3. **Join** -- the agent's changes are packaged as diffs and written to the host for operator review.
 
+## Detached Access
+
+A standard session attaches its TUI to the starting terminal. A headless session runs the same agent service detached: `agent-sandbox start --headless ...` returns after the agent container is up, and a lifecycle worker started with `setsid --fork` waits for the container, tears the session down, and records `last_stopped`. The worker sits outside the attach client's process session, so a terminal multiplexer or SSH client can exit without killing it.
+
+`agent-sandbox attach --session-id=<id>` connects to the running agent container with signal proxying off. Detaching leaves the session running. A host terminal multiplexer runs the attach client in a pane; no lifecycle control is delegated to it.
+
 ## Phase 1 -- Fork (Volume Seed Pipeline)
 
 The seed pipeline replicates the host repository state into the capability layer sandbox volume. The seed is the helper-container transport: a one-shot seeder service (the sandbox image) fills the volume before the sandbox container exists. Design and requirement mapping: `docs/adr/sandbox_delivery_model.md`, 2026-09-04 entry.

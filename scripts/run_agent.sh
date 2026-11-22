@@ -8,9 +8,9 @@
 #
 # Modes:
 #   standard    --  agent TUI attached to terminal
+#   headless    --  agent runs detached; attach later with agent-sandbox attach
 #   serve       --  provider serve mode, companion services started
 #   dry-run     --  e2e check: rebuild current source, fresh + resume passes, verify, teardown
-#   headless    --  reserved, not yet implemented
 #
 # Provider config lifecycle (all modes except dry-run):
 #   provision: provider-entrypoint.sh copies the image's config template
@@ -65,9 +65,9 @@ start_agent.sh (new session) and resume_agent.sh (existing session).
 
 Modes:
   standard    Agent TUI attached to terminal
+  headless    Agent runs detached; attach later with agent-sandbox attach
   serve       Provider serve mode, companion services started
   dry-run     End-to-end check: rebuild, fresh + resume passes, verify, teardown
-  headless    Reserved; not yet implemented
 
 Required:
   --name=<name>          Project name
@@ -411,17 +411,12 @@ case "$MODE" in
     exit 0
     ;;
 
-  serve|standard)
+  serve|standard|headless)
     # Handled below
     ;;
 
-  headless)
-    echo "Error: headless mode is reserved and not yet implemented"
-    exit 1
-    ;;
-
   *)
-    echo "Error: unsupported mode '$MODE'. Supported modes: standard, serve, dry-run"
+    echo "Error: unsupported mode '$MODE'. Supported modes: standard, headless, serve, dry-run"
     exit 1
     ;;
 esac
@@ -439,9 +434,10 @@ else
 fi
 
 # The mode branch only runs the session; the EXIT trap (_session_cleanup)
-# ends it. Both modes block until the agent session is over (serve: docker
-# wait returns on make stop; standard: compose run returns when the agent
-# exits)  --  see the docker-wait comment below for why this ordering matters.
+# ends it. The foreground modes block until the agent session is over (serve:
+# docker wait returns on make stop; standard: compose run returns when the
+# agent exits). Headless returns after spawning the detached worker, which
+# owns the wait and teardown.
 agent_rc=0
 TEARDOWN_NEEDED=1
 # Session is now actively running: record last_started and clear last_stopped so
@@ -468,6 +464,51 @@ if [[ "$MODE" == "serve" ]]; then
   # a session result  --  so it is swallowed here and serve exits 0 (teardown is
   # handled by run_agent.sh's own EXIT trap, _session_cleanup).
   docker wait "$AGENT_CONTAINER_NAME" >/dev/null 2>&1 || true
+
+elif [[ "$MODE" == "headless" ]]; then
+  if [[ -z "${SESSION_ID:-}" ]]; then
+    echo "Error: headless mode requires SESSION_ID" >&2
+    exit 1
+  fi
+
+  LIFECYCLE_LOG="${COMPOSE_OUT%.yml}.lifecycle.log"
+  LIFECYCLE_PIDFILE="${COMPOSE_OUT%.yml}.lifecycle.pid"
+  if [[ -f "$LIFECYCLE_PIDFILE" ]]; then
+    existing_pid="$(cat "$LIFECYCLE_PIDFILE" 2>/dev/null || true)"
+    if [[ -n "$existing_pid" ]] && kill -0 "$existing_pid" 2>/dev/null; then
+      echo "Error: a lifecycle worker is already running for session $SESSION_ID (pid $existing_pid)" >&2
+      TEARDOWN_NEEDED=0
+      exit 1
+    fi
+  fi
+
+  echo "Starting agent: $PROJECT_NAME (headless mode)"
+  docker compose "${COMPOSE_ARGS[@]}" --progress quiet up -d sandbox < /dev/null
+  compose_sandbox_wait
+  docker compose "${COMPOSE_ARGS[@]}" --progress quiet up -d agent < /dev/null
+
+  session_log_set "$SESSION_ID" mode headless
+  : > "$LIFECYCLE_LOG"
+
+  echo "Headless session started: $SESSION_ID"
+  echo "Attach with: agent-sandbox attach --session-id=$SESSION_ID"
+  echo "Lifecycle log: $LIFECYCLE_LOG"
+
+  if ! setsid --fork bash "$REPO_ROOT/scripts/session_lifecycle_worker.sh" \
+      --name="$PROJECT_NAME" \
+      --sandbox="$SANDBOX_DIR" \
+      --compose="$COMPOSE_OUT" \
+      --session-id="$SESSION_ID" \
+      --container="$AGENT_CONTAINER_NAME" \
+      --pidfile="$LIFECYCLE_PIDFILE" \
+      >>"$LIFECYCLE_LOG" 2>&1 < /dev/null; then
+    echo "Error: failed to start the lifecycle worker" >&2
+    exit 1
+  fi
+
+  # The worker owns teardown from here. Disarm the parent trap and return.
+  TEARDOWN_NEEDED=0
+  exit 0
 
 else
   echo "Starting agent: $PROJECT_NAME"

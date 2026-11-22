@@ -228,6 +228,8 @@ if [[ "$CMD" == "docker" ]]; then
         # health status (empty = healthy, as in production). compose_sandbox_wait
         # loops until healthy, so a non-healthy value makes it time out/exit.
         echo "${DOCKER_STUB_SANDBOX_HEALTH:-healthy}"
+      elif [[ "$*" == *"State.Running"* ]]; then
+        echo "${DOCKER_STUB_CONTAINER_RUNNING:-true}"
       elif [[ "$*" == *"State.Status"* ]]; then
         echo "running"
       elif [[ "$*" == *"session-id"* ]]; then
@@ -240,6 +242,9 @@ if [[ "$CMD" == "docker" ]]; then
       ;;
     wait)
       log "wait $*"
+      if [[ -n "${DOCKER_STUB_WAIT_BLOCK:-}" ]]; then
+        sleep "$DOCKER_STUB_WAIT_BLOCK"
+      fi
       ;;
     stop|rm)
       log "$sub $*"
