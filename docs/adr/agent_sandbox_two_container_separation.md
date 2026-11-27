@@ -1,8 +1,22 @@
 # Two-Container Separation
 
-**Current:** 2026-09-01
+**Current:** 2026-11-27
 
 *Decision settled when the MCP-server investigation resolved (promoted to M2.1); recorded here 2026-09-01 -- the original settlement date is unrecoverable from the squashed git history.*
+
+## 2026-11-27 -- The seam is by declaration: the agent carries the harness, the sandbox the project
+
+**Decision:** The agent container carries agent-sandbox and its dependencies. The sandbox container carries the mounted project, its dev dependencies, the toolbox and the services. The sides are categorized by who declares a thing, not where it runs, so the same tool may appear on both sides at different versions. The seam has two parts: the shared project mount for data, and a surface for commands. The interface - the client, the protocol and the policy - is agent-owned; the sandbox exposes a generic surface, and the exact way in is a requirement for implementation. The interface does not ship with the project's sandbox. Helpers for seed, diff and autosave are one-shot harness operations, not a third side.
+
+**Rationale:** The prior contents were inverted: the project's dependencies and services landed in the reasoning half, and the capability layer carried only the volume and autosave. The independent-variation rationale survives: the agent varies by operator and runtime, the sandbox by project. Categorizing by declaration keeps the sides clean, and splitting the seam into the mount and the surface keeps harness code out of the project's container.
+
+**Rejected alternatives:**
+
+- *Fuse the long-lived containers.* Rejected on intent: the project environment would share the agent's image, and the independent variation the split exists for would be lost.
+- *Make the capability layer a peer service host.* Rejected on execution: Docker-in-Docker is unavailable, the agent has no Docker socket, and reaching it would need the same surface anyway.
+- *Keep the current contents.* Rejected on execution: the inversion remains, and the capability layer's only realized benefit is autosave.
+
+**Edge cases / drivers:** The surface mechanism is not settled, and the toolbox, the toolchain placement, the `.pi` home split and the helper shape are requirements for implementation. The project's devcontainer is the candidate declaration. A service without a watcher needs a declared trigger. The agent must not receive the Docker socket. The interface is the only harness code that may run in the sandbox, and the plan names it as such.
 
 ## 2026-09-01 -- Reasoning and capability layers are separate containers
 
