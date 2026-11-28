@@ -20,8 +20,12 @@ Bump the pin instead: source the latest version from the version-check API (step
 
 | File | Change |
 |---|---|
-| `src/reasoning/runtimes.dockerfile` | `RUN npm install -g --ignore-scripts @earendil-works/pi-coding-agent@<NEW>` |
+| `src/reasoning/registry/pi/package.json` | set `@earendil-works/pi-coding-agent` to `<NEW>` |
+| `src/reasoning/registry/pi/package-lock.json` | regenerate it from that manifest |
+| `src/build/pins.json` | set the `npm:pi` `requested` version and refresh its resolved integrity |
 | `src/reasoning/agent-runtime/pi/config/agent/settings.json` | `"lastChangelogVersion": "<NEW>"` |
+
+`src/reasoning/runtimes.dockerfile` carries no pi version: it copies the registry directory and runs `npm ci`.
 
 ## Steps
 
@@ -95,10 +99,23 @@ The report states: the current pin, `<NEW>`, the probe verdict, which assumption
 
 **Do not edit any file before the operator releases.** Steps 5 to 7 run only after that release.
 
-### 5. Edit the two repo files
+### 5. Edit the pinned registry and the settings record
 
-- Bump the pin in `src/reasoning/runtimes.dockerfile`.
-- Bump `lastChangelogVersion` in `src/reasoning/agent-runtime/pi/config/agent/settings.json`.
+- Set the dependency version in `src/reasoning/registry/pi/package.json`.
+- Regenerate the lock from that manifest:
+
+  ```bash
+  (cd src/reasoning/registry/pi && npm install --package-lock-only --ignore-scripts --no-audit --no-fund)
+  ```
+
+- Set the `npm:pi` `requested` version in `src/build/pins.json`, then refresh its resolved integrity and review the diff:
+
+  ```bash
+  bash scripts/check_pins.sh --bump --remote --write
+  ```
+
+  The command records every input the registries moved, not only `npm:pi`. Keep an unrelated row only when the operator accepts it.
+- Set `lastChangelogVersion` in `src/reasoning/agent-runtime/pi/config/agent/settings.json`.
 
 Optionally bump the live `~/.pi/agent/settings.json` `lastChangelogVersion` for immediate record consistency. The next container start reseeds it from the baked template regardless.
 
@@ -108,18 +125,20 @@ Optionally bump the live `~/.pi/agent/settings.json` `lastChangelogVersion` for 
 - [ ] `bash tests/test_pi_extensions.sh` reports every shipped extension loaded
 - [ ] `bash tests/knowledge/knowledge_pi_extensions_fresh_install.sh` reports the pinned install clean
 - [ ] **The version assertion prints a match.** Run it from the repo root. The bump is not complete until it does.
+- [ ] `bash scripts/check_pins.sh` reports clean
 - [ ] `settings.json` is valid JSON (`node -e "require('./... settings.json')"`)
 - [ ] `bash scripts/lint.sh` is clean
 - [ ] Run `bash tests/knowledge/knowledge_pi_config_cycle.sh` and `bash tests/knowledge/knowledge_pi_model_selection.sh`. The config test covers the harness roots; the selection test covers the four auth cases.
 
 - [ ] The assumption table rows touched by step 2 are updated, or marked unverified with the reason
 
-**The version assertion.** It reads whatever version each file holds rather than matching a literal, so a bump that moved one side and not the other fails here instead of surviving a grep for the new number.
+**The version assertion.** It reads the manifest, the resolved lock entry and the settings record, so a bump that moved one side and not the other fails here instead of surviving a grep for the new number.
 
 ```bash
-pin=$(sed -n 's/.*pi-coding-agent@\([0-9][^ "]*\).*/\1/p' src/reasoning/runtimes.dockerfile)
+pin=$(node -p 'require("./src/reasoning/registry/pi/package.json").dependencies["@earendil-works/pi-coding-agent"]')
+lock=$(node -p 'require("./src/reasoning/registry/pi/package-lock.json").packages["node_modules/@earendil-works/pi-coding-agent"].version')
 rec=$(node -p 'JSON.parse(require("fs").readFileSync("src/reasoning/agent-runtime/pi/config/agent/settings.json","utf8")).lastChangelogVersion')
-[ "$pin" = "$rec" ] && echo "match: $pin" || { echo "mismatch: pin=$pin settings=$rec"; exit 1; }
+[ "$pin" = "$lock" ] && [ "$pin" = "$rec" ] && echo "match: $pin" || { echo "mismatch: package=$pin lock=$lock settings=$rec"; exit 1; }
 ```
 
 `lastChangelogVersion` is pi's own note of which changelog the reader has seen, not a copy of the pin, and pi rewrites it at runtime. Both values move only during a bump, which is why the check sits in this runbook rather than in a gate: the only event that can separate them runs here.
@@ -138,7 +157,7 @@ A pin bump changes no governance, so it needs no handover. An extension change o
 
 ## Notes
 
-- The container updates pi only at the next image rebuild, when the agent-runtime tier's `npm install -g` runs as root and installs the pinned `<NEW>`.
+- The container updates pi only at the next image rebuild, when the agent-runtimes tier runs `npm ci` from the registry lock.
 - `lastChangelogVersion` only gates the post-update changelog display. With `PI_SKIP_VERSION_CHECK=1` it is effectively the installed-version record. Keeping it in step prevents drift and avoids a huge changelog on first start.
 - No changelog entry in `devlog/changelog.md`  --  version bumps are not milestone completions.
-- No lockfile is produced for the global install. The open dependency-locking row under M3.4.7 covers this.
+- The registry lockfile is the install. Regenerate it with the pin and commit it in the same bump.
