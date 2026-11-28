@@ -63,6 +63,8 @@ node scripts/lint/pi-extension-compat.mjs --target <NEW>
 
 The probe checks the names the extensions under `config/agent/extensions/` import. It proves a name is still exported, not that the behaviour behind it held.
 
+The full acceptance rule, including the load gate and the fresh-install probe, is [`extension-acceptance`](../extension-acceptance/SKILL.md).
+
 Each extension owns its bump semantics: the assumptions it makes about pi, with the code that would falsify each, in its `README.md`. An extension with no such record has an unaudited surface; note the gap. For each extension, read its record and dispatch one subagent per row, in parallel. Give each subagent this brief, filled in:
 
 ```text
@@ -103,6 +105,8 @@ Optionally bump the live `~/.pi/agent/settings.json` `lastChangelogVersion` for 
 ### 6. Verify
 
 - [ ] `node scripts/lint/pi-extension-compat.mjs --target <NEW>` reports clean
+- [ ] `bash tests/test_pi_extensions.sh` reports every shipped extension loaded
+- [ ] `bash tests/knowledge/knowledge_pi_extensions_fresh_install.sh` reports the pinned install clean
 - [ ] **The version assertion prints a match.** Run it from the repo root. The bump is not complete until it does.
 - [ ] `settings.json` is valid JSON (`node -e "require('./... settings.json')"`)
 - [ ] `bash scripts/lint.sh` is clean
