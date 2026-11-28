@@ -12,6 +12,10 @@
 #   no blank line     -- a body on line 2 is refused as grammar
 #   no space          -- `feat:` without the space is refused as grammar
 #   breaking marker   -- `feat!:` is accepted by the grammar
+#   marker with allow -- `wip:`, `fixup!` and `amend!` pass under --allow-marker
+#   marker by default  -- the same three are refused as a delivery
+#   squash marker      -- `squash!` is refused under either mode, naming `fixup!`
+#   allow keeps checks -- a non-marker still takes the delivery checks
 #   fixture types     -- a type added to the fixture reference is accepted there
 #                        and refused against the real one
 
@@ -85,6 +89,39 @@ test_breaking_marker() {
   assert_run 0 "$CHECK '$f'" "a breaking marker is grammar, not a policy failure" || return 1
 }
 
+test_marker_passes_with_allow() {
+  local form f
+  for form in 'wip: checkpoint' 'fixup! feat: add the thing' 'amend! feat: add the thing'; do
+    f="$(msg_file "$form")"
+    assert_run 0 "$CHECK --allow-marker '$f'" "'$form' is an intermediate commit" || return 1
+  done
+}
+
+test_marker_refused_by_default() {
+  local form f
+  for form in 'wip: checkpoint' 'fixup! feat: add the thing' 'amend! feat: add the thing'; do
+    f="$(msg_file "$form")"
+    assert_run 1 "$CHECK '$f'" "'$form' is refused as a delivery" || return 1
+    assert_contains "$RUN_OUT" "is an intermediate marker" "the default names the marker rule"
+  done
+}
+
+test_squash_marker_refused() {
+  local f
+  f="$(msg_file 'squash! feat: add the thing')"
+  assert_run 1 "$CHECK --allow-marker '$f'" "squash! is refused under the hook mode" || return 1
+  assert_contains "$RUN_OUT" "concatenates the intermediate message" "the reason is named"
+  assert_contains "$RUN_OUT" "use 'fixup! <subject>'" "the replacement is named"
+}
+
+test_allow_marker_keeps_delivery_checks() {
+  local f
+  f="$(msg_file 'impl: do the thing')"
+  assert_run 1 "$CHECK --allow-marker '$f'" "a non-marker still takes the type check" || return 1
+  f="$(msg_file 'feat: add the thing')"
+  assert_run 0 "$CHECK --allow-marker '$f'" "a delivery passes under the hook mode" || return 1
+}
+
 test_fixture_types() {
   local root f
   root="$FIXTURE_DIR/root"
@@ -118,6 +155,10 @@ run_test test_long_body
 run_test test_no_blank_line
 run_test test_no_space_after_colon
 run_test test_breaking_marker
+run_test test_marker_passes_with_allow
+run_test test_marker_refused_by_default
+run_test test_squash_marker_refused
+run_test test_allow_marker_keeps_delivery_checks
 run_test test_fixture_types
 
 test_done

@@ -7,6 +7,7 @@
 # Covers:
 #   bad message    -- `impl:` is refused by the hook, naming the policy layer
 #   good message   -- a conforming message commits
+#   intermediate   -- a `wip:` marker commits through the hook
 #   uninstalled    -- with no .git/hooks/commit-msg the same bad message commits
 
 set -uo pipefail
@@ -62,6 +63,17 @@ test_hook_passes_a_good_message() {
   assert_contains "$out" "feat: add the thing" "the commit is created"
 }
 
+test_hook_passes_an_intermediate() {
+  local repo out rc=0
+  repo="$FIXTURE_DIR/repo"
+  seed_repo "$repo"
+  install_commit_msg_hook "$repo"
+  printf 'wip: checkpoint the thing\n' > "$repo/msg.txt"
+  out="$(cd "$repo" && git commit -F msg.txt 2>&1)" || rc=$?
+  assert_rc 0 "$rc" "the hook passes an intermediate marker" || return 1
+  assert_contains "$out" "wip: checkpoint the thing" "the intermediate commit is created"
+}
+
 test_hook_is_inert_without_the_install() {
   local repo out rc=0
   repo="$FIXTURE_DIR/repo"
@@ -74,6 +86,7 @@ test_hook_is_inert_without_the_install() {
 
 run_test test_hook_refuses_a_bad_message
 run_test test_hook_passes_a_good_message
+run_test test_hook_passes_an_intermediate
 run_test test_hook_is_inert_without_the_install
 
 test_done

@@ -14,6 +14,19 @@ This file is tied into the session's Findings section for recording and into the
 
 ---
 
+## [A] 2026-11-28  --  The commit-msg gate enforced delivery format on every commit
+
+```text
+state: open
+scoped: .githooks/commit-msg, scripts/check_commit_message.sh, workflow/coding-agent/skills/git-discipline/SKILL.md, workflow/coding-agent/prompts/commit.md
+legacy: none
+mitigation: the hook passes --allow-marker and the strict check refuses every marker; tests/test_commit_hook.sh commits a wip: through the seeded hook, so the guidance's promise is now a test
+```
+
+A `/milestone-start` could not land a `wip:` checkpoint in a container. The hook the 2026-11-16 ADR had just made reachable ran the delivery check on every commit, so it refused `wip:` and `fixup!`, while `AGENTS.md`, `git-discipline`, `iteration_protocol.md`, `/iter`, `/wrapup` and the `git_commit_history_commons` ADR all promised free-form intermediates. The only way through was to type a non-delivery, which is the typed intermediate the skill names as a false delivery surface.
+
+The tell is that the rule had two carriers in two modes: the guidance stated the delivery-versus-intermediate boundary, and the gate restated it as "all commits", with no test that read the guidance's promise. A gate whose scope is asserted in prose and enforced nowhere drifts silently; the rule now has one statement and a test that commits a marker through the hook.
+
 ## [O] 2026-11-20  --  The installed skill root goes stale and nothing checks or updates it
 
 ```text

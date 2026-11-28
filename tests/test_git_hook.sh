@@ -419,6 +419,13 @@ test_entrypoint_seeds_commit_msg_hook() {
   rc=0
   (cd "$repo" && git commit -q -F msg.txt) || rc=$?
   assert_rc 0 "$rc" "the seeded hook passes a conforming message"
+
+  printf 'change\n' >> "$repo/file.txt"
+  git -C "$repo" add file.txt
+  printf 'wip: checkpoint the thing\n' > "$repo/msg.txt"
+  rc=0
+  (cd "$repo" && git commit -q -F msg.txt) || rc=$?
+  assert_rc 0 "$rc" "the seeded hook passes an intermediate marker"
 }
 
 # Given: a copy-delivery entrypoint copy and a sandbox directory with no .git

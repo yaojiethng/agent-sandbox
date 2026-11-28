@@ -60,7 +60,7 @@ An adaptation of [Conventional Commits](https://www.conventionalcommits.org/en/v
 
 Write the subject in the imperative mood, as the Git manual puts it: as if giving orders to the codebase to change its behaviour. Keep it to 72 characters, targeting 50, with no file path and no line number, because the diff shows those. A reference earns its place in the footer or is dropped, and a transient identifier such as a session id is never cited.
 
-`scripts/check_commit_message.sh` checks a delivery message against these rules; [`/commit`](/opt/workflow/agent/modules/coding-agent/prompts/commit.md) runs it before the commit.
+`scripts/check_commit_message.sh` checks a delivery message against these rules; with `--allow-marker` it admits an intermediate commit's marker. [`/commit`](/opt/workflow/agent/modules/coding-agent/prompts/commit.md) runs the strict check before the commit, and the `commit-msg` hook runs the permissive one.
 
 ## The fold
 
@@ -71,9 +71,13 @@ An iteration's work and a run of dependent units fold by the same rule.
 - A correction folds into the delivery commit, not into an intermediate commit. A change that alters the iteration's task description, its code and its records is one amendment across all three.
 - Amend while the history is cheap to rewrite: on the same branch, and ideally within the session that made the commit. Beyond that the operator rules.
 - Never rewrite a commit that has left this container, and never rewrite published history.
-- A temporary commit is a fine instrument where it is simpler: `fixup!`, `squash!`, or a `wip:` commit, then fold it.
+- A temporary commit is a fine instrument where it is simpler: a `wip:` checkpoint or a `fixup!` correction, then fold it.
 
-**The delivery commit carries an active type. An intermediate commit never does.** A typed intermediate reads as a closed deliverable that later folds away, a false delivery surface. An intermediate is a `wip:` commit, a fixup, or an amend.
+**The delivery commit carries an active type. An intermediate commit never does.** A typed intermediate reads as a closed deliverable that later folds away, a false delivery surface.
+
+An intermediate carries one of three markers: `wip: <text>` for a checkpoint with no target yet, `fixup! <subject>` for a correction, and `amend! <subject>` to replace a message. The text after the marker is the target's full subject, because autosquash matches the target by subject and `fixup! add the parser` does not match `feat: add the parser`; `git commit --fixup=<sha>` writes it. `squash!` is not an intermediate form here, because it concatenates the intermediate's message into the delivery body, where the 280-character budget applies.
+
+The check runs in one of two modes: the default is the strict delivery check and refuses every marker, and `--allow-marker` admits `wip:`, `fixup!` and `amend!` while still refusing `squash!`. The `commit-msg` hook passes `--allow-marker`, and `/commit` runs the default. A delivery message never carries a marker.
 
 A correction to the work of a closed iteration folds into that iteration's commit and never opens a new one; the record amendments ride with the fold. When the caller names no record set, the fold is the commit alone; there are no record amendments to ride with it.
 

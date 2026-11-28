@@ -1,6 +1,20 @@
 # Git Hooks
 
-**Current:** 2026-11-16
+**Current:** 2026-11-28
+
+## 2026-11-28 -- The hook gates the delivery message and admits an intermediate
+
+**Decision.** The `commit-msg` hook runs `scripts/check_commit_message.sh` with `--allow-marker`. A delivery message takes the strict check, which refuses a marker. An intermediate commit carries one marker -- `wip: <text>`, `fixup! <subject>` or `amend! <subject>` -- and is otherwise free-form. `squash!` is refused in both modes, because it concatenates the intermediate message into the delivery body. The entrypoint seed is unchanged.
+
+**Rationale.** The 2026-11-16 entry made the project's check reachable, but it ran the delivery check on every commit. `AGENTS.md`, `git-discipline`, `iteration_protocol.md`, `/iter`, `/wrapup` and `git_commit_history_commons` all state that an intermediate is free-form and only a delivery commit is gated, so the gate contradicted the policy it implements: a `wip:` commit was refused, and the only way through was to type a non-delivery -- the false delivery surface the skill rejects. One grammar now serves both call sites, and each states its mode: the hook is permissive, the delivery check is strict.
+
+**Rejected alternatives.** Run the strict check on every commit and type every intermediate: rejected, because it reverses five recorded statements and produces the typed intermediate the skill rejects. Admit `squash!` with the other markers: rejected, because it folds the intermediate's body into the delivery's 280-character budget. Drop `wip:` and grow the delivery commit from the start: rejected, because the delivery message would be written before the work is known, and a targetless checkpoint has no autosquash target to match.
+
+**Edge cases / drivers.**
+
+- **Marker without text.** `wip:` with no text does not match the marker and takes the strict check, which names `wip` as an inactive type.
+- **A typed intermediate.** The hook cannot tell a mid-iteration `feat:` from a delivery, so that stays the writer's judgement; the marker rule is the guidance's.
+- **Merge and revert.** `commit-msg` also runs on `git merge` and `git revert`, whose default subjects fail the grammar. That gap is recorded on the roadmap, not settled here.
 
 ## 2026-11-16 -- Copy delivery also seeds the project's commit-msg hook
 
