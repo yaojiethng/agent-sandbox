@@ -356,6 +356,12 @@ export function buildCatalog(): InvariantCase[] {
 			statement: "the read never gates on writtenAt or retrievedAt",
 			source: `${RECORD} the cache device; cache.ts parseCache`,
 		},
+		{
+			id: "G4",
+			name: "the cache miss consults the live sources",
+			statement: "the live phase runs when pi permits the network, or when the cache holds no entries and the caller is not offline; a populated cache is served without a request",
+			source: `${RECORD} When the live fetch runs; refresh.ts and index.ts`,
+		},
 	];
 	// One monotonicity case per source, derived from the union's own list.
 	for (const source of UNION_SOURCES) {
@@ -464,6 +470,7 @@ export const CLASSIFICATION: readonly Classification[] = [
 	{ id: "G2", name: "agrees with pi", kind: "transition", edges: ["X2"] },
 	{ id: "G2", name: "keeps a same-id pair of different types apart", kind: "transition", edges: ["X3"] },
 	{ id: "G3", name: "provider scope", kind: "guard", edges: ["X2"] },
+	{ id: "G4", name: "the cache miss consults the live sources", kind: "guard", edges: ["X11"] },
 	{ id: "L1", name: "the baked catalog always survives", kind: "state", edges: ["S1"] },
 	{ id: "L2", name: "a malformed source removes nothing", kind: "transition", edges: ["X6"] },
 	{ id: "L3", name: "the refresh precedes the session", kind: "transition", edges: ["X11"] },

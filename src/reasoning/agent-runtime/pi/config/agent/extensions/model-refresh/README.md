@@ -127,7 +127,7 @@ The vocabulary is the statechart one. A **state** is a named condition the compo
 
 The three lifecycle transitions sit outside the source fold and carry ids of their own. `X11` is the pre-session refresh: pi calls `refreshModels` once per provider before the session and before any UI exists (A14). `X12` is the failing-source narrowing: the live phase fails and the offline union stands rather than an empty catalog, which is X6's effect at the gather layer. `X13` is the pre-UI report hold: a report recorded before a UI exists is held and rendered at `session_start` (A13).
 
-**The cache device.** The extension keeps its own cache file, so endpoint-sourced ids survive an offline start, before pi's network refresh, which no extension can reorder. The cache is an event-emitting device with two calls, not a submachine. It holds no state a caller can observe except what the next call returns, so the model records the calls and their outcomes and no cache state.
+**The cache device.** The extension keeps its own cache file, so endpoint-sourced ids survive an offline start, before pi's network refresh, which no extension can reorder. A missing or empty cache triggers the cache-miss fetch described in `## When the live fetch runs`; a populated one is served without a request. The cache is an event-emitting device with two calls, not a submachine. It holds no state a caller can observe except what the next call returns, so the model records the calls and their outcomes and no cache state.
 
 - `seedRead()` runs in the offline phase, before any network source. It emits `received(cache payload)` when the file holds entries and `absent` when it is missing or malformed. A read error is `absent`, never a throw.
 - `writeBack(entries)` runs after the endpoint has answered. It rewrites the file wholesale and emits `ok`, or `write-failed(reason)` when the file cannot be written.
@@ -168,11 +168,13 @@ The read is a total function of the file, so each `seedRead` transition is guard
 
 **Nothing here is displayed permanently.** The reconciliation is relevant at catalog-update time, so the emitter is a one-shot `notify` and there is no persistent footer row. In `print`, `json` and `rpc` mode the console is the sink.
 
-## Why the live fetch is written but rarely reached
+## When the live fetch runs
 
 Pi never calls a provider's `refreshModels` with `allowNetwork: true` outside `pi update --models`, and that command builds its own model runtime without loading extensions. `ModelRuntime.create` in `dist/core/model-runtime.js` computes `refreshFromNetwork = this.modelNetworkEnabled && options.allowModelNetwork === true`, and no call site in `dist/` passes `allowModelNetwork: true`; the two `allowNetwork: true` refresh sites in the bundle are `pi update --models` (`refreshModelCatalogs2`) and the llama.cpp `/llama` refresh.
 
-So the live fetch is reached only if that changes. It is kept because it is the sole source for a model OpenCode ships before pi.dev catalogues it, and it is written so that not running it narrows the result instead of damaging it: a failed or absent live source yields `undefined`, which is not the same as an empty list, because an empty list is indistinguishable from a successful answer advertising nothing.
+The extension therefore runs its live phase on two paths: when pi permits the network, and on a cache miss when pi is not offline. The second path is what keeps a fresh agent home correct. A normal print-mode start passes `allowNetwork: false`, so before the cache-miss rule an endpoint-only id stayed out of the catalog and `pi -p --provider opencode-go --model <id>` resolved pi's custom-model fallback, while a later RPC or `pi update --models` refresh wrote the cache and made `--list-models` show the id. Pi resolves `enabledModels` and `--models` once, before the session, against that first catalog, so the same absence also put the id outside the scope and out of `Ctrl+P` cycling; the cache-miss fetch puts it in the catalog in time for that resolution. A later in-session refresh updates the catalog but does not re-resolve the scope, so a model the cache lacked at startup joins the scope at the next start. The cache-miss fetch is bounded by the same timeout and falls back to the offline union on failure; `PI_OFFLINE=1`, which `--offline` sets, suppresses it. A populated cache is last-known-good and is not refreshed on a normal start.
+
+The live phase remains the sole source for a model OpenCode ships before pi.dev catalogues it, and it is written so that not running it narrows the result instead of damaging it: a failed or absent live source yields `undefined`, which is not the same as an empty list, because an empty list is indistinguishable from a successful answer advertising nothing.
 
 ## Thinking levels
 
@@ -316,7 +318,7 @@ Every invariant is one of three classes, and the class states what the invariant
 |---|---|
 | state | M1, M3, M4, M5, M7, M8, L1, C1, C2, C4, T1, T2, T3 (both cases), N1, N2, R1 |
 | transition | U1, U2, U3, U4, G2 (all three cases), M2, M6, L2, L3, L4, L5, T4, W1, D1 |
-| guard | G1, G3, C3 |
+| guard | G1, G3, G4, C3 |
 
 The cache device's invariants are a separate family, in `invariants.ts` alongside the catalog's. Its machine is in `## The update and catalog state machine`, with states `K0`-`K2` and transitions `Z1`-`Z5`.
 

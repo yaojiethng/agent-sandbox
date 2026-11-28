@@ -2,6 +2,10 @@
 
 Implementation changes to the model-refresh extension, newest first. One heading per change, dated by the day the change landed in the tree.
 
+## [0.8.0] - 2026-11-28
+
+- The live phase now runs on a cache miss even when pi declines a startup network refresh, unless `PI_OFFLINE=1`. A print-mode start previously served no endpoint-only id until an RPC or `pi update --models` refresh wrote the cache, so `pi -p --provider opencode-go --model <id>` resolved pi's custom-model fallback while `--list-models` showed the id from the cache written later; the same absence kept the id out of the `enabledModels` scope resolved at startup. A populated cache stays last-known-good and is not refreshed on a normal start.
+
 ## [0.7.0] - 2026-10-15
 
 - The declared `opencode-go` endpoints move to the ones pi 1.3.0 bakes: the live listing to `https://opencode.ai/inference/go/v1/models`, and the transport fallback bases to `https://opencode.ai/inference/go` (anthropic-messages) and `https://opencode.ai/inference/go/v1` (openai-completions, openai-responses). The old `opencode.ai/zen/go` URLs still answer, but they are no longer what pi uses, and the new listing was confirmed live before the change.

@@ -156,3 +156,65 @@ describe("buildUnion is what the composition sees", () => {
 		assert.deepEqual(ids(models), ["alpha", "beta"]);
 	});
 });
+
+describe("a scoped pattern sees the endpoint-only catalog", { skip: skip() }, () => {
+	const ENDPOINT_ONLY = "hungerg-free";
+	const pattern = `${PROVIDER_ID}/*`;
+
+	/** The extension's gather on a cold cache: the cache-miss fetch is the only live source. */
+	const gatherColdCache = (context: { signal: AbortSignal; allowNetwork: boolean; stored?: StoredCatalog }) =>
+		gatherAndBuild({
+			providerId: PROVIDER_ID,
+			decl: TEST_DECL,
+			signal: context.signal,
+			allowNetwork: context.allowNetwork,
+			stored: context.stored,
+			generatedAt: GENERATED_AT,
+			baked: BAKED,
+			cache: undefined,
+			fetchOnCacheMiss: true,
+			fetcher: (async (url: string) =>
+				String(url).includes("models.dev") ? {} : { data: [{ id: ENDPOINT_ONLY }] }) as never,
+			writeCache: () => ({ ok: true }),
+		});
+
+	const scopeOf = async (models: readonly ModelDefinition[]) => {
+		const { resolveModelScopeFromModels } = await import(`${PI_PACKAGE_ROOT}/dist/core/model-resolver.js`);
+		return resolveModelScopeFromModels([pattern], models as never);
+	};
+
+	it("includes an endpoint-only id resolved from a scoped pattern", async () => {
+		const models = await composeAndRefresh({ refreshModels: (context) => gatherColdCache(context) }, undefined);
+		const { scopedModels, diagnostics } = await scopeOf(models);
+		assert.ok(
+			scopedModels.some((scoped) => scoped.model.id === ENDPOINT_ONLY),
+			`the scoped pattern includes the endpoint id, got ${ids(scopedModels.map((scoped) => scoped.model)).join(", ")}`,
+		);
+		assert.equal(diagnostics.filter((diagnostic) => diagnostic.code === "no-match").length, 0, "the pattern matches");
+	});
+
+	it("omits it when the startup refresh never consults the endpoint", async () => {
+		const models = await composeAndRefresh(
+			{
+				refreshModels: (context) =>
+					gatherAndBuild({
+						providerId: PROVIDER_ID,
+						decl: TEST_DECL,
+						signal: context.signal,
+						allowNetwork: context.allowNetwork,
+						stored: context.stored,
+						generatedAt: GENERATED_AT,
+						baked: BAKED,
+						cache: undefined,
+						fetcher: async () => ({}) as never,
+					}),
+			},
+			undefined,
+		);
+		const { scopedModels } = await scopeOf(models);
+		assert.ok(
+			!scopedModels.some((scoped) => scoped.model.id === ENDPOINT_ONLY),
+			"without the cache-miss fetch the scope omits the id, which is the defect",
+		);
+	});
+});

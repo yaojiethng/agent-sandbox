@@ -51,6 +51,15 @@ export interface GatherInput {
 	 * a later report the change since the last refresh.
 	 */
 	previous?: readonly ModelDefinition[];
+	/**
+	 * Consult the live sources when the cache holds no entries, even though pi
+	 * declined a startup network refresh. A normal print-mode start passes
+	 * `allowNetwork: false`, and before this flag the endpoint ids were absent
+	 * until some later RPC or `pi update --models` refresh wrote the cache, so
+	 * `-p` resolved one of them through pi's custom-model fallback. The caller
+	 * leaves this false when pi is offline.
+	 */
+	fetchOnCacheMiss?: boolean;
 	fetcher: FetchJson;
 	log?: (message: string) => void;
 	/**
@@ -77,7 +86,8 @@ export async function gatherAndBuild(input: GatherInput): Promise<ModelDefinitio
 		return { providerId, changed: delta.added + delta.removed + delta.revised > 0, ...delta, failures: [...failures] };
 	};
 
-	if (!allowNetwork) {
+	const live = allowNetwork || (input.fetchOnCacheMiss === true && !cache?.length);
+	if (!live) {
 		const models = offlineUnion();
 		onReport?.(reportFor(models));
 		return models;

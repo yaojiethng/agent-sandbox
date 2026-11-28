@@ -78,6 +78,40 @@ describe("the offline phase", () => {
 	});
 });
 
+describe("a cache miss fills the cache on a non-offline start", () => {
+	it("consults the live sources when pi declined a startup refresh", async () => {
+		const calls: string[] = [];
+		const written: ModelDefinition[] = [];
+		const models = await gather({
+			allowNetwork: false,
+			cache: undefined,
+			fetchOnCacheMiss: true,
+			fetcher: okFetcher(calls),
+			writeCache: (entries) => {
+				written.push(...entries);
+				return { ok: true };
+			},
+		});
+		assert.equal(calls.length, 2, "the model list and the models.dev metadata are both read");
+		assert.ok(ids(models).includes("live-only"), `the endpoint-only id is served, got ${ids(models).join(", ")}`);
+		assert.ok(written.some((model) => model.id === "live-only"), "the fetched id is written to the cache");
+	});
+
+	it("keeps the cache and makes no request when the cache has entries", async () => {
+		const calls: string[] = [];
+		const models = await gather({ allowNetwork: false, cache: [baked("cached")], fetchOnCacheMiss: true, fetcher: okFetcher(calls) });
+		assert.deepEqual(calls, [], "a populated cache is last-known-good and is not refreshed on a normal start");
+		assert.ok(ids(models).includes("cached"), `the cached id is served, got ${ids(models).join(", ")}`);
+	});
+
+	it("makes no request when the caller is offline", async () => {
+		const calls: string[] = [];
+		const models = await gather({ allowNetwork: false, cache: undefined, fetcher: okFetcher(calls) });
+		assert.deepEqual(calls, [], "the caller leaves fetchOnCacheMiss false when pi is offline");
+		assert.ok(!ids(models).includes("live-only"), "the offline union is served");
+	});
+});
+
 describe("the network phase", () => {
 	it("calls both live endpoints", async () => {
 		const calls: string[] = [];

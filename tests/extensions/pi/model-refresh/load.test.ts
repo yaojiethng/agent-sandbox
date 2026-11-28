@@ -14,6 +14,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import * as fs from "node:fs";
+import * as os from "node:os";
 import * as path from "node:path";
 import { createRequire } from "node:module";
 
@@ -187,5 +188,47 @@ describe("extension load under jiti", { skip: skip() }, () => {
 		const { shown, ctx } = sessionStartCtx("tui", { authed: false });
 		await start.handler({ type: "session_start", reason: "startup" }, ctx);
 		assert.deepEqual(shown, [], "a default pi would not have honoured is not a discard to announce");
+	});
+
+	it("fills an empty cache on a print-mode refresh, so -p resolves an endpoint-only id", async () => {
+		const [registration] = await loadAndRegister();
+		const dir = fs.mkdtempSync(path.join(os.tmpdir(), "model-refresh-load-"));
+		const cache = path.join(dir, "cache.json");
+		const previousCache = process.env.MODEL_REFRESH_CACHE;
+		const previousOffline = process.env.PI_OFFLINE;
+		const realFetch = globalThis.fetch;
+		const calls: string[] = [];
+		process.env.MODEL_REFRESH_CACHE = cache;
+		delete process.env.PI_OFFLINE;
+		globalThis.fetch = (async (input: string | URL | Request) => {
+			const url = String(input);
+			calls.push(url);
+			const body = url.endsWith("/models")
+				? { data: [{ id: "live-only" }] }
+				: { "opencode-go": { models: { "live-only": { name: "Live Only" } } } };
+			return new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } });
+		}) as typeof fetch;
+		try {
+			const refresh = registration.config.refreshModels as (context: unknown) => Promise<{ id: string }[]>;
+			const models = await refresh({
+				signal: new AbortController().signal,
+				allowNetwork: false,
+				stored: undefined,
+				publish: async (payload: { update?: () => void }) => {
+					payload.update?.();
+					return true;
+				},
+			});
+			assert.ok(models.some((model) => model.id === "live-only"), `the endpoint-only id is served, got ${models.map((model) => model.id).join(", ")}`);
+			assert.equal(calls.filter((url) => url.endsWith("/models")).length, 1, "the live listing is consulted once");
+			assert.ok(fs.existsSync(cache), "the fetched ids are written to the cache");
+		} finally {
+			globalThis.fetch = realFetch;
+			if (previousCache === undefined) delete process.env.MODEL_REFRESH_CACHE;
+			else process.env.MODEL_REFRESH_CACHE = previousCache;
+			if (previousOffline === undefined) delete process.env.PI_OFFLINE;
+			else process.env.PI_OFFLINE = previousOffline;
+			fs.rmSync(dir, { recursive: true, force: true });
+		}
 	});
 });

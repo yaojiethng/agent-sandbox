@@ -815,6 +815,46 @@ describe("invariant report", () => {
 		assert.ok(ids(models).includes("cached-only"), "an offline start serves the cached id");
 	});
 
+	itCase("G4", "the cache miss consults the live sources", async () => {
+		let fetched = 0;
+		const models = await gatherAndBuild({
+			providerId: PROVIDER_ID,
+			decl: TEST_DECL,
+			signal: new AbortController().signal,
+			allowNetwork: false,
+			fetchOnCacheMiss: true,
+			stored: undefined,
+			generatedAt: GENERATED_AT,
+			baked: BAKED,
+			cache: undefined,
+			fetcher: (async (url: string) => {
+				fetched += 1;
+				return (String(url).includes("models.dev") ? {} : { data: [{ id: "live-only" }, { id: "baked-a" }] }) as never;
+			}) as never,
+			writeCache: () => ({ ok: true }),
+		});
+		assert.equal(fetched, 2, "a cache miss reads the listing and models.dev");
+		assert.ok(ids(models).includes("live-only"), "the endpoint-only id reaches the served catalog");
+
+		let populatedFetched = 0;
+		await gatherAndBuild({
+			providerId: PROVIDER_ID,
+			decl: TEST_DECL,
+			signal: new AbortController().signal,
+			allowNetwork: false,
+			fetchOnCacheMiss: true,
+			stored: undefined,
+			generatedAt: GENERATED_AT,
+			baked: BAKED,
+			cache: [bakedModel("cached-only")],
+			fetcher: (async () => {
+				populatedFetched += 1;
+				return {} as never;
+			}) as never,
+		});
+		assert.equal(populatedFetched, 0, "a populated cache is served without a request");
+	});
+
 	itCase("E12", "the file decides", () => {
 		const document = { version: CACHE_VERSION, writtenAt: "old", endpoints: { [CACHE_ENDPOINT]: { retrievedAt: "old", entries: [bakedModel("x")] } } };
 		assert.ok(parseCache(document, CACHE_ENDPOINT), "the same file reads as content whatever the prior state");

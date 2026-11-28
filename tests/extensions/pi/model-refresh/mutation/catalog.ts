@@ -492,6 +492,14 @@ export const MUTATIONS: readonly Mutation[] = [
 
 	// --- the cache device: E4 to E14 --------------------------------------
 	{
+		id: "refresh:cache-miss-never-fetches",
+		invariant: "G4",
+		subject: `${EXTENSION_DIR}/refresh.ts`,
+		old: "\tconst live = allowNetwork || (input.fetchOnCacheMiss === true && !cache?.length);",
+		next: "\tconst live = allowNetwork;",
+		breaks: "a cache miss no longer consults the live sources on a startup refresh, so an endpoint-only id stays out of the catalog and pi resolves it through the custom-model fallback",
+	},
+	{
 		id: "cache:unusable-read-is-content",
 		invariant: "E4",
 		subject: `${EXTENSION_DIR}/cache.ts`,

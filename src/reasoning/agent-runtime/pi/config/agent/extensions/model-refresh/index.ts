@@ -41,6 +41,9 @@ export { buildUnion, diffCatalogs, unionFirstWins, fillMissing } from "./catalog
 
 const iso = (timestamp: number | undefined): string => (timestamp === undefined ? "unknown" : new Date(timestamp).toISOString());
 
+/** pi's offline flag, using the values `isTruthyEnvFlag` accepts in its own startup path. */
+const offlineRequested = (value: string | undefined): boolean => value === "1" || value?.toLowerCase() === "true" || value?.toLowerCase() === "yes";
+
 export default function modelRefresh(pi: ExtensionAPI) {
 	const declarations = loadDeclarations();
 	const reporters = new Map<string, ReturnType<typeof createReporter>>();
@@ -70,6 +73,11 @@ export default function modelRefresh(pi: ExtensionAPI) {
 					// available before any network source is consulted.
 					cache: readCache(cachePath(), endpoint),
 					writeCache: endpoint ? (entries) => writeCache(cachePath(), endpoint, entries) : undefined,
+					// Pi's startup refresh passes `allowNetwork: false`, so an empty cache
+					// would leave endpoint-only ids out of the catalog and `-p` would
+					// resolve them through pi's custom-model fallback. Fetch once to fill
+					// the cache, unless pi was started offline.
+					fetchOnCacheMiss: !offlineRequested(process.env.PI_OFFLINE),
 					// The first refresh diffs against the offline union, which is what the
 					// extension serves with no live source; a later one diffs against the
 					// union the last refresh returned.
