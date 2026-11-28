@@ -407,13 +407,15 @@ Scope: how a tool call is bounded. Cross-reference: the dispatch timeout entry a
 ```text
 state: open
 scoped: M3.3.6 - The instruction corpus and its map; the authoring surface
-legacy: the M3.3.3 close left the splice class unfiled
+legacy: the M3.3.3 close left the splice class unfiled; the 2026-11-02 mitigation was not applied at the 2026-11-07 recurrence
 mitigation: anchor a splice on the heading line (`\n### Name\n`), assert it occurs once, and read the surrounding lines back after writing. A bare `indexOf(message)` finds the first mention, and a document that names its own headings in prose has one before the heading itself.
 ```
 
 Rewriting `### Instruction modality` in `docs/reference/agent_workflow.md` by slicing at `indexOf("### Instruction modality")` cut from a sentence one section above that links to the heading by name, and took the heading line with it: the section lost its title and the paragraph that pointed at it lost its tail. The lint gate passed, because a file with a broken heading is still well-formed Markdown.
 
 This is the second time on this file. The 2026-11-02 handover `20261102-04` records the same failure from a different script, which is what makes it a class rather than a slip: the file names its own sections in prose in at least two places, so the first occurrence is never the heading.
+
+A third instance, 2026-11-07, on a record rather than a reference document: a slice at `indexOf("## Decisions pending")` removed the Decisions table from a handover whose acceptance-criterion cell named that section. The format gate requires the section and reported nothing, because it ran after the write. The mitigation above is the whole fix, and it was not applied.
 
 ### [A] 2026-11-22  --  A supplied PDF was decrypted by hand while an installed library had already read it
 
