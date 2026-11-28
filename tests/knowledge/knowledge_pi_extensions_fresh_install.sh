@@ -13,7 +13,8 @@
 # plus one real RPC session.
 #
 # It needs npm and network, so it is a knowledge test and not part of
-# make test. Run before accepting an extension change or a pi bump:
+# make test. Run when the pin, the package manifest or a peer dependency
+# changes, and before a release:
 #   bash tests/knowledge/knowledge_pi_extensions_fresh_install.sh
 
 set -uo pipefail
