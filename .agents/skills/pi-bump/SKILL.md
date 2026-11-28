@@ -47,7 +47,7 @@ Read every section from `<NEW>` back to the currently pinned version, not only t
 While reading, watch for four kinds of entry, because each one moves something this repository owns:
 
 - **extensions** -- a changed extension API, a changed registration form, a new required field on a context an extension reads.
-- **providers and model catalogs** -- a changed default model per provider, a refreshed baked catalog, a changed catalog merge. The `model-refresh` extension is built on all three.
+- **providers and model catalogs** -- a changed default model per provider, a refreshed baked catalog, a changed catalog merge. The shipped extensions read the baked catalog.
 - **model resolution and scope** -- anything about the saved default, the model scope, or `enabledModels`.
 - **the bundled dependency tree** -- a new or removed package under `node_modules/@earendil-works/`, which is where `pi-ai` and the `yaml` parser the frontmatter gate resolves from live.
 

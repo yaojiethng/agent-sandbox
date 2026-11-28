@@ -17,8 +17,7 @@
  *                     (classify.ts, ledger.ts)
  *   - `session_start` the ledger load and the report (report.ts)
  *
- * Two house rules this module keeps, both learned from the model-refresh
- * extension beside it: nothing writes to the console in TUI mode, because the
+ * Two house rules this module keeps: nothing writes to the console in TUI mode, because the
  * TUI owns the terminal; and every session-scoped resource starts from
  * `session_start` or later, never from the factory, because some invocations
  * load extensions without starting a session.

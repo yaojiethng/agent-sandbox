@@ -18,7 +18,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 EXT_DIR="$REPO_ROOT/src/reasoning/agent-runtime/pi/config/agent/extensions"
 HELPER="$REPO_ROOT/tests/libs/pi_extension_load.mjs"
 PIN_FILE="$REPO_ROOT/src/reasoning/registry/pi/package.json"
-EXTENSION_NAMES=(model-failover model-refresh session-title task-queue)
+EXTENSION_NAMES=(model-failover session-title task-queue)
 
 # pi_package_root
 #   The package root the `pi` on PATH belongs to, since a global install can be

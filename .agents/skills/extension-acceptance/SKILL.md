@@ -5,7 +5,7 @@ description: "agent-sandbox's extension acceptance gate - the load, name-surface
 
 # extension-acceptance
 
-An extension change is accepted on evidence, not on a successful import. This skill states the evidence for the four shipped extensions: `model-failover`, `model-refresh`, `session-title` and `task-queue`.
+An extension change is accepted on evidence, not on a successful import. This skill states the evidence for the three shipped extensions: `model-failover`, `session-title` and `task-queue`.
 
 ## Project conventions
 
@@ -23,15 +23,14 @@ Every change carries the first three rows. A behavior change carries its own sui
 
 | Evidence | Command | Clean means |
 |---|---|---|
-| Load gate | `bash tests/test_pi_extensions.sh` | `2 passed, 0 failed`; no loader error; all four extension paths present |
+| Load gate | `bash tests/test_pi_extensions.sh` | `2 passed, 0 failed`; no loader error; all three extension paths present |
 | Name surface | `node scripts/lint/pi-extension-compat.mjs --target "$(node -p "require('./src/reasoning/registry/pi/package.json').dependencies['@earendil-works/pi-coding-agent']")"` | `Pi extension compat: clean against ...` |
-| Fresh pinned install | `bash tests/knowledge/knowledge_pi_extensions_fresh_install.sh` | `1 passed, 0 failed`; the pinned version, four extensions and an RPC `get_state` |
+| Fresh pinned install | `bash tests/knowledge/knowledge_pi_extensions_fresh_install.sh` | `1 passed, 0 failed`; the pinned version, three extensions and an RPC `get_state` |
 | Extension suite | the wrapper for the changed extension | `failed 0` |
 
 | Extension | Suite wrapper | Real-process knowledge test |
 |---|---|---|
 | `model-failover` | `bash tests/test_model_failover.sh` | `tests/extensions/pi/model-failover/knowledge/` |
-| `model-refresh` | `bash tests/test_model_refresh.sh` | `tests/extensions/pi/model-refresh/knowledge/knowledge_model_refresh_real_load.sh` |
 | `session-title` | `bash tests/test_session_title.sh` | none |
 | `task-queue` | `bash tests/test_taskq.sh` | none |
 
@@ -43,7 +42,7 @@ Every change carries the first three rows. A behavior change carries its own sui
    - Done when the wrapper prints `2 passed, 0 failed`.
 3. **Run the name-surface probe.** It reads every named import from the extension sources and checks it against the pinned package.
    - Done when it prints `clean`; a missing name is a defect in the extension or a decision for the bump, never a warning to accept.
-4. **Run the fresh-install probe.** It installs the registry lock in a clean directory, seeds the agent template, loads the four extensions and starts one RPC session with no model call.
+4. **Run the fresh-install probe.** It installs the registry lock in a clean directory, seeds the agent template, loads the three extensions and starts one RPC session with no model call.
    - Done when it prints `1 passed, 0 failed` and the pinned version.
 5. **Run the changed extension's suite.** Use the wrapper in the table above. Run its real-process knowledge test when the change reaches a seam the unit suite cannot: a `session_start` handler, a TUI branch, a provider request.
    - Done when the suite is green; a knowledge test that cannot run states its missing prerequisite, and the handover records the skip with its reason.

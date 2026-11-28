@@ -195,7 +195,7 @@ The route layer chooses a provider and a model; the edge layer chooses the addre
 
 ### The network adaptor
 
-The extension wraps the process fetch once at load. For a host it manages - derived from the base URL of a provider a chain names - it resolves the address itself (`node:dns`) and issues the request with Node's `https` and a custom `lookup`, so the connection lands on the chosen address while SNI and `Host` stay the provider's host. The response comes back as a `Response` over `Readable.toWeb`. Every other request is delegated to the original fetch, so the catalog fetch `model-refresh` performs is untouched. `undici` is not importable from an extension, so the transport is built on `node:https` and `Response`.
+The extension wraps the process fetch once at load. For a host it manages - derived from the base URL of a provider a chain names - it resolves the address itself (`node:dns`) and issues the request with Node's `https` and a custom `lookup`, so the connection lands on the chosen address while SNI and `Host` stay the provider's host. The response comes back as a `Response` over `Readable.toWeb`. Every other request is delegated to the original fetch. `undici` is not importable from an extension, so the transport is built on `node:https` and `Response`.
 
 The adaptor remembers the chosen address per `(host, model)`, so the outcome observer can charge the right edge. Under concurrent requests to one host and model that record is last-writer-wins; the shared edge ledger tolerates it.
 

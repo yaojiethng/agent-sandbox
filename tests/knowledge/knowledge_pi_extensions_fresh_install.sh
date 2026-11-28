@@ -28,7 +28,7 @@ PIN_FILE="$REPO_TOP/src/reasoning/registry/pi/package.json"
 REGISTRY_DIR="$REPO_TOP/src/reasoning/registry/pi"
 HELPER="$REPO_TOP/tests/libs/pi_extension_load.mjs"
 AGENT_TEMPLATE="$REPO_TOP/src/reasoning/agent-runtime/pi/config/agent"
-EXTENSION_NAMES=(model-failover model-refresh session-title task-queue)
+EXTENSION_NAMES=(model-failover session-title task-queue)
 
 # test_the_pinned_lock_loads_in_a_fresh_install
 #   Stages: install the lock, assert the version, load every extension through
@@ -62,7 +62,6 @@ test_the_pinned_lock_loads_in_a_fresh_install() {
 
   agent="$work/agent"
   cp -a "$AGENT_TEMPLATE" "$agent"
-  rm -f "$agent/extensions/model-refresh/cache.json"
   out="$(PI_OFFLINE=1 MODEL_REFRESH_CACHE="$work/cache.json" node "$HELPER" --pi-root "$pi_root" --agent-dir "$agent" 2>&1)"
   rc=$?
   if [[ "$rc" -ne 0 ]] || ! jq -e '.ok == true and (.errors | length) == 0 and ([.diagnostics[] | select(.type == "error")] | length) == 0' <<<"$out" >/dev/null; then
@@ -99,7 +98,7 @@ test_the_pinned_lock_loads_in_a_fresh_install() {
     fail "a fresh RPC session answers get_state successfully"
     return
   fi
-  pass "the pinned lock installs, all four extensions load, and RPC starts (pi $pin)"
+  pass "the pinned lock installs, all three extensions load, and RPC starts (pi $pin)"
 }
 
 run_test test_the_pinned_lock_loads_in_a_fresh_install

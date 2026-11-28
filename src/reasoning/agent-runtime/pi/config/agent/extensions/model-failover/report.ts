@@ -9,7 +9,7 @@
  * Nothing in this extension writes to the console in TUI mode: the TUI owns
  * the terminal, and a line written behind its back corrupts every line drawn
  * after it. In `print`, `json` and `rpc` mode there is no frame to corrupt, so
- * the console is the sink there, exactly as in the model-refresh extension.
+ * the console is the sink there.
  */
 
 import type { Chain } from "./types.ts";
