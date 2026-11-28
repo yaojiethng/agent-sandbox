@@ -19,7 +19,7 @@ run_case() {
 echo "=== Knowledge Test: Pi Model Selection ==="
 echo ""
 
-run_case all-providers deepseek/deepseek-flash
+run_case all-providers opencode-go/deepseek-v4.1-flash
 run_case no-deepseek opencode-go/deepseek-v4.1-flash
 run_case no-opencode deepseek/deepseek-flash
 run_case openrouter-only openrouter/~deepseek/deepseek-flash-latest
