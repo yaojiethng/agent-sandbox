@@ -21,7 +21,7 @@ Run throwaway verification in `.scratchpad/`, the session-local scratch, never e
 
 **Git hygiene.** [`workflow/coding-agent/skills/git-discipline/SKILL.md`](workflow/coding-agent/skills/git-discipline/SKILL.md) is the git-hygiene document: the commit message, the commit types, the branch names, the fold rules, and the names of the git maintenance runbooks. It is the change-pipeline mechanism, shipped with the `coding-agent` module; it is not a project convention.
 
-**Output is complete and ready for review when:** a single branch, one commit per iteration plus corresponding handover, type prefix per the [`git-discipline`](workflow/coding-agent/skills/git-discipline/SKILL.md) skill. Intermediate `wip:` and correction commits during the iteration are free-form; `wip:` commits squash into the delivery commit at iteration end. Only the delivery commit at iteration end is subject to format enforcement.
+**Output is complete and ready for review when:** a single branch, one commit per outcome plus corresponding handover, type prefix per the [`git-discipline`](workflow/coding-agent/skills/git-discipline/SKILL.md) skill. Intermediate `wip:` and correction commits during the iteration are free-form; `wip:` commits squash into the delivery commit of their outcome. Only a delivery commit is subject to format enforcement.
 
 **Makefile targets are the operator's.** `scripts/templates/Makefile.template` is the operator's curated alias table: do not add, rename or remove a target, and do not add another Makefile template, unless the operator asks. A change that needs an invocation adds a script and states the command in the document that uses it, or asks the operator for the alias.
 
@@ -107,7 +107,7 @@ Every file serves one subject in one Diataxis mode. Two documents may serve one 
 
 **Governance documents** (policy files, AGENTS.md, operational docs) -- propose changes one section at a time via chat. Present the new or changed text, explain the rationale, and wait for confirmation before writing. Do not batch multiple sections into one proposal unless they are logically inseparable.
 
-**Iteration scoping.** One iteration is one roadmap task, scoped as one vertical slice and landed as one commit with one handover. Propose no split by default. When one slice cannot deliver the task's outcome, name the handling method you propose:
+**Iteration scoping.** One iteration is one roadmap task, scoped as one vertical slice and landed as one commit per outcome, each with its own handover. Propose no split by default. When one slice cannot deliver the task's outcome, name the handling method you propose:
 
 - **Split.** Each part delivers an outcome of its own. Carry a work table in the scope proposal and release it at the scope gate.
 - **Consolidate.** No part delivers an outcome of its own. Such a part is work inside one iteration.

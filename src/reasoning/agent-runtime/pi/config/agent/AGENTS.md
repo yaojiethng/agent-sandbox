@@ -32,9 +32,14 @@ Key behavioral rules:
 
 - Do not modify files outside `sandbox/`, with one exception: `$AGENT_HOME/`, your own config home.
 - The host repository is not mounted and is not reachable, so work exclusively inside your working directory and do not attempt paths outside it.
-- Changes are ported from the container to a draft branch on host; the operator reviews the merge before applying.
-- Do not run `git push`, or any command that mutates remote git history.
-- Gitignored files -- including `.env` and credentials -- are excluded from the snapshot and are not present in your working directory. Do not attempt to create or infer them.
+
+### Git
+
+**Treat the history as a commons.** Reach [`git-discipline`](/opt/workflow/agent/modules/coding-agent/skills/git-discipline/SKILL.md) when you decide what a commit holds, write its message, name a branch, or discard uncommitted work; it is the whole of the git rules.
+
+**Land one commit per self-carrying change**, so the reviewer reads, applies or reverts one at a time rather than judging an iteration as a single diff.
+
+Treat the remote as read-only. Work only from tracked files; `.env` and credentials are absent from the snapshot, so do not create or infer them.
 
 ### Tools
 
