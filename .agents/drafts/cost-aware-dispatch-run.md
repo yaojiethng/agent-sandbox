@@ -63,7 +63,7 @@ This is the T2 telemetry instrument and the M3.6.2 capacity signal, not a third 
 
 ## Phase 4, the dispatch policy
 
-[`model-failover`](../../src/reasoning/agent-runtime/pi/config/agent/extensions/model-failover/README.md) already routes on health: `routes.json` chains, two route states, `eligible` and `cooling`, transitions T1 to T6, and a `limited` failure class with a one-hour cooldown. Extend that machine rather than building a parallel dispatcher. Add a cost or quota axis and whatever state it needs, with a case and a mutation row like the existing ones.
+[`model-failover`](../../src/reasoning/agent-runtime/pi/config/agent/extensions/pi-extensions/extensions/model-failover/README.md) already routes on health: `routes.json` chains, two route states, `eligible` and `cooling`, transitions T1 to T6, and a `limited` failure class with a one-hour cooldown. Extend that machine rather than building a parallel dispatcher. Add a cost or quota axis and whatever state it needs, with a case and a mutation row like the existing ones.
 
 The failover README's discipline applies. State the measured behaviour the design rests on, then the configuration surface, the algorithm, the state model and the invariants.
 

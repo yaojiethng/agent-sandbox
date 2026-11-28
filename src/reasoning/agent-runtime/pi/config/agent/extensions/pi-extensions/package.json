@@ -1,0 +1,23 @@
+{
+  "name": "@agent-sandbox/pi-extensions",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The agent-sandbox pi extensions.",
+  "files": [
+    "extensions/"
+  ],
+  "pi": {
+    "extensions": [
+      "./extensions/model-failover",
+      "./extensions/session-title",
+      "./extensions/task-queue"
+    ]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-agent-core": "*",
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*",
+    "typebox": "*"
+  }
+}

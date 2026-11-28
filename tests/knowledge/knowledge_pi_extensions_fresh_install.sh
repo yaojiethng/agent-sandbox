@@ -2,13 +2,14 @@
 # tests/knowledge/knowledge_pi_extensions_fresh_install.sh
 # TEST_DEADLINE: 300
 #
-# Knowledge test: the shipped extensions load on a clean install of the pinned
-# pi artifact, not only on the container's installed copy.
+# Knowledge test: the shipped extension package loads on a clean install of the
+# pinned pi artifact, not only on the container's installed copy.
 #
-# The unit gate (`tests/test_pi_extensions.sh`) asks the installed pi. A bump,
-# a lockfile change or a missing bundled dependency can break the image path
-# while that copy still passes. This test installs the registry lock into a
-# fresh directory, seeds a clean agent home, and runs the same loader helper
+# The unit gate (tests/test_pi_extensions.sh) asks the installed pi and the
+# package test (tests/test_pi_extensions_package.sh) asks the packed package. A
+# bump, a lockfile change or a missing bundled dependency can break the image
+# path while those copies still pass. This test installs the registry lock into
+# a fresh directory, seeds a clean agent home, and runs the same package gate
 # plus one real RPC session.
 #
 # It needs npm and network, so it is a knowledge test and not part of
@@ -26,16 +27,15 @@ test_setup
 
 PIN_FILE="$REPO_TOP/src/reasoning/registry/pi/package.json"
 REGISTRY_DIR="$REPO_TOP/src/reasoning/registry/pi"
-HELPER="$REPO_TOP/tests/libs/pi_extension_load.mjs"
+GATE="$REPO_TOP/src/libs/pi_extension_gate.mjs"
 AGENT_TEMPLATE="$REPO_TOP/src/reasoning/agent-runtime/pi/config/agent"
-EXTENSION_NAMES=(model-failover session-title task-queue)
 
 # test_the_pinned_lock_loads_in_a_fresh_install
-#   Stages: install the lock, assert the version, load every extension through
-#   the helper, then start one RPC session with no model call. A failure names
-#   the stage so a reader does not have to reproduce it.
+#   Stages: install the lock, assert the version, load the package through the
+#   gate, then start one RPC session with no model call. A failure names the
+#   stage so a reader does not have to reproduce it.
 test_the_pinned_lock_loads_in_a_fresh_install() {
-  local pin work registry pi_root bin agent out rc name missing=()
+  local pin work registry pi_root bin agent out rc count
   if ! command -v npm >/dev/null 2>&1; then
     skip "npm is unavailable: the pinned artifact cannot be installed"
   fi
@@ -62,25 +62,17 @@ test_the_pinned_lock_loads_in_a_fresh_install() {
 
   agent="$work/agent"
   cp -a "$AGENT_TEMPLATE" "$agent"
-  out="$(PI_OFFLINE=1 MODEL_REFRESH_CACHE="$work/cache.json" node "$HELPER" --pi-root "$pi_root" --agent-dir "$agent" 2>&1)"
+  out="$(PI_OFFLINE=1 node "$GATE" --pi-root "$pi_root" --agent-dir "$agent" 2>&1)"
   rc=$?
-  if [[ "$rc" -ne 0 ]] || ! jq -e '.ok == true and (.errors | length) == 0 and ([.diagnostics[] | select(.type == "error")] | length) == 0' <<<"$out" >/dev/null; then
+  if [[ "$rc" -ne 0 ]] || ! jq -e '.ok == true' <<<"$out" >/dev/null; then
     printf '%s\n' "$out" >&2
-    fail "every shipped extension loads on the fresh pinned install (helper rc=$rc)"
+    fail "the extension package loads on the fresh pinned install (rc=$rc)"
     return
   fi
-  for name in "${EXTENSION_NAMES[@]}"; do
-    if ! jq -e --arg n "$name" '.extensions[] | select(.path | contains("/extensions/" + $n + "/"))' <<<"$out" >/dev/null; then
-      missing+=("$name")
-    fi
-  done
-  if [[ ${#missing[@]} -gt 0 ]]; then
-    fail "every shipped extension loaded on the fresh install (missing: ${missing[*]})"
-    return
-  fi
+  count="$(jq -r '.declared | length' <<<"$out")"
 
   printf '{"id":"req-1","type":"get_state"}\n' | \
-    PI_OFFLINE=1 PI_CODING_AGENT_DIR="$agent" MODEL_REFRESH_CACHE="$work/cache.json" \
+    PI_OFFLINE=1 PI_CODING_AGENT_DIR="$agent" \
     "$bin" --mode rpc --no-session >"$work/rpc.out" 2>"$work/rpc.err"
   rc=$?
   if [[ "$rc" -ne 0 ]]; then
@@ -98,7 +90,7 @@ test_the_pinned_lock_loads_in_a_fresh_install() {
     fail "a fresh RPC session answers get_state successfully"
     return
   fi
-  pass "the pinned lock installs, all three extensions load, and RPC starts (pi $pin)"
+  pass "the pinned lock installs, the extension package loads, and RPC starts (pi $pin, $count extensions)"
 }
 
 run_test test_the_pinned_lock_loads_in_a_fresh_install

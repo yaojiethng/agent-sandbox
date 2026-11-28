@@ -2,7 +2,7 @@
 # tests/test_session_title.sh
 # TEST_DEADLINE: 120
 # The Node/TypeScript suite of the session-title pi-extension
-# (src/reasoning/agent-runtime/pi/config/agent/extensions/session-title): the
+# (src/reasoning/agent-runtime/pi/config/agent/extensions/pi-extensions/extensions/session-title): the
 # title format and its empty cases, and the pi wiring that re-asserts the title
 # after pi's own writes.
 #

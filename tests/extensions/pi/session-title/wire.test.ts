@@ -10,8 +10,8 @@
 
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import factory from "../../../../src/reasoning/agent-runtime/pi/config/agent/extensions/session-title/index.ts";
-import { APP_MARK } from "../../../../src/reasoning/agent-runtime/pi/config/agent/extensions/session-title/title.ts";
+import factory from "../../../../src/reasoning/agent-runtime/pi/config/agent/extensions/pi-extensions/extensions/session-title/index.ts";
+import { APP_MARK } from "../../../../src/reasoning/agent-runtime/pi/config/agent/extensions/pi-extensions/extensions/session-title/title.ts";
 
 type Handler = (event: unknown, ctx: unknown) => void;
 type Sink = (title: string) => void;

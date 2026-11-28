@@ -7,7 +7,7 @@
 
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { APP_MARK, sanitizeRunId, sessionTitle } from "../../../../src/reasoning/agent-runtime/pi/config/agent/extensions/session-title/title.ts";
+import { APP_MARK, sanitizeRunId, sessionTitle } from "../../../../src/reasoning/agent-runtime/pi/config/agent/extensions/pi-extensions/extensions/session-title/title.ts";
 
 describe("sessionTitle", () => {
 	it("emits the app mark and the run id, and no other segment", () => {

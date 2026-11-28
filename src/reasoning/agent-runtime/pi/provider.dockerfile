@@ -17,6 +17,15 @@ COPY src/reasoning/agent/prompts/                       /opt/workflow/agent/prom
 COPY workflow/coding-agent/prompts/                     /opt/workflow/agent/modules/coding-agent/prompts/
 COPY workflow/coding-agent/skills/                      /opt/workflow/agent/modules/coding-agent/skills/
 COPY src/reasoning/agent-runtime/pi/config/                 /opt/workflow/agent/config/
+# Gate the copied extension package against the pinned pi before the image can
+# ship. The config and this runtime first coexist here; a failed load fails the
+# image instead of surfacing at a session start. The temp home keeps the baked
+# template untouched.
+RUN cp -a /opt/workflow/agent/config/agent /tmp/pi-agent \
+    && PI_OFFLINE=1 node /opt/sandbox/lib/pi_extension_gate.mjs \
+         --pi-root /opt/npm/pi/node_modules/@earendil-works/pi-coding-agent \
+         --agent-dir /tmp/pi-agent \
+    && rm -rf /tmp/pi-agent
 COPY docs/reference/                                 /opt/sandbox/docs/reference/
 RUN chmod +x /opt/sandbox/bin/provider-entrypoint.sh
 
