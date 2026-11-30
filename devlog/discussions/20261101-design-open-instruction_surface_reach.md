@@ -98,6 +98,74 @@ Each check carries a stable name, so a row can name the one it advances. The ids
 
 **The executables affected.** E2 keeps its constraint and loses its input: `image_path_of` becomes a function returning the context list, `sources_of` resolves per context, a working-tree context joins the kinds, and the report prints per file the contexts and the roots each reaches. The consolidation is then a deletion rather than a merge -- [`check_reach.sh`](../../scripts/check_reach.sh), [`check_surface_table.sh`](../../scripts/check_surface_table.sh) and the absolute-mention rule of [`check_references.sh`](../../scripts/check_references.sh) become projections of the same table, and a projection that disagrees is a finding in the one report.
 
+### The converged design
+
+Four design sketches answered one brief on 2026-11-28, each a candidate for this rule, and a fifth model cross-judged them against five criteria. All four chose the same core rule, which is the strongest evidence the amendment holds. They differed on where the scanner lives and what it absorbs, and the reconciliation below is the pick, the grafts and the refusals.
+
+**The data shape.** Four plain records, no schema and no validator. Each is a field set over the manifest's existing rows.
+
+| Record | Fields |
+|---|---|
+| `placement` | `via` (`image`, `provision`, `cell`), `provider`, `source` (repository directory), `root` (the runtime directory a reader holds) |
+| `context` | `placement`, `file` (the citing file at that runtime root) |
+| `link` | `line`, `target` (as authored), `path`, `fragment` |
+| `finding` | `file`, `line`, `target`, `kind`, `failed[]` (one `{context, resolved, reason}` per context that failed) |
+
+`placements()` projects the manifest once: one row per `image` row's `destination`, one per `provision` row's home resolved through the provider's `env`, one per `cells` row whose `runtime_path` is not `none`, and one for the working tree rooted at the repository the scan runs in. The working-tree placement is declared here rather than passed as a flag, so no invocation can omit it and no file falls through to repository-wide reach.
+
+**The rule.** Every placement whose `source` holds the file is a context. A link must resolve in every context, and a file whose context set is empty is a finding. The quantifier is the whole correction: the defect today is `some`, and the rule is `every`.
+
+```text
+contexts = placements().filter(p => file is under p.source)
+if contexts is empty: finding(kind: no-context)
+for each link in file:
+  failed = contexts.map(c => resolve(c, link)).filter(r => r is not ok)
+  if failed is not empty: finding(kind: failed[0].kind, failed: failed)
+
+resolve(context, link):
+  target  = absolute(link.path) or resolve(dirname(context.file), link.path)
+  source  = context.placement.source + strip(context.placement.root, target)
+  ok      = target is under context.placement.root
+            and source exists in the scan root
+            and (link.fragment is empty or source has that heading)
+```
+
+**The report.** One finding per pointer, naming every context that failed rather than one finding per context, with a fixed kind so a consumer can count it: `no-context`, `outside-context-root`, `missing-target`, `missing-fragment`. It reads as a sentence a maintainer can act on.
+
+```text
+src/reasoning/agent-runtime/pi/config/agent/AGENTS.md:8: outside-context-root in 2 of 2 contexts: '/opt/workflow/agent/skills/x/SKILL.md' -- from $AGENT_HOME/agent/AGENTS.md the root is $AGENT_HOME/, and /opt/workflow/agent/skills is outside it
+```
+
+**One library, one CLI, one adapter.** `scripts/lint/reach_gate.mjs` exports `check_file(root, relPath)` and `check_root(root)`. `scripts/check_reach.sh` walks the corpus through `check_root` and prints every finding. The Markdown gate's custom rule imports `check_file`, so an editor and the gate read the same function and there is no second drift answer -- the lesson [M3.3.6's renderer row](../roadmap.md#m336---the-instruction-corpus-and-its-map) records, where two entry points over one module meant two drift answers.
+
+**Files.** The line counts are measured on 2026-11-28. The change column is this design's estimate, not a measurement, and the net below is an estimate over those.
+
+| File | Action | Lines now |
+|---|---|---|
+| [`src/build/container-interface.mjs`](../../src/build/container-interface.mjs) | rewrite: `placements()` and `contexts_of()` replace `image_path_of`; grows | 876 |
+| [`scripts/lint/linking.mjs`](../../scripts/lint/linking.mjs) | rewrite as a thin adapter over `check_file`; shrinks by most of its length | 269 |
+| `scripts/lint/reach_gate.mjs` | new: the rule, the resolution, the report, the corpus walk | -- |
+| [`scripts/check_reach.sh`](../../scripts/check_reach.sh) | rewrite as the one CLI; shrinks | 59 |
+| [`scripts/lint/reach.mjs`](../../scripts/lint/reach.mjs) | delete: the taxonomy-mount equality becomes a projection in the gate | 145 |
+| [`src/build/surface_table.mjs`](../../src/build/surface_table.mjs) | keep the render and write, drop the check | 219 |
+| [`scripts/check_surface_table.sh`](../../scripts/check_surface_table.sh) | delete: its no-restatement rule moves into the conformance gate | 53 |
+| [`scripts/lint/references.mjs`](../../scripts/lint/references.mjs) | delete: the absolute-mention rule is the gate's, the skill-name rule moves to the conformance gate | 178 |
+| [`scripts/check_references.sh`](../../scripts/check_references.sh) | delete: one entry point replaces two | 56 |
+| [`scripts/check_instruction_surfaces.sh`](../../scripts/check_instruction_surfaces.sh) | keep, and absorb the two no-restatement rules: it asks whether a document equals the declaration, which is not a reach predicate; grows | 333 |
+| [`scripts/check_container_layout.sh`](../../scripts/check_container_layout.sh) | keep: manifest against dockerfiles is a different question | 68 |
+| `tests/reach_gate.test.mjs` | new: one fixture per defect, plus the `every` case | -- |
+
+Four files are deleted and two are rewritten smaller. The estimate is a net reduction of about 100 to 250 lines, with no new declaration and no new manifest field. That estimate is the design's, and the implementation's own handover measures it.
+
+**What the arena refused.** Each refusal is a candidate's idea that scored well on deletion and failed gate fit or simplicity.
+
+- *Folding all six checkers into the reach scanner* (two candidates proposed it). A 330-line scanner that also holds taxonomy parity, generated-table parity, subject-table equality and the loop inventory is a subsystem, not a check, and it deletes findings to earn its line count. The inventory checks stay where a reader can find them.
+- *A `role: "project"` field on the session row.* The `cells` rows' `runtime_path` already locates a project-tree surface; a second field is one more thing to keep in sync.
+- *A per-file allow-list, a route configuration language, or a plugin registry.* Each duplicates the manifest, so every delivery change becomes a checker edit -- exactly the cost this amendment exists to remove.
+- *Keeping `linking.mjs` as a three-line compatibility export.* A passthrough only the next hop reads is a surface to maintain and a place for a second answer to grow.
+
+**Two risks the cross-judge named, and the handling.** Deleting the surface-table *check* without touching its renderer would leave `docs/reference/` blocks unrendered, so the renderer stays and only its rule moves. Moving the absolute-mention rule into a Markdown-gate rule would have shrunk its coverage to whatever the Markdown gate is handed, so the corpus walk stays the CLI's and the Markdown adapter is a per-file entry into the same function.
+
 **The stopping rule:** the work ends when a new delivery mechanism can be added without a new check, and when a maintainer can answer "who sees this, and what may it see" with one command.
 
 **Acceptance criteria**, each decided by something other than the author's word:
