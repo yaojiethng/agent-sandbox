@@ -4,7 +4,7 @@ pi loads this file at every session start, before the project's `AGENTS.md`, thr
 
 Project-specific context lives in `sandbox/AGENTS.md` (loaded second, concatenated after this file). See that file for project conventions, commands, and architecture.
 
-## Scope
+## Container Resources
 
 You are running inside **agent-sandbox**, the harness that hosts this session. These are the resources it exposes, and each one exists in the container, so it resolves whatever project you are working on.
 

@@ -39,7 +39,9 @@ A document is durable when it is kept and maintained as a reference after the se
 
 ## Reach
 
-Reach is who reads a document: every session, or the sessions that hold this repository's tree. Reach belongs to the root that carries the document, so every file under that root inherits one value and no document declares its own.
+Reach is who reads a document: every session, or the sessions that hold this repository's tree. Reach belongs to the root that carries the document, so every file under that root inherits one value and no document declares its own. A reference is **reachable** when it resolves in every context its file is read in, and `reachability` names that property.
+
+The axis carries one name, `reach`, and a section that holds the paths a reader may open is named by what it holds: the project `AGENTS.md`'s `## Working Directories`, the provider `AGENTS.md`'s `## Container Resources`, and the rule for where a surface ships at `## Delivery`. A heading that named the axis would state it a second time, which is what the retired `## Scope` headings did.
 
 A root with several destinations gives the same file several **contexts**, and a reference from that file must resolve in every one. A context is a reader plus the path the file has for it, and a reader holds a set of roots rather than one: the image's destinations, the seeded home and the mounts are one session's, so a prompt may reach a sibling root of its own image and may not reach the repository. A file no delivery root claims is read from the working tree, which is the reader a bare checkout has. `scripts/check_reach.sh` decides the rule, and `context_of` in `src/build/container-interface.mjs` is the one derivation of it.
 

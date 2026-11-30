@@ -14,7 +14,7 @@
 #   a layer path outside the session rows      --  rc 1; the path is named
 #   a session row no layer covers              --  rc 1; the row is named
 #   a session row two layers cover             --  rc 1; the collision is named
-#   a layer with no `## Scope` heading         --  rc 1; the heading is named
+#   a layer with no path-table heading         --  rc 1; the heading is named
 #   a section with no subject-table row         --  rc 1; the section is named
 #   a subject-table row naming the other layer  --  rc 1; both layers are named
 #   a subject-table row no layer carries        --  rc 1; the section is named
@@ -64,16 +64,16 @@ write_manifest() {
 EOF
 }
 
-# write_layers ROOT  --  the two AGENTS.md layers, each with a `## Scope` table
-# covering its half of the session rows, plus the loop inventory and the policy
-# scope it must match.
+# write_layers ROOT  --  the two AGENTS.md layers, each with the path table its
+# own subject owns, covering its half of the session rows, plus the loop
+# inventory and the policy scope it must match.
 write_layers() {
   local root="$1"
   mkdir -p "$root/src/reasoning/agent-runtime/pi/config/agent" "$root/docs/reference"
   cat > "$root/src/reasoning/agent-runtime/pi/config/agent/AGENTS.md" <<'EOF'
 # Provider layer
 
-## Scope
+## Container Resources
 
 | Path | What is there |
 |---|---|
@@ -82,7 +82,7 @@ EOF
   cat > "$root/AGENTS.md" <<'EOF'
 # Project layer
 
-## Scope
+## Working Directories
 
 | Path | What is there |
 |---|---|
@@ -107,8 +107,8 @@ EOF
 
 | Subject | Section | Layer |
 |---|---|---|
-| the container paths | `Scope` | provider |
-| the working tree | `Scope` | project |
+| the container paths | `Container Resources` | provider |
+| the working tree | `Working Directories` | project |
 | the iteration | `Iteration Lifecycle` | project |
 EOF
   cat > "$root/docs/reference/iteration_protocol.md" <<'EOF'
@@ -174,10 +174,10 @@ test_session_row_covered_twice_flagged() {
 test_layer_without_scope_heading_flagged() {
   local root="$FIXTURE_DIR/noheading"
   write_conforming_tree "$root"
-  sed -i 's/^## Scope$/## Not the scope/' "$root/AGENTS.md"
+  sed -i 's/^## Working Directories$/## Not the directories/' "$root/AGENTS.md"
   run_gate "$root"
-  assert_rc 1 "$GATE_RC" 'a layer with no Scope heading fails'
-  assert_contains "$GATE_OUT" "missing heading '## Scope'" 'the heading is named'
+  assert_rc 1 "$GATE_RC" 'a layer with no path-table heading fails'
+  assert_contains "$GATE_OUT" "missing heading '## Working Directories'" 'the heading is named'
 }
 
 test_inventory_omitting_a_scope_prompt_flagged() {

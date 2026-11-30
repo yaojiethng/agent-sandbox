@@ -1,6 +1,6 @@
 # AGENTS.md - agent-sandbox
 
-## Scope
+## Working Directories
 
 You are working on the project **agent-sandbox**. These are the working directories you should use.
 

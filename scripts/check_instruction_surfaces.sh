@@ -10,7 +10,7 @@
 #
 #   1. The two AGENTS.md layers split the session environment between them. The
 #      provider layer covers the container, the project layer the working tree.
-#      Each layer's `## Scope` table names runtime paths, and every session row
+#      Each layer's path table names runtime paths, and every session row
 #      is covered by exactly one layer.
 #   2. The loop inventory. docs/reference/iteration_protocol.md's frontmatter
 #      `scope` names the runbooks it governs; the project layer.s `### Loop
@@ -41,11 +41,23 @@ SCAN_ROOT="${INSTRUCTION_SURFACE_SCAN_ROOT:-$REPO_ROOT}"
 MODULE_REL="src/build/container-interface.mjs"
 
 # The two AGENTS.md layers, provider first. Each names the runtime paths it
-# covers in a `## Scope` table.
+# covers in the section its own subject owns, `## Container Resources` and
+# `## Working Directories`, so `layer_path_section` holds the one declaration
+# of which heading a layer's path table carries.
 LAYER_FILES=(
   "provider:src/reasoning/agent-runtime/pi/config/agent/AGENTS.md"
   "project:AGENTS.md"
 )
+
+# layer_path_section LAYER  --  the heading of that layer's path table. The
+# subject table names one section per heading and cannot say which of them
+# holds the paths, so the mapping is declared here and nowhere else.
+layer_path_section() {
+  case "$1" in
+    project) printf '%s\n' '## Working Directories' ;;
+    *) printf '%s\n' '## Container Resources' ;;
+  esac
+}
 
 # The loop inventory. The protocol's `scope` is the declaration; the layer's
 # table is the inventory an agent reads.
@@ -100,11 +112,11 @@ section_has_content() {
   ' "$1"
 }
 
-# layer_paths FILE  --  the path keys of the `## Scope` table, one per line,
-# backticks stripped and unique.
+# layer_paths FILE HEADING  --  the path keys of that heading's table, one per
+# line, backticks stripped and unique.
 layer_paths() {
-  awk -F'|' '
-    /^## Scope$/ { inside = 1; next }
+  awk -F'|' -v want="$2" '
+    $0 == want { inside = 1; next }
     inside && (/^#[^#]/ || /^##[^#]/) { exit }
     inside && $2 ~ /^[[:space:]]*`/ {
       path = $2
@@ -177,7 +189,7 @@ trap 'rm -rf "$WORK_DIR"' EXIT
 printf '%s\n' "${SESSION_PATHS[@]}" | sort -u > "$WORK_DIR/session"
 
 # The two layers split the session environment between them. Each layer's
-# `## Scope` table names the runtime paths it covers; a named path is checked
+# path table names the runtime paths it covers; a named path is checked
 # against the session rows rather than against the other layer. Then every
 # session row must belong to exactly one layer, which is what makes the split
 # exhaustive.
@@ -185,22 +197,23 @@ for entry in "${LAYER_FILES[@]}"; do
   layer="${entry%%:*}"
   layer_rel="${entry#*:}"
   layer_file="$SCAN_ROOT/$layer_rel"
+  section="$(layer_path_section "$layer")"
 
   if [[ ! -f "$layer_file" ]]; then
     finding "$layer_rel" "the $layer layer is missing; cannot check what it covers"
     continue
   fi
-  if ! grep -qxF '## Scope' "$layer_file"; then
-    finding "$layer_rel" "missing heading '## Scope'"
+  if ! grep -qxF "$section" "$layer_file"; then
+    finding "$layer_rel" "missing heading '$section'"
     continue
   fi
-  if ! section_has_content "$layer_file" "## Scope"; then
-    finding "$layer_rel" "the 'Scope' section holds no table row"
+  if ! section_has_content "$layer_file" "$section"; then
+    finding "$layer_rel" "the '$section' section holds no table row"
   fi
 
-  mapfile -t layer_paths_list < <(layer_paths "$layer_file")
+  mapfile -t layer_paths_list < <(layer_paths "$layer_file" "$section")
   if (( ${#layer_paths_list[@]} == 0 )); then
-    finding "$layer_rel" "the 'Scope' table names no runtime path"
+    finding "$layer_rel" "the '$section' table names no runtime path"
     continue
   fi
 
@@ -214,7 +227,7 @@ for entry in "${LAYER_FILES[@]}"; do
       fi
     done < "$WORK_DIR/session"
     if (( known == 0 )); then
-      finding "$layer_rel" "the Scope table names '$path', which is not a session row in the manifest"
+      finding "$layer_rel" "the $section table names '$path', which is not a session row in the manifest"
     fi
   done
 

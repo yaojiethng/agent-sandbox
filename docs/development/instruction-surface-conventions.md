@@ -50,7 +50,7 @@ The `session` section holds the paths every surface is read alongside: the proje
 
 `$AGENT_HOME/` is the resolution for a provider's own config home. The variable is set in every provider image, so a surface that belongs to no provider names the variable and not the value.
 
-## Scope
+## Delivery
 
 A surface with a runtime path ships in an image, and its files are read by an agent running in a container. A surface whose runtime path is `none` ships nowhere: it travels with the project, is reached by a reference that names it, and is read from the repository. Such a surface names no image path and no provider, in its cell or in its files. It states the project's own structure and nothing outside it.
 
@@ -104,13 +104,13 @@ A workflow step hands off to a convention-skill. When the skill is absent the ha
 
 ## The layers
 
-The provider layer, `src/reasoning/agent-runtime/pi/config/agent/AGENTS.md`, holds a `## Scope` table of the resources the harness exposes and an index of the principle skills under `$AGENT_HOME/agent/skills/`. The project layer, `AGENTS.md`, holds a `## Scope` table of the working directories the session should use. Each table names runtime paths and nothing else.
+The provider layer, `src/reasoning/agent-runtime/pi/config/agent/AGENTS.md`, holds a `## Container Resources` table of the resources the harness exposes and an index of the principle skills under `$AGENT_HOME/agent/skills/`. The project layer, `AGENTS.md`, holds a `## Working Directories` table of the directories the session should use. Each table names runtime paths and nothing else.
 
 The two tables split the `session` rows between them, and every row belongs to exactly one layer.
 
 **What each layer owns.** The provider layer owns what is true of any project running in this container: the runtime, the mounts, the tool set, the dispatch mechanics, and the agent's own config home. The project layer owns what is true of one working tree: its records, its roadmap and conventions, its documents, and the code in it. The test for a section is whether its sentences would still be right for a different project running in the same container. Yes places it in the provider layer; no places it in the project's.
 
-**What a layer may say about itself.** A layer names its paths in `## Scope` and stops there. The project layer also points here, because the session reading it may be about to edit it; the provider layer does not, because a project running on this image cannot edit it.
+**What a layer may say about itself.** A layer names its paths in the one section that holds them and stops there. The project layer also points here, because the session reading it may be about to edit it; the provider layer does not, because a project running on this image cannot edit it.
 
 A rule about where sections belong is maintenance material and lives here, not in either layer. The reader of a layer is an agent doing the work, and the dividing test is whether the working agent can act on the sentence now, which a pointer passes and a filing rule fails. The rule's two reach points are a layer's pointer in `## Scope` and the check's failure message.
 
@@ -124,7 +124,7 @@ A rule about where sections belong is maintenance material and lives here, not i
 
 | Subject | Section | Layer |
 |---|---|---|
-| this working tree | `Scope` | project |
+| this working tree | `Working Directories` | project |
 | the product this repository builds | `System` | project |
 | where work may be written | `Constraints` | project |
 | how work is done on this repository | `Collaboration Protocol` | project |
@@ -137,7 +137,7 @@ A rule about where sections belong is maintenance material and lives here, not i
 | the iteration | `Iteration Lifecycle` | project |
 | the reading list a session opens with | `Iteration Start` | project |
 | operator requests and their entry points | `Operator commands` | project |
-| the container paths this layer covers | `Scope` | provider |
+| the container paths this layer covers | `Container Resources` | provider |
 | the two containers and the tool set | `The Container` | provider |
 | write rules | `Write Discipline` | provider |
 | how prose output is written | `Output` | provider |
@@ -168,7 +168,7 @@ Gates read the declaration through [`src/build/container-interface.mjs`](../../s
 | Script | What it reads |
 |---|---|
 | [`scripts/check_container_layout.sh`](../../scripts/check_container_layout.sh) | the manifest against the provider dockerfiles' lines, the entrypoint's template, the settings record and each cell's folder set |
-| [`scripts/check_instruction_surfaces.sh`](../../scripts/check_instruction_surfaces.sh) | the two `AGENTS.md` `## Scope` tables against the `session` rows, the subject table against the layers' headings, and the loop inventory against the policy's `scope` |
+| [`scripts/check_instruction_surfaces.sh`](../../scripts/check_instruction_surfaces.sh) | the two `AGENTS.md` path tables against the `session` rows, the subject table against the layers' headings, and the loop inventory against the policy's `scope` |
 | [`scripts/check_vocabulary.sh`](../../scripts/check_vocabulary.sh) | the shipping instruction surfaces against the reserved vocabulary, derived from the manifest rather than a hand list |
 | [`scripts/check_surface_table.sh`](../../scripts/check_surface_table.sh) | the generated mapping inside the reference document's marked block, and a table row naming a declared source outside it |
 | [`scripts/check_reach.sh`](../../scripts/check_reach.sh) | a link resolving in every context its file is read in, a skill invocation naming a skill the tree provides, an absolute mention inside a built zone naming a declared root, and the manifest's mount rows against `documentation_taxonomy.md` `## Reach` |
