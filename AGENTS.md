@@ -9,6 +9,8 @@ You are working on the project **agent-sandbox**. These are the working director
 | `/home/agentuser/sandbox/` | the project working tree: `docs/`, `devlog/`, `scripts/`, `tests/`, `src/`, `workflow/`, and this file |
 | `/home/agentuser/sandbox/.scratchpad/` | the session-local scratch, inside the working tree: state a `/fork` or `/tree` must carry across, such as the active task tracker. It lasts the session and no longer. |
 
+These paths are this session's reach. [`## Reach`](docs/reference/documentation_taxonomy.md) in the taxonomy defines the axis, and `scripts/check_instruction_surfaces.sh` holds the two layer tables to the manifest's session rows.
+
 This file is loaded second, after `$AGENT_HOME/agent/AGENTS.md`. If you are asked to edit either `AGENTS.md`, read [`instruction-surface-conventions.md`](docs/development/instruction-surface-conventions.md#the-layers) first: it states where a section belongs and what an edit to either file must do.
 
 ## System

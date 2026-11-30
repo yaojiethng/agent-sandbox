@@ -60,7 +60,7 @@ Two surfaces declare one provider's config home: the home itself, which carries 
 
 ### What a project receives, and what this repository holds
 
-Reach is a property of the reader, not of the subject: this document describes what ships and is itself repository-only.
+[`## Reach`](../reference/documentation_taxonomy.md) states the axis, and it is a property of the reader rather than of the subject: this document describes what ships and is itself repository-only.
 
 | Artifact | A provisioned project receives it | Where the fact is decided |
 |---|---|---|

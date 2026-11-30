@@ -20,6 +20,8 @@ You are running inside **agent-sandbox**, the harness that hosts this session. T
 | `/home/agentuser/workspace/output/` | where the session writes its result |
 | `/home/agentuser/workspace/session-diffs/` | the session diff output |
 
+These resources are this session's reach. [`## Reach`](/opt/sandbox/docs/reference/documentation_taxonomy.md) in the taxonomy defines the axis, and `scripts/check_instruction_surfaces.sh` holds the two layer tables to the manifest's session rows.
+
 ## The Container
 
 Your working directory (`sandbox/`) contains a git-initialised snapshot of the project repository. All changes you make are captured as diffs and reviewed by a human operator before being applied.
