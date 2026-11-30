@@ -1,6 +1,28 @@
 # Instruction Surface Declaration
 
-**Current:** 2026-11-22
+**Current:** 2026-11-28
+
+## 2026-11-28 -- A reference resolves in every context its reader holds, and one gate decides it
+
+**Decision:** A file's reach is a **set** of contexts rather than one path space. A context is a placement whose source holds the file: an `image` row's destination, a `provision` row's home, a `cells` row's runtime path, or the working tree the scan runs in. A reference must resolve in every context of the citing file, a file whose context set is empty is a finding rather than a pass, and one gate reports every finding at once. The predicate is a quantifier, and the three defects below are all consequences of today's `some`. The declaration does not change: `image`, `provision`, `mounts` and `cells` already name every placement, so this entry adds no manifest field.
+
+**Evidence:** Three readings against the tree on 2026-11-28, each a defect the current rule cannot see.
+
+- `scripts/lint/linking.mjs` `image_path_of` returns the first pair whose source is a prefix. `src/reasoning/agent-runtime/pi/config/` has two destinations, so `$AGENT_HOME/` never serves as a resolution base. The command is a probe over `pairs()`, which returns ten rows and two for that source.
+- `sources_of` accepts a target under any destination, so the allow-list is the union over all ten. A prompt read at `/opt/workflow/agent/prompts/` may link `/opt/workflow/agent/skills/writing-for-agents/SKILL.md` and pass, because another root populates that path. The check cannot fail a cross-root link, which is the one error it exists to catch.
+- A file under no `image` row falls to the repository-space branch, so the project-tree surface `cells` declares at `.agents/prompts/` is checked as a repository document.
+
+Four design sketches were produced independently for this rule and a fifth model cross-judged them. All four chose the per-context quantifier and none chose the union, which is the strongest available evidence that the rule is not a matter of taste.
+
+**Rejected alternatives:**
+
+- *Keep the union of destinations* - intent. It cannot fail a cross-root link, so it passes the defect it was written for, and no fixture can distinguish it from a check that does nothing.
+- *A per-file allow-list, a route configuration language, or a plugin registry* - intent. Each duplicates the manifest, so every new delivery mechanism becomes a checker edit. That is the cost this principle exists to remove.
+- *One scanner absorbing all six checkers* - intent. Two candidates proposed it because it deletes the most lines. A scanner that also holds taxonomy parity, generated-table parity, subject-table equality and the loop inventory is a subsystem rather than a check, and it would delete findings to earn its line count.
+- *A `role: "project"` field on the session row* - neither. The `cells` rows' `runtime_path` already locates a project-tree surface, so the field is a second statement of one fact with nothing new to carry.
+- *Two CLI entry points over one module* - execution. Two drivers give two answers to one question, which is the defect the skill-graph renderer row records.
+
+**Edge cases / drivers:** The working-tree placement is declared inside `placements()` rather than supplied as a flag, so no invocation can omit it and no file regains repository-wide reach by accident. A file under one source with several destinations is checked once per destination. A file under no placement is `no-context`, and that is a finding, because a silent pass is how the current rule fails. The exemptions for closed records and for the archives stay with the corpus walk, which owns the corpus rather than the file. The gate's shape is four plain records, `placement`, `context`, `link` and `finding`, with no schema and no validator. The design enquiry and its arena are at [`20261101-design-ended-instruction_surface_reach.md`](../../devlog/discussions/20261101-design-ended-instruction_surface_reach.md).
 
 ## 2026-11-22 -- The OpenCode reader leaves with the provider; the dispatch transport is rebuilt on the neutral base
 
@@ -21,6 +43,8 @@
 **Decision:** The `reachable` key leaves the manifest, and with it the clause of the 2026-10-05 entry below that a cell "declares ... plus the reachable rows it adds to the session environment". A cell declares its source folders, its runtime path, its loader, and the provider it belongs to, and nothing else.
 
 What a file may reference is not a property of the cell. It is decided by the path space the citing document is read in, which is a property of the root: a file that ships resolves a reference at its image path, and a file read from the working tree resolves it in the repository. Both are already declared, so the manifest holds one statement per root rather than a grant per surface.
+
+*Corrected 2026-11-28:* the path space is a **set**. A root with several destinations gives its files one context per destination, and a reference must resolve in every one. The decision that a cell declares no reachable rows stands, and the entry above carries the correction.
 
 **Rationale:** The key was measured against the files it governed, in both directions. Six of the ten rows restated a root the manifest already declares - the image's own destinations and the provisioning template - and the cells granting them named none of those paths in any file. The rows that remained pointed at repository folders a cell's files name only incidentally: every cell's files point across `docs/`, `scripts/`, `tests/`, `devlog/` and `.agents/`, so a complete grant set per cell would be eight near-identical lists. The link gate already read the rows this way: it built the set of image prefixes a cell may reach from every cell's runtime path and every session row, then added the cell's own rows, so the rows could only ever forbid a path the session does not contain.
 

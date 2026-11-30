@@ -1,6 +1,6 @@
 # The instruction surface declares its reach once
 
-**Status:** open
+**Status:** ended
 
 ## Context
 
