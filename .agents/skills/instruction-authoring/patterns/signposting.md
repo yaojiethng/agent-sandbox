@@ -18,6 +18,8 @@ A rename reaches every document that cites the name, so a rename carries a list 
 
 **The description.** The description is the pointer, and its job is to be matched against the work in hand. Name the situations that call for the skill, one situation per branch, in its first words, and do not repeat what the body carries. Two phrases for one situation spend the space twice.
 
+It names the act the writer is performing at the moment the situation arises: introducing a referent, a shorthand, a pronoun or a term, or pointing at a file, a section or another location. That is what the writer can observe while the sentence is being written. A condition the agent can settle only by inspecting the whole document, or another file, has no such moment: "never supplies X anywhere in the text" is a test the rule applies once the text exists, so a description built on it never fires.
+
 A skill only the operator invokes is read from the operator's list, so its description uses the words that operator searches with. A router skill names the other skills and when to reach for each, for when the operator-invoked set outgrows one list.
 
 **The signpost.** A skill's name and description are its signpost: the only words an agent holds before it loads the body. Use `communication-principle-maximize-conceptual-leverage` at `$AGENT_HOME/agent/skills/communication-principle-maximize-conceptual-leverage/SKILL.md` to choose the leading word and record it as `metadata: leitwort:`.
@@ -26,4 +28,4 @@ Use the leading word in the name, the description and the body. It steers the ag
 
 **What this pattern does not cover.** The choice of leading word. What the skill does once it is loaded, and how its body is written.
 
-**The test.** Read the name and the description. Do they summarize the skill's purpose? For each situation the skill serves, do the description's first words name it, and does no second phrase name the same one? Cut anything that would not match an invocation query.
+**The test.** Read the name and the description. Do they summarize the skill's purpose? For each situation the skill serves, do the description's first words name it, and does no second phrase name the same one? Is this description ever matched: would an agent doing the work see what the first words name, without reading the whole document or another file? Cut anything that would not match an invocation query.

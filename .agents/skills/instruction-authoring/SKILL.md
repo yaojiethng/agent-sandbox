@@ -15,7 +15,7 @@ What a prompt or a skill is belongs to [`agent_workflow.md`](../../../docs/refer
 
 3. **Write the body.** The shape a workflow document's body takes, and the forms it may take, are [`body.md`](references/body.md). A body carrying more than one mode, or a code-bearing form, splits into siblings per [`nested-patterns.md`](patterns/nested-patterns.md), with the parent `SKILL.md` as a router. A prompt's format rules are [`prompt-conventions.md`](references/prompt-conventions.md), a skill's are [`skill-conventions.md`](references/skill-conventions.md). Where the clauses come from the operator, the meaning is theirs and the arrangement is the drafter's, per `communication-principle-preserve-original-wording`, and a check goes where its input first exists, per `principle-check-placement`.
 
-4. **Write the title and the description last, from the body.** The description is the only context a model holds when it routes to a skill, so [`signposting.md`](patterns/signposting.md) governs it: it names the situation the agent is in. A skill only the operator fires is written from the operator's list. The title names the subject, not the mechanism.
+4. **Write the title and the description last, from the body.** The description is the only context a model holds when it routes to a skill, so [`signposting.md`](patterns/signposting.md) governs it: it names a situation the agent can observe while working. A skill only the operator fires is written from the operator's list. The title names the subject, not the mechanism.
 
 5. **Review it.** [`review.md`](runbooks/review.md), on the operator's word, and fix what it names before the work is called done.
 

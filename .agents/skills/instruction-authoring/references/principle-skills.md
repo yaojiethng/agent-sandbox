@@ -11,7 +11,7 @@ The corpus is the `principle-` skills under the repo-owned provider root, `src/r
 | Field | What it carries | The gate |
 |---|---|---|
 | `name` | the skill's name, `principle-` for a repo-owned judgement | required |
-| `description` | a situation the agent is in, because selection reads this alone | required |
+| `description` | a situation the agent can observe while working, because selection reads this alone | required |
 | `metadata.neighbours` | the principles whose judgements this one touches, by full skill name | required |
 | `metadata.intent` | the judgement the skill serves, as the operator stated it | required |
 | `metadata.mechanism` | how the judgement exerts influence, as the operator stated it | required |
@@ -27,7 +27,7 @@ The operator dictates a principle and the agent writes the file. The words, the 
 
 A sentence-case title, one sentence stating the judgement, a rule part that the first bold lead-in names, `**Why.**`, any named parts, and `**The test.**`, in that order. `**Why.**` answers why the reader, writer, agent or operator should care: the benefit the judgement brings, and the consequence of violating it. It is not why the principle was written this way. The rule part carries the general rule, whether it is a pattern, a test or a principle, and a boundary part may follow the test. No gate reads the body; the review and the exemplar carry it.
 
-The exemplar is `communication-principle-provide-evidence`. A description names a situation rather than a property of finished text, because a property can be read only once the text exists. A principle claims no moment: it is in force whenever the work is in front of the reader.
+The exemplar is `communication-principle-provide-evidence`. A description names a situation rather than a property of finished text, because a property can be read only once the text exists; a condition only a whole-document read can settle is one more of those properties. A principle claims no moment: it is in force whenever the work is in front of the reader.
 
 ## The five questions
 
