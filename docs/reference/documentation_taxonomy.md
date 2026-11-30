@@ -41,6 +41,8 @@ A document is durable when it is kept and maintained as a reference after the se
 
 Reach is who reads a document: every session, or the sessions that hold this repository's tree. Reach belongs to the root that carries the document, so every file under that root inherits one value and no document declares its own.
 
+A root with several destinations gives the same file several **contexts**, and a reference from that file must resolve in every one. A context is a reader plus the path the file has for it, and a reader holds a set of roots rather than one: the image's destinations, the seeded home and the mounts are one session's, so a prompt may reach a sibling root of its own image and may not reach the repository. A file no delivery root claims is read from the working tree, which is the reader a bare checkout has. `scripts/check_reach.sh` decides the rule, and `context_of` in `src/build/container-interface.mjs` is the one derivation of it.
+
 How a document arrives in front of that reader is a second fact, delivery, and the two do not move together. An image-mounted root and a root the project's own setup fills reach the same reader by different routes.
 
 | Delivered by | The roots it carries | Reach |

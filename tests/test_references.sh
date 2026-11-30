@@ -28,8 +28,8 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/libs/test_common.sh"
 test_setup
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-GATE="$REPO_ROOT/scripts/check_references.sh"
-SCANNER="$REPO_ROOT/scripts/lint/references.mjs"
+GATE="$REPO_ROOT/scripts/check_reach.sh"
+SCANNER="$REPO_ROOT/scripts/lint/reach_gate.mjs"
 
 fixture() {
   local name="$1"
@@ -48,6 +48,17 @@ fixture() {
   ]
 }
 EOF
+  mkdir -p "$dir/docs/reference"
+  cat > "$dir/docs/reference/documentation_taxonomy.md" <<'EOF2'
+## Reach
+
+| Delivered by | The roots it carries | Reach |
+|---|---|---|
+| the image | `/opt/sandbox/` | every session |
+| nothing | `docs/adr/` | a session with the tree |
+
+## Next
+EOF2
   mkdir -p "$dir/src/reasoning/agent/skills/present"
   printf -- '---\nname: present\ndescription: "d"\n---\n\n# Present\n' > "$dir/src/reasoning/agent/skills/present/SKILL.md"
   printf '%s' "$dir"
@@ -66,7 +77,7 @@ test_a_document_with_no_reference_is_clean() {
   printf '# Doc\n\nNothing here.\n' > "$dir/src/reasoning/agent/skills/notes.md"
   WORK="$dir"; scan
   assert_rc 0 "$SCAN_RC" 'no reference is clean'
-  assert_contains "$SCAN_OUT" 'references: clean' 'the clean line is printed'
+  assert_contains "$SCAN_OUT" 'reach: clean' 'the clean line is printed'
 }
 
 test_an_absent_skill_is_named() {
@@ -155,7 +166,7 @@ test_the_gate_wraps_the_scanner() {
   GATE_RC=$?
   set -e
   assert_rc 1 "$GATE_RC" 'the gate fails on the scanner finding'
-  assert_contains "$GATE_OUT" 'Blocking gate' 'the gate states the blocking line'
+  assert_contains "$GATE_OUT" 'reach: 1 finding(s)' 'the gate states the finding count'
 }
 
 run_test test_a_document_with_no_reference_is_clean

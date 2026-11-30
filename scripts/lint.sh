@@ -56,7 +56,6 @@ GATES=(
   check_build_context.sh
   check_pins.sh
   check_reach.sh
-  check_references.sh
   check_record_citations.sh
   check_statechart.sh
   check_change_pipeline.sh

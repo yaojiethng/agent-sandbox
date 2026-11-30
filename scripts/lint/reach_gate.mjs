@@ -26,7 +26,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
-import { context_of, placements } from "../../src/build/container-interface.mjs";
+import { context_of, load_manifest, placements } from "../../src/build/container-interface.mjs";
 
 const EXTERNAL = /^(https?:|mailto:|tel:|data:)/;
 const CONVENTION = /\.agents\/skills\/([a-z0-9][a-z0-9-]*)\/SKILL\.md/g;
@@ -378,6 +378,17 @@ function main(argv) {
     return !/^status:\s*Active\s*$/m.test(read_file(resolve(root, file)));
   };
   const links = check_root(root, markdown_files(root), skip);
+  const sets = mention_sets(root);
+  for (const file of mention_files(root)) {
+    if (skip(file)) continue;
+    let text = "";
+    try {
+      text = readFileSync(resolve(root, file), "utf8");
+    } catch {
+      continue;
+    }
+    links.push(...check_mentions(root, file, text, sets));
+  }
   const findings = [...routes.findings, ...links];
   for (const finding of findings) process.stdout.write(finding.detail + "\n");
   process.stdout.write(
@@ -388,6 +399,136 @@ function main(argv) {
   return findings.length === 0 ? 0 : 1;
 }
 
+
+// --- the mention rules -----------------------------------------------------
+//
+// A link is not the only reference a file makes. Two mentions are decidable from
+// the tree with no judgement, and both fail closed:
+//
+//   1. A backticked token adjacent to the word "skill" names a skill the tree
+//      provides. A sentence naming an absent skill reports something broken
+//      whether it reads as an instruction or as a remark.
+//   2. An absolute path in a backticked token lands inside a zone the manifest
+//      works in, and under a root it declares. A token may be an ancestor of a
+//      root, so `/opt/sandbox/docs/` passes while `/etc/passwd` does not. A path
+//      outside every zone is not this rule's subject.
+//
+// A repository-relative mention is not checked: the session's working directory
+// is the project root, so the token resolves for the reader that has it.
+
+const MENTION_INVOCATION = /`([a-z0-9][a-z0-9-]{2,})`\s+skill\b|skill\s+`([a-z0-9][a-z0-9-]{2,})`/g;
+
+// mention_sets ROOT -- the two derived corpora the mention rules read: the skill
+// names the tree carries, and the roots the manifest declares with the zones they
+// sit in. Neither is a list in this file.
+export function mention_sets(root) {
+  const manifest = load_manifest(root);
+  const rows = (key) => (manifest && Array.isArray(manifest[key]) ? manifest[key] : []);
+  const skillNames = new Set();
+  const collect = (dir) => {
+    let entries = [];
+    try {
+      entries = readdirSync(resolve(root, dir), { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      if (!entry.isDirectory() || entry.name === ".git" || entry.name === "node_modules" || entry.name === ".scratchpad") continue;
+      const child = dir === "" ? entry.name : dir + "/" + entry.name;
+      if (existsSync(resolve(root, child, "SKILL.md"))) skillNames.add(entry.name);
+      collect(child);
+    }
+  };
+  collect("");
+  const homes = rows("env")
+    .filter((row) => row.name === "AGENT_HOME" && typeof row.value === "string")
+    .map((row) => row.value);
+  const roots = [
+    ...rows("image").map((row) => row.destination),
+    ...rows("provision").flatMap((row) => [row.template, row.home]),
+    ...rows("mounts").map((row) => row.target),
+    ...rows("env").map((row) => row.value),
+    ...rows("session").map((row) => row.path),
+  ]
+    .filter((path) => typeof path === "string" && (path.startsWith("/") || path.startsWith("$AGENT_HOME/")))
+    .flatMap((path) => [path, ...homes.map((home) => path.replace(/^\$AGENT_HOME/, home))]);
+  const zones = [
+    ...new Set(
+      roots
+        .map((declaredRoot) =>
+          declaredRoot.startsWith("$AGENT_HOME/") ? declaredRoot : declaredRoot.split("/").slice(0, 3).join("/") + "/",
+        )
+        .filter((zone) => zone !== "/"),
+    ),
+  ];
+  return { skillNames, roots, zones };
+}
+
+// mention_files ROOT -- the Markdown files under a cell's declared sources, which
+// is the corpus the mention rules are about. A file added in the same commit
+// counts, so the walk reads the tree rather than a ref.
+export function mention_files(root) {
+  const manifest = load_manifest(root);
+  if (!manifest) return [];
+  const out = new Set();
+  for (const cell of manifest.cells || []) {
+    for (const source of cell.sources || []) {
+      for (const file of markdown_files_under(root, source)) out.add(file);
+    }
+  }
+  return [...out].sort();
+}
+
+function markdown_files_under(root, dir) {
+  const out = [];
+  let entries = [];
+  try {
+    entries = readdirSync(resolve(root, dir), { withFileTypes: true });
+  } catch {
+    return out;
+  }
+  for (const entry of entries) {
+    const at = dir + entry.name;
+    if (entry.isDirectory()) out.push(...markdown_files_under(root, at + "/"));
+    else if (entry.name.endsWith(".md")) out.push(at);
+  }
+  return out;
+}
+
+// check_mentions ROOT FILE TEXT SETS -- every mention finding in one file.
+export function check_mentions(root, file, text, sets) {
+  const findings = [];
+  const add = (line, kind, detail) =>
+    findings.push({ file, line, target: "", kind, failed: [], detail: file + ":" + line + ": " + kind + ": " + detail });
+  const in_zone = (token) => sets.zones.some((zone) => token.startsWith(zone));
+  const declared = (token) => sets.roots.some((root_) => token.startsWith(root_) || root_.startsWith(token));
+  let in_fence = false;
+  text.split("\n").forEach((line, index) => {
+    if (/^[ \t]*(```|~~~)/.test(line)) {
+      in_fence = !in_fence;
+      return;
+    }
+    if (in_fence) return;
+    for (const match of line.matchAll(MENTION_INVOCATION)) {
+      const name = match[1] || match[2];
+      if (!sets.skillNames.has(name)) {
+        add(index + 1, "absent-skill", "names `" + name + "` as a skill, and no `*/SKILL.md` in the tree provides it");
+      }
+    }
+    for (const match of line.matchAll(/`([^`\n]+)`/g)) {
+      const token = match[1].trim().split(/\s+/)[0];
+      if (token.length < 2 || !(token.startsWith("/") || token.startsWith("$AGENT_HOME/"))) continue;
+      if (/^\/[a-z0-9][a-z0-9-]*$/.test(token)) continue;
+      if (!in_zone(token)) continue;
+      if (!declared(token)) {
+        add(index + 1, "undeclared-root", "names '" + token + "', inside a zone the manifest declares and under no root it names");
+      }
+    }
+  });
+  return findings;
+}
+
+// The command runs last, so every rule above is initialized before it reads.
 if (process.argv[1] && process.argv[1].endsWith("reach_gate.mjs")) {
   try {
     process.exit(main(process.argv.slice(2)));
