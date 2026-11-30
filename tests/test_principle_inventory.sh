@@ -43,8 +43,8 @@ build_fixture() {
 description: "a principle with duplicates and an unresolved name"
 metadata:
   neighbours:
-    - principle-b
-    - principle-b
+    - principle-d
+    - principle-d
     - principle-missing' \
     'See [b](../principle-b/SKILL.md) and [not a principle](../not-a-principle/SKILL.md).'
   write_skill "$d" principle-b \

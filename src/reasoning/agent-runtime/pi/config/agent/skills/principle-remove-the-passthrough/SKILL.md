@@ -5,10 +5,7 @@ metadata:
   intent: "A passthrough earns its place only through a consumer of its own, or a factor that pays for the write."
   mechanism: "Name the consumer that reads the passthrough for itself. If only the next hop reads it, remove the passthrough and let the producer write the final form."
   leitwort: passthrough
-  neighbours:
-    - communication-principle-cut-metadiscourse
-    - principle-justify-materialization-cost
-    - principle-propagation-discipline
+  neighbours: []
 ---
 
 # Remove the passthrough

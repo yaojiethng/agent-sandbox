@@ -121,6 +121,53 @@ metadata:
   assert_contains "$out" "self-neighbour" "the finding names the self reference"
 }
 
+test_a_one_way_name_fails() {
+  local d out
+  d="$(get_fixture_dir)"
+  build_root "$d"
+  write_skill "$d" principle-b \
+    'name: principle-b
+description: "a principle that names nobody"
+metadata:
+  intent: a judgement
+  mechanism: a mechanism
+  neighbours: []'
+  write_skill "$d" principle-a \
+    'name: principle-a
+description: "a principle"
+metadata:
+  intent: a judgement
+  mechanism: a mechanism
+  neighbours:
+    - principle-b'
+  out="$(run_gate "$d" 2>&1)"
+  assert_eq "$?" "1" "a one-way neighbour fails"
+  assert_contains "$out" "asymmetric-neighbour" "the finding names the missing return"
+}
+test_a_symmetric_pair_passes() {
+  local d out
+  d="$(get_fixture_dir)"
+  build_root "$d"
+  write_skill "$d" principle-a \
+    'name: principle-a
+description: "a principle"
+metadata:
+  intent: a judgement
+  mechanism: a mechanism
+  neighbours:
+    - principle-b'
+  write_skill "$d" principle-b \
+    'name: principle-b
+description: "a principle"
+metadata:
+  intent: a judgement
+  mechanism: a mechanism
+  neighbours:
+    - principle-a'
+  run_gate "$d"
+  assert_eq "$?" "0" "a pair that names each other passes"
+}
+
 test_a_malformed_value_fails() {
   local d out
   d="$(get_fixture_dir)"
@@ -301,6 +348,8 @@ run_test test_an_explicit_empty_list_is_clean
 run_test test_an_unresolved_name_fails
 run_test test_a_duplicate_name_fails
 run_test test_a_self_name_fails
+run_test test_a_one_way_name_fails
+run_test test_a_symmetric_pair_passes
 run_test test_a_malformed_value_fails
 run_test test_a_missing_name_fails
 run_test test_a_name_mismatch_fails

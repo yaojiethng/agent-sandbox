@@ -189,6 +189,26 @@ export function inventory(root = REPO, parseFrontmatter) {
     });
   }
 
+  // The list is symmetric: a review reads one edge from both ends, so a
+  // one-way entry is a defect no reader of that file alone can see. The pass
+  // runs after the walk because the back edge may sit in a file not yet read.
+  const declaredEdges = new Map(
+    principles.map((principle) => [principle.name, new Set(principle.neighbours)]),
+  );
+  for (const principle of principles) {
+    for (const neighbour of principle.neighbours) {
+      if (neighbour === principle.name) continue;
+      const back = declaredEdges.get(neighbour);
+      if (back && !back.has(principle.name)) {
+        findings.push({
+          skill: principle.name,
+          kind: "asymmetric-neighbour",
+          detail: neighbour + " does not declare " + principle.name + " in return",
+        });
+      }
+    }
+  }
+
   findings.sort(compareFindings);
   return { principles, findings };
 }
