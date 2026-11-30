@@ -24,7 +24,7 @@ A link resolves where its document is read, not where it was written. [`## Reach
 
 ## Where the handoff is
 
-Place a handoff link where the handoff happens, and name the section it hands to. A References table is navigation, not a handoff. Story S3.
+Place a handoff link where the handoff happens, and name the section it hands to. A References table is navigation, not a handoff. Story S3. [`signposting.md`](../instruction-authoring/patterns/signposting.md) `**The link.**` states what the handoff sentence must say: the situation, the division and the check.
 
 ## How to form one
 
