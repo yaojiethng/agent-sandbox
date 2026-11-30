@@ -5,8 +5,7 @@ metadata:
   intent: "To establish the domain model and align shared understanding; to define important terms before the work relies on it."
   mechanism: "Prose structure. The definition is critical reference material that needs to be established before anything else builds on it, in a manner where the reader of the work will always be able to access the definition."
   neighbours:
-    - communication-principle-write-for-the-reader
-    - communication-principle-link-what-the-reader-can-open
+    - communication-principle-make-your-referents-reachable
     - communication-principle-order-for-incremental-parsing
     - communication-principle-single-train-of-thought
     - communication-principle-keep-context-in-view
@@ -32,6 +31,6 @@ A definition stated once and pointed at from every use keeps the term attached w
 
 **What it does not cover.** Which terms the repository reserves, which is `docs/reference/terminology.md`'s. A word with one settled meaning, which needs nothing. And which concepts the domain contains, which is a design question the work answers, not a writing rule.
 
-**The family.** This is one of the `context disclosure` principles. It shares the `correct disclosure` term with `write-for-the-reader` and `link-what-the-reader-can-open`, and its remedy is the definition.
+**The family.** This is one of the `context disclosure` principles. It shares the `correct disclosure` term with `make-your-referents-reachable`, and its remedy is the definition.
 
 **The test.** Ask three questions of the passage. Can you point at each term's definition? Does every use of a term carry that one meaning? Does every mention of a concept carry the same term? A no is where the reader's model diverges from the writer's. Where a word reads for its ordinary sense and the sentence means one specific concept, the word takes its qualifier: a work unit, not a unit, and a mark where the word is a value.

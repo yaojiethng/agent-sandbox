@@ -39,7 +39,7 @@ A document is durable when it is kept and maintained as a reference after the se
 
 ## Reach
 
-Reach is who reads a document: every session, or the sessions that hold this repository's tree. Reach belongs to the root that carries the document, so every file under that root inherits one value and no document declares its own. A reference is **reachable** when it resolves in every context its file is read in, and `reachability` names that property.
+Reach is who reads a document: every session, or the sessions that hold this repository's tree. Reach belongs to the root that carries the document, so every file under that root inherits one value and no document declares its own. What the axis protects is the reader's context: a text leaves no gap it could have filled, and adds no load it could have carried. `reachability` names one of the means the axis keeps: a reference is **reachable** when it resolves in every context its file is read in.
 
 The axis carries one name, `reach`, and a section that holds the paths a reader may open is named by what it holds: the project `AGENTS.md`'s `## Working Directories`, the provider `AGENTS.md`'s `## Container Resources`, and the rule for where a surface ships at `## Delivery`. A heading that named the axis would state it a second time, which is what the retired `## Scope` headings did.
 
@@ -67,7 +67,7 @@ A record moves through stages. Each stage is a readable summary; the rule that g
 - **Place.** Pick the folder category before drafting. Rule: the `project-documentation` convention, `.agents/skills/project-documentation/SKILL.md` -- Drafting.
 - **Author.** A record document starts with a confirmed skeleton. Rule: the `project-documentation` convention, `.agents/skills/project-documentation/SKILL.md` -- Drafting.
 - **Format.** Every `docs/` document opens with the same header block. Rule: the `project-documentation` convention, `.agents/skills/project-documentation/SKILL.md` -- How a document opens.
-- **Maintain.** A durable record is written for its reader, not for the session that produced it. Judgement: `communication-principle-write-for-the-reader` at `$AGENT_HOME/agent/skills/communication-principle-write-for-the-reader/SKILL.md`. Procedure: the `project-documentation` convention, `.agents/skills/project-documentation/SKILL.md` -- Drafting.
+- **Maintain.** A durable record is written for its reader, not for the session that produced it. Judgement: `communication-principle-make-your-referents-reachable` at `$AGENT_HOME/agent/skills/communication-principle-make-your-referents-reachable/SKILL.md`. Procedure: the `project-documentation` convention, `.agents/skills/project-documentation/SKILL.md` -- Drafting.
 - **Check.** A record must satisfy the document lint gate to close. Rule: the `doc-maintenance` procedure, `.agents/skills/project-documentation/runbooks/doc-maintenance/SKILL.md` -- The lint rule set.
 - **Correct after close.** A claim record is rewritten in place; a state record gains its marker and successor. Rule: the `record-correction` procedure, `workflow/coding-agent/prompts/record-correction.md` -- Correcting a record.
 - **Reference a missing document.** A missing document is an error unless its link carries `[REMOVED]`. Rule: the project `AGENTS.md` -- Missing Documents.

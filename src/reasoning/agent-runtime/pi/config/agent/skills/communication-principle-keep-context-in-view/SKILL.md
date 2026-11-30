@@ -7,8 +7,7 @@ metadata:
   leitwort: colocation
   neighbours:
     - communication-principle-define-terminology-before-use
-    - communication-principle-write-for-the-reader
-    - communication-principle-link-what-the-reader-can-open
+    - communication-principle-make-your-referents-reachable
     - communication-principle-order-for-incremental-parsing
     - communication-principle-single-train-of-thought
     - communication-principle-cut-metadiscourse
@@ -31,7 +30,7 @@ metadata:
 - **Clause order and reanalysis:** `order-for-incremental-parsing` attaches each phrase to the structure already built, within one sentence, including the pinning of "only" and "not".
 - **Undefined terms:** `define-terminology-before-use` introduces a term's meaning before its first use.
 - **A second subject in a section:** `single-train-of-thought` keeps one line of reasoning.
-- **Unreachable or external references:** `link-what-the-reader-can-open` for a target the reader cannot open; `write-for-the-reader` for context outside the text.
+- **Unreachable or external references:** `make-your-referents-reachable` anchors a referent the reader cannot get at.
 - **A second copy:** `single-source-of-truth` keeps one authoritative statement.
 - **A wind-up before the point:** `cut-metadiscourse` cuts the prose about the text.
 

@@ -26,7 +26,7 @@ A pointer does two jobs: state what the material is, and list the **branches** t
 Every document and pointer you add spends on both budgets:
 
 - **Context load** is the retrieval and volume cost. For the agent: the cost of always-loaded and on-demand material in the agent's context window (`principle-guard-the-context-window`). For the human: the documents to find and choose; attention is a limited resource and the price of human agency, to spend where human judgement matters. When information is scattered, duplicated, or sprawling, it is not findable, and leads to context overload.
-- **Cognitive load** is the working-memory cost of comprehension. For the agent: the reasoning capacity spent integrating what they read. For the human: the working memory spent comprehending (`communication-principle-write-for-the-reader`).
+- **Cognitive load** is the working-memory cost of comprehension. For the agent: the reasoning capacity spent integrating what they read. For the human: the working memory spent comprehending (`communication-principle-make-your-referents-reachable`).
 
 Extraneous load is the waste the presentation adds: for the agent, tokens spent on material that does not help; for the human, working memory and attention spent on the form. It crowds out finite reasoning capacity and degrades comprehension without helping solve the task.
 

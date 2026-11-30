@@ -7,8 +7,7 @@ metadata:
   leitwort: incrementality
   neighbours:
     - communication-principle-define-terminology-before-use
-    - communication-principle-write-for-the-reader
-    - communication-principle-link-what-the-reader-can-open
+    - communication-principle-make-your-referents-reachable
     - communication-principle-single-train-of-thought
     - communication-principle-keep-context-in-view
     - communication-principle-structure-instructions-imperatively
@@ -43,7 +42,7 @@ Order clauses so the reader can attach each new phrase to the structure already 
 - **A condition before an instruction:** `structure-instructions-imperatively` lets the reader skip what does not apply.
 - **A part away from what it needs, across the text:** `keep-context-in-view` places the caveat, the state reminder and the split part beside the rule or step.
 - **A missing definition:** `define-terminology-before-use` settles it first.
-- **Context outside the text:** `write-for-the-reader` names the referent.
+- **Context outside the text:** `make-your-referents-reachable` names or links the referent.
 
 **The test.** Read the sentence left to right, and ask at each phrase whether it can attach to the structure already built. Rewrite the sentence if it forces the reader to:
 

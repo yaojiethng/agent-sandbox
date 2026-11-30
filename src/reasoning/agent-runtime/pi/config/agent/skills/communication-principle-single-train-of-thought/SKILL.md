@@ -6,8 +6,7 @@ metadata:
   mechanism: "Document and paragraph structure."
   neighbours:
     - communication-principle-define-terminology-before-use
-    - communication-principle-write-for-the-reader
-    - communication-principle-link-what-the-reader-can-open
+    - communication-principle-make-your-referents-reachable
     - communication-principle-order-for-incremental-parsing
     - communication-principle-keep-context-in-view
 ---

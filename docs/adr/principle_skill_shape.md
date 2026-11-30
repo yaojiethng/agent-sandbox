@@ -1,6 +1,21 @@
 # Principle Skill Shape
 
-**Current:** 2026-11-22
+**Current:** 2026-11-28
+
+## 2026-11-28 -- One intent is one skill, and the frontmatter states what a reader can check
+
+**Decision:** [`communication-principle-make-your-referents-reachable`](../../src/reasoning/agent-runtime/pi/config/agent/skills/communication-principle-make-your-referents-reachable/SKILL.md) replaces `write-for-the-reader` and `link-what-the-reader-can-open`, which carried one `metadata.intent` byte-for-byte identical. `metadata.intent` states a claim the skill's rule follows from, never a topic the skill is about; `description` triggers on something the agent can observe at the moment it acts, which is the writer's own source or an act the writer performed, never the reader's state. `metadata.leitwort` is `reachability`, and the axis's own property is stated in [`documentation_taxonomy.md`](../reference/documentation_taxonomy.md) `## Reach`.
+
+**Rationale:** Two skills with one intent say one judgement twice, and the reader has to decide which of the two states it. The topic form fails a different way: "supplementing context and reachability" names a subject, so nothing in it can be disagreed with and the rule has nothing to follow from. The reader-state trigger fails a third way: an agent holding the description can inspect the sentence in front of it and its own provenance, and cannot inspect the reader's memory, so a trigger phrased on the reader's hold never fires.
+
+**Rejected alternatives:**
+
+- *Keep two skills and share the intent.* **Intent failure**: one judgement, two statements, and no gate can decide which is authoritative.
+- *The linguistic term `presuppose` as the umbrella.* **Intent failure**: the operator rejected the word, and the relation survives in plain words - the text presupposes context, the reader's prerequisite is that it be reachable.
+- *Trigger on the fault ("a sentence names something the text never supplies").* **Execution failure**: the scan it asks for is invisible from inside the sentence that carries the fault, and it fires after the writer has forgotten where the name came from.
+- *A trigger naming the reader's state.* **Execution failure**: unobservable by the party holding the description, so it never fires.
+
+**Edge cases / drivers:** The corpus carries two words for the relation, and the body binds them in one line: the *referent* is what the sentence names, the *prerequisite* is what the reader needs in order to follow it. `metadata.neighbours` is symmetric, and `scripts/principle_inventory.mjs` now reports `asymmetric-neighbour`; that check found three pre-existing one-way edges on `principle-remove-the-passthrough`, whose counterpart no other file supported, and they were dropped.
 
 ## 2026-11-22 -- The wording is the author's, and an edit fixes only a mistake
 
@@ -103,7 +118,7 @@
 - *A gate that validates the value.* **Neither**: the gate can check presence and provenance, not whether the intent is right; that judgement is the operator's.
 - *A third field for provenance.* **Execution failure**: the admission record already holds the case, and a second pointer drifts.
 
-**Edge cases / drivers:** `write-for-the-reader` and `link-what-the-reader-can-open` carry the same intent and differ in mechanism, so the intent is a family and the mechanism is the axis. The mechanism's name is qualified: a task's `Mechanism:` names its delivery mode, and this field names how the judgement exerts influence; the two are read in their own context. `single-train-of-thought` carries its own intent and is a neighbour of the context family, not a member. The legacy corpus has no recorded judgement, so its values are ratified by the operator; the survey map's provisional value is not the field. An absent field means the operator has not ratified the skill yet, not that it declares nothing.
+**Edge cases / drivers:** two skills carried one intent byte-for-byte identical until 2026-11-28, when they merged into `make-your-referents-reachable`: one intent is one skill, and the mechanism stays the axis. The mechanism's name is qualified: a task's `Mechanism:` names its delivery mode, and this field names how the judgement exerts influence; the two are read in their own context. `single-train-of-thought` carries its own intent and is a neighbour of the context family, not a member. The legacy corpus has no recorded judgement, so its values are ratified by the operator; the survey map's provisional value is not the field. An absent field means the operator has not ratified the skill yet, not that it declares nothing.
 
 ## 2026-11-16 -- The corpus declares no neighbour, and the gate holds without a baseline
 

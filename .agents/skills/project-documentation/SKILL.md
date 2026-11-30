@@ -27,7 +27,7 @@ A document under `docs/` opens with its title, then a frontmatter block declarin
 
 **One paragraph per physical line, however long.** Hard breaks separate blocks: paragraphs, headings, list items. The rule covers every prose surface, including guidance blocks and the `AGENTS.md` layers. Code comments wrap at about 80 columns; fenced code and table rows are exempt. `scripts/lint/doc-wrap.mjs` decides it.
 
-**A pointer the reader can open.** What a document links, where a handoff link belongs and how to form one is the `linking` convention's; the judgement behind it is `communication-principle-link-what-the-reader-can-open`. A shipped document's link target must exist in the image, so a pointer into the repository rather than the image is named in a code span instead of linked.
+**A pointer the reader can open.** What a document links, where a handoff link belongs and how to form one is the `linking` convention's; the judgement behind it is `communication-principle-make-your-referents-reachable`. A shipped document's link target must exist in the image, so a pointer into the repository rather than the image is named in a code span instead of linked.
 
 **Numbers where an order matters.** Which item takes a number, which takes an identity code and how a chat pick reaches a record is the `numbering` convention's; the judgement behind a numbered list is `communication-principle-one-addressing-axis`.
 
@@ -47,7 +47,7 @@ Propose the skeleton of an ADR or a reference document in chat before writing pr
 
 A document whose subject exists in the code and nowhere in the document set is greenfield: [`references/greenfield.md`](references/greenfield.md) scopes it against the documents that already exist before any prose is written.
 
-Write for the reader of the artifact, not for the session that produced it. Before a draft lands, read it back against two judgements: a sentence that needs the session, and a sentence the reader could drop without losing an action. `communication-principle-write-for-the-reader` and `communication-principle-cut-metadiscourse` state them.
+Write for the reader of the artifact, not for the session that produced it. Before a draft lands, read it back against two judgements: a sentence that needs the session, and a sentence the reader could drop without losing an action. `communication-principle-make-your-referents-reachable` and `communication-principle-cut-metadiscourse` state them.
 
 A code block derives from the file that owns it: the document names that file and lets the reader open it rather than copying its lines into a fence. A block with no owner to point at, such as a diagram, a section skeleton or output quoted from a tool, declares itself with a marker the gate reads. The four patterns, the markers and the gate are [`references/code-snippets.md`](references/code-snippets.md).
 

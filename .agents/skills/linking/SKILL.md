@@ -1,11 +1,11 @@
 ---
 name: linking
-description: "agent-sandbox's linking convention - the structure a pointer takes in this repository: what each document kind links, where a handoff link belongs, how to form one, and the gate that checks it. The judgement behind it is `communication-principle-link-what-the-reader-can-open`."
+description: "agent-sandbox's linking convention - the structure a pointer takes in this repository: what each document kind links, where a handoff link belongs, how to form one, and the gate that checks it. The judgement behind it is `communication-principle-make-your-referents-reachable`."
 ---
 
 # linking
 
-This convention holds the structure a pointer takes in this repository. The judgement behind it - link what the reader can open, name what they may not, and resolve the pointer where the text is read - is `communication-principle-link-what-the-reader-can-open`, which ships and is stated nowhere here. Every rule below names the user story it serves.
+This convention holds the structure a pointer takes in this repository. The judgement behind it - state what you reached for, link what the reader can open, name what they cannot, and resolve the pointer where the text is read - is `communication-principle-make-your-referents-reachable`, which ships and is stated nowhere here. Every rule below names the user story it serves.
 
 ## What to link
 

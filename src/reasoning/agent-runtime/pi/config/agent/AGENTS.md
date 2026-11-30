@@ -91,8 +91,7 @@ In your reply, name each principle that shaped a decision and the specific choic
 
 - **Context disclosure**: the reader reaches what the text points at.
   - **Correct disclosure**: the referent named, the target reachable.
-    - **Write for the reader** (`write-for-the-reader`). A chat label, an option letter, a session id, a narration of the work, or a clause answering text the file no longer holds. State what the reader holds.
-    - **Link what the reader can open** (`link-what-the-reader-can-open`). A pointer names material the reader must reach. Link what that reader can open, and name what they cannot.
+    - **Make your referents reachable** (`make-your-referents-reachable`). Keep the reader oriented: when you reach outside the text, avoid leaving them to ask, search or guess; state what you found, link what they can open, or name where they cannot.
     - **Order for incremental parsing** (`order-for-incremental-parsing`). A sentence with clauses. Order them so each new phrase attaches to the structure already built.
   - **Sentence context**: the order, the length, the distance.
     - **Single train of thought** (`single-train-of-thought`). A parenthesis, a caveat, a detour, or a summary that adds a claim the body never made. Carry one line, and let each sentence advance it.

@@ -30,4 +30,4 @@ A term that names another concept, a condition that does not match the case it c
 
 **The test.** Read the edit aloud against the author's text. The same words stand in the same order and the same structure, apart from the minor mistakes fixed. Where the wording differs, the author's phrasing goes back. If the edit reads more formal, more generic or more like generated text than the original, the author's phrasing goes back. A change to a quantifier, a modal, a negation, a connector, a term, an actor, a condition or an exception is a disagreement.
 
-**What it does not cover.** Where the text sits: [`principle-single-source-of-truth`](../principle-single-source-of-truth/SKILL.md). Whether a session-private referent survives: [`communication-principle-write-for-the-reader`](../communication-principle-write-for-the-reader/SKILL.md).
+**What it does not cover.** Where the text sits: [`principle-single-source-of-truth`](../principle-single-source-of-truth/SKILL.md). Whether a session-private referent survives: [`communication-principle-make-your-referents-reachable`](../communication-principle-make-your-referents-reachable/SKILL.md).
