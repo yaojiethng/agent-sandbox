@@ -87,7 +87,7 @@
 
 ## 2026-11-16 -- The principle body gives its parts roles, not fixed labels
 
-**Decision:** The rule part is the first bold lead-in and the skill names it. It carries the general rule, whether that rule is a pattern, a test or a principle. `**Why.**` and `**The test.**` keep their labels because they are the rationale and the check. Any named part may follow the rule, and a boundary part may follow the test.
+**Decision:** The rule part is the first bold lead-in and the skill names it. It carries the general rule, whether that rule is a pattern, a test or a principle. `**Why.**` and `**The test.**` keep their labels because they are the rationale and the check. Any named part may follow the rule, and a boundary list may follow the test.
 
 **Rationale:** The literal `**The pattern.**` forced one skill's label onto every skill. A skill whose rule is a deletion test had to call it a pattern, and a skill with acceptable and unacceptable examples had to put both under one heading. The labels belong to the skill, and the gate checks that the parts exist in a workable order.
 
