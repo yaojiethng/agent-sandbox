@@ -10,7 +10,7 @@ metadata:
     - communication-principle-make-your-referents-reachable
     - communication-principle-order-for-incremental-parsing
     - communication-principle-single-train-of-thought
-    - communication-principle-cut-metadiscourse
+    - communication-principle-eliminate-metadiscourse
     - principle-single-source-of-truth
 ---
 
@@ -32,7 +32,7 @@ metadata:
 - **A second subject in a section:** `single-train-of-thought` keeps one line of reasoning.
 - **Unreachable or external references:** `make-your-referents-reachable` anchors a referent the reader cannot get at.
 - **A second copy:** `single-source-of-truth` keeps one authoritative statement.
-- **A wind-up before the point:** `cut-metadiscourse` cuts the prose about the text.
+- **A wind-up before the point:** `eliminate-metadiscourse` cuts the prose about the text.
 
 **The test.** At each part, ask what the reader must still hold. If the answer is earlier text, the part is apart from what it needs.
 

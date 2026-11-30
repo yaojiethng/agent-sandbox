@@ -6,7 +6,7 @@ metadata:
   mechanism: "A collision: one of the three stated twice, so no reader can tell which statement is authoritative. The repair splits it, points at the one statement, or justifies the copy as a view."
   leitwort: ownership
   neighbours:
-    - communication-principle-cut-metadiscourse
+    - communication-principle-eliminate-metadiscourse
     - communication-principle-organize-by-diataxis
     - principle-justify-materialization-cost
     - communication-principle-keep-context-in-view

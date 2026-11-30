@@ -35,7 +35,7 @@ Weak: "See `anchor-what-you-reach-for` if context is missing." Too vague: "conte
 
 Whether the target is a link or a name, where the handoff sits, and what purpose a link states, is the `linking` convention's.
 
-**The signpost.** A skill's name and description are its signpost: the only words an agent holds before it loads the body. It is never a sentence in the prose that announces where the text is going, which is metadiscourse, and never a heading, which is structure. `cut-metadiscourse` at `$AGENT_HOME/agent/skills/communication-principle-cut-metadiscourse/SKILL.md` removes the first, and the outline carries the second. Use `communication-principle-maximize-conceptual-leverage` at `$AGENT_HOME/agent/skills/communication-principle-maximize-conceptual-leverage/SKILL.md` to choose the leading word and record it as `metadata: leitwort:`.
+**The signpost.** A skill's name and description are its signpost: the only words an agent holds before it loads the body. It is never a sentence in the prose that announces where the text is going, which is metadiscourse, and never a heading, which is structure. `eliminate-metadiscourse` at `$AGENT_HOME/agent/skills/communication-principle-eliminate-metadiscourse/SKILL.md` removes the first, and the outline carries the second. Use `communication-principle-maximize-conceptual-leverage` at `$AGENT_HOME/agent/skills/communication-principle-maximize-conceptual-leverage/SKILL.md` to choose the leading word and record it as `metadata: leitwort:`.
 
 Use the leading word in the name, the description and the body. It steers the agent toward the domain of the problem. Derive the signpost from the leading word, and prefer search terms that describe a situation where the skill is useful.
 

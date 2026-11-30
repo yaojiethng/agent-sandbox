@@ -47,7 +47,7 @@ Propose the skeleton of an ADR or a reference document in chat before writing pr
 
 A document whose subject exists in the code and nowhere in the document set is greenfield: [`references/greenfield.md`](references/greenfield.md) scopes it against the documents that already exist before any prose is written.
 
-Write for the reader of the artifact, not for the session that produced it. Before a draft lands, read it back against two judgements: a sentence that needs the session, and a sentence the reader could drop without losing an action. `communication-principle-make-your-referents-reachable` and `communication-principle-cut-metadiscourse` state them.
+Write for the reader of the artifact, not for the session that produced it. Before a draft lands, read it back against two judgements: a sentence that needs the session, and a sentence the reader could drop without losing an action. `communication-principle-make-your-referents-reachable` and `communication-principle-eliminate-metadiscourse` state them.
 
 A code block derives from the file that owns it: the document names that file and lets the reader open it rather than copying its lines into a fence. A block with no owner to point at, such as a diagram, a section skeleton or output quoted from a tool, declares itself with a marker the gate reads. The four patterns, the markers and the gate are [`references/code-snippets.md`](references/code-snippets.md).
 

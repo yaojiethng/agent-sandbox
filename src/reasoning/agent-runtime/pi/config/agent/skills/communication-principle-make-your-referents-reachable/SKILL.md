@@ -50,7 +50,7 @@ An anchored referent keeps the reader in the text; an unreachable one sends them
 
 **Fires on.** A name the writer took from outside the text: a label the chat defined, a term in the context window, an earlier version's wording, a path, or a pointer whose target the reader's copy may not carry.
 
-**What it does not cover.** Where a referent sits relative to what needs it: [`communication-principle-keep-context-in-view`](../communication-principle-keep-context-in-view/SKILL.md). The order phrases arrive in: [`communication-principle-order-for-incremental-parsing`](../communication-principle-order-for-incremental-parsing/SKILL.md). Whether the sentence earns its place at all: [`communication-principle-cut-metadiscourse`](../communication-principle-cut-metadiscourse/SKILL.md). Which artifact carries the evidence: [`communication-principle-provide-evidence`](../communication-principle-provide-evidence/SKILL.md).
+**What it does not cover.** Where a referent sits relative to what needs it: [`communication-principle-keep-context-in-view`](../communication-principle-keep-context-in-view/SKILL.md). The order phrases arrive in: [`communication-principle-order-for-incremental-parsing`](../communication-principle-order-for-incremental-parsing/SKILL.md). Whether the sentence earns its place at all: [`communication-principle-eliminate-metadiscourse`](../communication-principle-eliminate-metadiscourse/SKILL.md). Which artifact carries the evidence: [`communication-principle-provide-evidence`](../communication-principle-provide-evidence/SKILL.md).
 
 **The family.** This is one of the `context disclosure` principles. It shares the `correct disclosure` term with `define-terminology-before-use` and `provide-evidence`, and its remedy is the anchor.
 
