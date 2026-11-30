@@ -33,7 +33,7 @@ For principle skills, lead from the obligation that the skill provides.
 
 Weak: "See `anchor-what-you-reach-for` if context is missing." Too vague: "context is missing" is hard to spot until comprehension fails. Stronger: "When a sentence names a referent, prerequisite, or external target not yet established in the passage, apply `anchor-what-you-reach-for` to supply or link it." Observable at the moment the referent or pointer appears.
 
-Whether the target is a link or a name, and where the handoff sits, is the `linking` convention's.
+Whether the target is a link or a name, where the handoff sits, and what purpose a link states, is the `linking` convention's.
 
 **The signpost.** A skill's name and description are its signpost: the only words an agent holds before it loads the body. Use `communication-principle-maximize-conceptual-leverage` at `$AGENT_HOME/agent/skills/communication-principle-maximize-conceptual-leverage/SKILL.md` to choose the leading word and record it as `metadata: leitwort:`.
 

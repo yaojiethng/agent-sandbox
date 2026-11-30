@@ -16,6 +16,10 @@ Link a document the reader may need to open; otherwise write its name. Inline co
 - **Name a project skill the reader's file cannot load.** A `.agents/skills/<name>/` path is legal from a shipped document only where `initialize` seeds that name, because the seeding is what delivers it; where it does not, the rule is stated in the text the reader holds. Story S1.
 - **Name transient evidence.** A handover, a discussion page and a session export are named in a code span and never linked. They are the targets that move, which the principle states as a class.
 
+## The purpose it serves
+
+Every link states the purpose it serves, and the reader can answer "why would I open this" from the linking sentence or from the heading above it. Where one link carries one argument, the purpose sits in that sentence; where a list is enumerated and its heading names the reason, each item inherits it. A purpose the reader cannot use, "see my earlier note", states the writer's motive and not the reader's gain. Story S5.
+
 ## Where the link is read
 
 A link resolves where its document is read, not where it was written. [`## Reach`](../../../docs/reference/documentation_taxonomy.md) in the taxonomy states the axis -- which readers hold a file -- and this section states what a link owes under it: a file is read in a **set** of contexts, and a link must resolve in every one of them. A prompt, a skill, a bundled document and an `AGENTS.md` layer are each read at a path the image gives them, so a link from one reaches only a path that ships; a file the entrypoint seeds is read at its seeded path as well, so a relative link must survive both destinations. A link from a file read in the working tree reaches the repository, and an image path read from there is a pointer the reader cannot follow: name it in a code span rather than link it. Story S1.
@@ -48,6 +52,7 @@ What we took from that source and what we dropped is a record rather than a link
 | S2 | a later reader follows a citation back to its evidence | what to link; name transient evidence; the external form under `## Citations` |
 | S3 | a runbook hands work to another prompt, and the reader needs the entry point | where the handoff is |
 | S4 | an agent locates a section without a human converting a heading into a fragment | how to form one |
+| S5 | a pointer names a destination and gives no reason, so the reader opens it to find out or skips what it needed | the purpose it serves |
 
 ## The check
 

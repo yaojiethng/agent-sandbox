@@ -117,7 +117,7 @@ In your reply, name each principle that shaped a decision and the specific choic
   - **State intent, delegate method** (`state-intent-delegate-method`). You are writing a prompt, a brief or a dispatch, or a draft has grown into a procedure. State the intent, and let the doer pick the method.
   - **Structure instructions imperatively** (`structure-instructions-imperatively`). A procedure, a step or a runbook. A sentence that tells the reader to act carries its verb in the imperative form.
   - **One addressing axis** (`one-addressing-axis`). A list carries two ordering axes, or a reader may address one item by number and another by letter. Print one axis, and name each axis when two appear.
-  - **Preserve the original wording** (`preserve-original-wording`). You are editing text a person wrote or approved. Fix a typo, punctuation, broken grammar or broken markup; raise anything else as a disagreement.
+  - **Preserve the original wording** (`preserve-original-wording`). The wording the author settled on is what both sides aligned on: use their words, and raise a disagreement instead of changing anything else.
 - **Mandate**: the work's bounds: how precise the ask, and what finish counts.
   - **Match precision to stakes** (`match-precision-to-stakes`). An instruction could be followed wrongly with nothing reporting it. Set its precision by the assumption it rests on, how far a wrong move reaches, and what reports it.
   - **Say what done looks like** (`say-what-done-looks-like`). You are starting a task, a step or a segment, or about to report one complete. State where it stops and what shows it is done.
