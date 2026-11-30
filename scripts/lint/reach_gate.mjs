@@ -23,7 +23,7 @@
 // The rule reads a file's text, so the Markdown gate's adapter and the command
 // line run one implementation.
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
 import { context_of, placements } from "../../src/build/container-interface.mjs";
@@ -186,9 +186,10 @@ export function unseeded_conventions(file, contexts, text, seeded = new Set()) {
 }
 
 // check_root ROOT FILES -- every finding over a corpus, in path order.
-export function check_root(root, files) {
+export function check_root(root, files, skip = () => false) {
   const out = [];
   for (const file of [...files].sort()) {
+    if (skip(file)) continue;
     let text = "";
     try {
       text = readFileSync(resolve(root, file), "utf8");
@@ -204,4 +205,194 @@ export function check_root(root, files) {
 // caller that prints the surface.
 export function placements_of(root) {
   return placements(root);
+}
+
+// --- the route check -------------------------------------------------------
+//
+// The taxonomy states a delivery route per root, and the manifest mounts those
+// roots. Neither copies the other, so the two are held together here and the
+// finding names the side that moved. A root the taxonomy classifies as
+// delivered must exist in the tree, and a root it states repository-only must be
+// reached by no manifest path.
+
+const TAXONOMY_REL = "docs/reference/documentation_taxonomy.md";
+
+// spans TEXT -- the code spans that name a root, which end in a slash. A
+// template such as `.agents/skills/<name>/` is a form rather than a root.
+function spans(text) {
+  return [...text.matchAll(/`([^`\n]+)`/g)]
+    .map((match) => match[1].trim())
+    .filter((value) => value.endsWith("/") && !value.includes("<"));
+}
+
+// reach_section TAXONOMY -- the `## Reach` body, or undefined when the document
+// states none.
+function reach_section(taxonomy) {
+  const start = taxonomy.search(/^## Reach$/m);
+  if (start < 0) return undefined;
+  const rest = taxonomy.slice(start + "## Reach".length);
+  const next = rest.search(/^## /m);
+  return next < 0 ? rest : rest.slice(0, next);
+}
+
+// project_setup_roots ROOT -- the convention corpus each module's `initialize`
+// ships, derived from the tree so a second module joins the check with no edit.
+function project_setup_roots(root) {
+  const workflow = resolve(root, "workflow");
+  let modules = [];
+  try {
+    modules = readdirSync(workflow, { withFileTypes: true }).filter((entry) => entry.isDirectory());
+  } catch {
+    return [];
+  }
+  return modules
+    .map((entry) => `workflow/${entry.name}/skills/initialize/assets/conventions/`)
+    .filter((folder) => existsSync(resolve(root, folder)) && statSync(resolve(root, folder)).isDirectory());
+}
+
+// check_routes ROOT -- the taxonomy and the manifest held together, as findings
+// of the same shape the link rule emits.
+export function check_routes(root, options = {}) {
+  const manifestPath = options.manifest || resolve(root, "src/build/container-interface.json");
+  const taxonomyPath = options.taxonomy || resolve(root, TAXONOMY_REL);
+  const findings = [];
+  const add = (subject, message) => findings.push({ file: subject, line: 0, target: subject, kind: "route", failed: [], detail: subject + ": " + message });
+  let manifest;
+  try {
+    manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  } catch (error) {
+    throw new Error("reach gate: cannot read " + manifestPath + ": " + error.message);
+  }
+  let taxonomy;
+  try {
+    taxonomy = readFileSync(taxonomyPath, "utf8");
+  } catch (error) {
+    throw new Error("reach gate: cannot read " + taxonomyPath + ": " + error.message);
+  }
+  const section = reach_section(taxonomy);
+  if (section === undefined) throw new Error("reach gate: " + taxonomyPath + " has no `## Reach` section");
+
+  const imageRows = Array.isArray(manifest.image) ? manifest.image : [];
+  const destinations = imageRows.map((row) => row.destination).filter((value) => typeof value === "string" && value.startsWith("/"));
+  const sources = imageRows
+    .map((row) => row.source)
+    .filter((value) => typeof value === "string" && !value.startsWith("/"))
+    .map((value) => value.replace(/\/?$/, "/"));
+
+  const rows = section
+    .split("\n")
+    .filter((line) => line.trim().startsWith("|") && !/^\|[\s|:-]+\|$/.test(line.trim()))
+    .map((line) => line.trim().replace(/^\||\|$/g, "").split("|").map((cell) => cell.trim()))
+    .filter((cells) => cells.length >= 3);
+  const mountPoints = [...new Set(rows.flatMap((cells) => spans(cells[1] ?? "").filter((value) => value.startsWith("/"))))];
+  const repositoryOnly = [...new Set(rows.filter((cells) => /^nothing$/i.test(cells[0] ?? "")).flatMap((cells) => spans(cells[1] ?? "")))];
+  const delivered = [...new Set(rows.filter((cells) => !/^nothing$/i.test(cells[0] ?? "")).flatMap((cells) => spans(cells[1] ?? "").filter((value) => !value.startsWith("/"))))];
+
+  if (mountPoints.length === 0) add("## Reach", "names no mount point, so no image route is stated");
+  if (repositoryOnly.length === 0) add("## Reach", "states no repository-only folder, so the hand route is unstated");
+  for (const destination of destinations) {
+    if (!mountPoints.some((mount) => destination.startsWith(mount))) {
+      add(destination, "the manifest mounts it and `## Reach` states no route to a root that covers it");
+    }
+  }
+  for (const mount of mountPoints) {
+    if (!destinations.some((destination) => destination.startsWith(mount))) {
+      add(mount, "`## Reach` names it and the manifest mounts nothing there");
+    }
+  }
+  const shippedPaths = [...destinations, ...sources];
+  for (const folder of repositoryOnly) {
+    const shipped = shippedPaths.find((path) => path.startsWith(folder) || folder.startsWith(path));
+    if (shipped) add(folder, "`## Reach` states it is repository-only and the manifest reaches it through " + shipped);
+  }
+  for (const folder of delivered) {
+    const at = resolve(root, folder);
+    if (!existsSync(at) || !statSync(at).isDirectory()) {
+      add(folder, "`## Reach` names it as a delivered folder and the tree has no such directory");
+    }
+  }
+  for (const setup of project_setup_roots(root)) {
+    if (!delivered.includes(setup)) add(setup, "the tree carries the project-setup corpus and `## Reach` names no route to it");
+  }
+  return { findings, mountPoints: mountPoints.length, folders: repositoryOnly.length + delivered.length };
+}
+
+// markdown_files ROOT -- the corpus the reference walk reads: every Markdown
+// file in the tree, minus the folders no reader holds and the scratch a session
+// keeps for itself.
+export function markdown_files(root) {
+  const out = [];
+  const skip = new Set(["node_modules", ".git", ".scratchpad", ".pi"]);
+  const walk = (dir) => {
+    let entries = [];
+    try {
+      entries = readdirSync(resolve(root, dir), { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      if (skip.has(entry.name)) continue;
+      const at = dir === "" ? entry.name : dir + "/" + entry.name;
+      if (entry.isDirectory()) walk(at);
+      else if (entry.name.endsWith(".md")) out.push(at);
+    }
+  };
+  walk("");
+  return out.sort();
+}
+
+// layout_of ROOT -- the record trees and archives the layout declares. A root
+// that carries no layout exempts nothing, which is the state a fixture is in.
+function layout_of(root) {
+  try {
+    return JSON.parse(readFileSync(resolve(root, "src/build/record-layout.json"), "utf8"));
+  } catch {
+    return {};
+  }
+}
+
+function read_file(path) {
+  try {
+    return readFileSync(path, "utf8");
+  } catch {
+    return "";
+  }
+}
+
+// --- the command -----------------------------------------------------------
+
+function main(argv) {
+  const value_of = (flag, fallback) => {
+    const at = argv.indexOf(flag);
+    return at >= 0 && argv[at + 1] ? argv[at + 1] : fallback;
+  };
+  const root = resolve(value_of("--root", process.cwd()));
+  const routes = check_routes(root, {
+    manifest: value_of("--manifest", ""),
+    taxonomy: value_of("--taxonomy", ""),
+  });
+  const { recordTrees = [], recordArchives = [] } = layout_of(root);
+  const skip = (file) => {
+    if (recordArchives.some((tree) => file.startsWith(tree))) return true;
+    if (!recordTrees.some((tree) => file.startsWith(tree))) return false;
+    return !/^status:\s*Active\s*$/m.test(read_file(resolve(root, file)));
+  };
+  const links = check_root(root, markdown_files(root), skip);
+  const findings = [...routes.findings, ...links];
+  for (const finding of findings) process.stdout.write(finding.detail + "\n");
+  process.stdout.write(
+    findings.length === 0
+      ? "reach: clean across " + routes.mountPoints + " mount point(s), " + routes.folders + " folder(s) and the reference walk\n"
+      : "reach: " + findings.length + " finding(s)\n",
+  );
+  return findings.length === 0 ? 0 : 1;
+}
+
+if (process.argv[1] && process.argv[1].endsWith("reach_gate.mjs")) {
+  try {
+    process.exit(main(process.argv.slice(2)));
+  } catch (error) {
+    process.stderr.write(error.message + "\n");
+    process.exit(1);
+  }
 }
