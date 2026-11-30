@@ -155,7 +155,7 @@ test_missing_target_is_flagged() {
   printf '[gone](nope.md)\n' > "$dir/doc.md"
   cfg="$(make_cfg)"
   out="$(mdl_run "$dir" "$cfg")"
-  assert_contains "$out" 'link target does not exist: nope.md' 'a missing target is flagged'
+  assert_contains "$out" 'missing-target: nope.md' 'a missing target is flagged'
 }
 
 test_unknown_fragment_is_flagged() {
@@ -165,7 +165,7 @@ test_unknown_fragment_is_flagged() {
   printf '[bad](target.md#nope)\n' > "$dir/doc.md"
   cfg="$(make_cfg)"
   out="$(mdl_run "$dir" "$cfg")"
-  assert_contains "$out" 'link fragment names no heading' 'an unknown fragment is flagged'
+  assert_contains "$out" 'missing-fragment' 'an unknown fragment is flagged'
 }
 
 test_heading_suffix_is_part_of_the_fragment() {
@@ -176,7 +176,7 @@ test_heading_suffix_is_part_of_the_fragment() {
   printf '[bad](target.md#m14---image-staleness-detection)\n' > "$dir/doc.md"
   cfg="$(make_cfg)"
   out="$(mdl_run "$dir" "$cfg")"
-  assert_contains "$out" 'link fragment names no heading' 'a heading suffix breaks the short fragment'
+  assert_contains "$out" 'missing-fragment' 'a heading suffix breaks the short fragment'
 }
 
 test_external_targets_are_skipped() {
@@ -281,7 +281,7 @@ test_unreadable_target_is_flagged() {
   out="$(mdl_run "$dir" "$cfg")"
   # A directory exists, so the fragment check runs against a file that has no
   # headings: the fragment is reported rather than passed.
-  assert_contains "$out" 'link fragment names no heading' 'a fragment into a headingless target is flagged'
+  assert_contains "$out" 'missing-fragment' 'a fragment into a headingless target is flagged'
 }
 
 # shipped_root NAME -- a fixture root shaped like the repository, with one
@@ -309,7 +309,7 @@ test_image_path_missing_from_the_image_is_flagged() {
   printf '[policy](/opt/sandbox/docs/policies/absent_policy.md)\n' > "$dir/workflow/coding-agent/prompts/doc.md"
   cfg="$(make_cfg)"
   out="$(mdl_run "$dir" "$cfg")"
-  assert_contains "$out" 'does not exist in the image' 'an image path nothing populates is flagged'
+  assert_contains "$out" 'outside-context-root' 'an image path nothing populates is flagged'
 }
 
 test_repository_path_from_a_shipped_file_is_flagged() {
@@ -320,8 +320,8 @@ test_repository_path_from_a_shipped_file_is_flagged() {
   out="$(mdl_run "$dir" "$cfg")"
   # The target exists in the repository, and the file never runs there: the old
   # form is the defect this rule now catches.
-  assert_contains "$out" 'does not exist in the image' 'the repository-relative form is flagged from a shipped file'
-  assert_contains "$out" 'name a repository-only target' 'the finding raises the scope question and the name form'
+  assert_contains "$out" 'outside-context-root' 'the repository-relative form is flagged from a shipped file'
+  assert_contains "$out" 'in 1 of 1 context(s)' 'the finding raises the scope question and the name form'
 }
 
 test_repository_path_from_a_bundled_document_is_flagged() {
@@ -334,7 +334,7 @@ test_repository_path_from_a_bundled_document_is_flagged() {
   out="$(mdl_run "$dir" "$cfg")"
   # A bundled document ships as well, so its own tree's relative links face the
   # same test: the ADR is absent from the image, and the link is a finding.
-  assert_contains "$out" 'does not exist in the image' 'a bundled document resolves its links in the image too'
+  assert_contains "$out" 'outside-context-root' 'a bundled document resolves its links in the image too'
 }
 
 test_link_between_two_bundled_documents_is_clean() {
@@ -363,6 +363,23 @@ test_sibling_instruction_root_link_is_clean() {
   assert_eq_num 0 "$(grep -c 'linking' <<< "$out")" 'a link between instruction roots resolves in the image'
 }
 
+test_link_resolves_in_every_context_of_the_file() {
+  local dir cfg out
+  dir="$(shipped_root every_context)"
+  mkdir -p "$dir/src/reasoning/agent-runtime/pi/config/agent"
+  mkdir -p "$dir/src/reasoning/agent/skills/writing-for-agents"
+  printf '# Skill\n' > "$dir/src/reasoning/agent/skills/writing-for-agents/SKILL.md"
+  local file="$dir/src/reasoning/agent-runtime/pi/config/agent/AGENTS.md"
+  # The provider config lands at two destinations of different depths. This
+  # relative target reaches the image copy and misses the seeded home, so the
+  # file must be flagged: one context passing is not the rule.
+  printf '# Layer\n\n[skills](../../skills/writing-for-agents/SKILL.md)\n' > "$file"
+  cfg="$(make_cfg)"
+  out="$(mdl_run "$dir" "$cfg")"
+  assert_contains "$out" 'outside-context-root' 'a link one context reaches and another misses is flagged'
+  assert_contains "$out" 'in 1 of 2 context(s)' 'the finding names how many contexts failed'
+}
+
 test_provider_config_root_resolves_in_the_image() {
   local dir cfg out
   dir="$(shipped_root provider_root)"
@@ -373,7 +390,7 @@ test_provider_config_root_resolves_in_the_image() {
   printf '[policy](../../../../../../docs/reference/iteration_protocol.md)\n' >> "$file"
   cfg="$(make_cfg)"
   out="$(mdl_run "$dir" "$cfg")"
-  assert_contains "$out" 'does not exist in the image' 'the repository form fails from the provider config root'
+  assert_contains "$out" 'outside-context-root' 'the repository form fails from the provider config root'
 
   printf '# Layer\n' > "$file"
   printf '[policy](/opt/sandbox/docs/reference/iteration_protocol.md)\n' >> "$file"
@@ -416,7 +433,7 @@ test_repository_link_from_an_instruction_root_is_flagged() {
   printf '[roadmap](../../../devlog/roadmap.md)\n' > "$dir/workflow/coding-agent/prompts/doc.md"
   cfg="$(make_cfg)"
   out="$(mdl_run "$dir" "$cfg")"
-  assert_contains "$out" 'does not exist in the image' 'a repository-only target is flagged from an instruction root'
+  assert_contains "$out" 'outside-context-root' 'a repository-only target is flagged from an instruction root'
 }
 
 linking_skill_rules_cite_a_story() {
@@ -464,6 +481,7 @@ run_test test_repository_path_from_a_bundled_document_is_flagged
 run_test test_link_between_two_bundled_documents_is_clean
 run_test test_sibling_instruction_root_link_is_clean
 run_test test_provider_config_root_resolves_in_the_image
+run_test test_link_resolves_in_every_context_of_the_file
 run_test test_link_between_two_instruction_roots_is_clean
 run_test test_repository_link_from_an_instruction_root_is_flagged
 

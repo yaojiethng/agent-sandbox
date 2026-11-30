@@ -62,7 +62,7 @@ For each function or variable named, grep the codebase to confirm it still exist
 
 ### Step 6 - The correction form
 
-Where a finding is a correction to a closed record, the report states the form the fix must take, and the fix carries it. The procedure that applies a correction is [`record-correction`](/opt/workflow/agent/modules/coding-agent/prompts/record-correction.md); the forms are:
+Where a finding is a correction to a closed record, the report states the form the fix must take, and the fix carries it. The procedure that applies a correction is `/opt/workflow/agent/modules/coding-agent/prompts/record-correction.md`; the forms are:
 
 - A **misrecording** gets the paragraph rewritten in place; no tag.
 - A non-standard format or a policy violation that cannot be corrected cleanly gets an `[AMENDMENT -- YYYY-MM-DD: ...]` block, leaving the content unchanged.

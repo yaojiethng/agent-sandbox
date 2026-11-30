@@ -251,6 +251,114 @@ export function copy_destinations(root, source) {
     .map((row) => row.destination);
 }
 
+// prefix_of PATH -- the manifest writes a directory source with a trailing slash
+// and a single-file source without one, and both kinds are prefixes of a
+// repository path. A directory keeps its slash, so a sibling name is not a
+// partial match; a file prefix keeps none.
+function prefix_of(path) {
+  const value = String(path);
+  return value.endsWith("/") ? value : value;
+}
+
+// placements ROOT -- every runtime location a reader may hold, as
+// { via, provider, source, root }. One row per destination, because a source
+// with two destinations gives its files two readers and neither stands for the
+// other. `via` is `image`, `provision`, `cell` or `worktree`; `source` is the
+// repository prefix; `root` is the runtime prefix a reader holds. The `worktree`
+// placement carries an empty source, because it holds every file no other
+// placement claims.
+export function placements(root) {
+  const manifest = load_manifest(root);
+  if (!manifest) return [];
+  const out = [];
+  const seen = new Set();
+  const add = (row) => {
+    const key = row.source + "\t" + row.root;
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push(row);
+  };
+  for (const row of pairs(root)) {
+    add({
+      via: row.layer,
+      provider: row.provider,
+      source: prefix_of(row.source),
+      root: prefix_of(row.destination),
+    });
+  }
+  for (const cell of manifest_rows(manifest, "cells")) {
+    const runtime = cell.runtime_path;
+    const sources = Array.isArray(cell.sources) ? cell.sources : [];
+    if (typeof runtime !== "string" || runtime === "none" || sources.length === 0) continue;
+    // A cell names its runtime path in the provider's home reference, which
+    // every reader resolves the same way the entrypoint does.
+    const resolved = runtime.startsWith("$AGENT_HOME")
+      ? resolve_home(manifest, cell.provider, runtime)
+      : runtime;
+    if (!resolved) continue;
+    for (const source of sources) {
+      add({ via: "cell", provider: cell.provider || "", source: prefix_of(String(source)), root: prefix_of(resolved) });
+    }
+  }
+  add({ via: "worktree", provider: "", source: "", root: normalize_dir(root) });
+  return out;
+}
+
+// readers ROOT -- the sessions that can open a file, each with the roots it
+// holds and the repository source behind each root, as
+// { id, via, provider, roots: [{ root, source }] }. One reader per provider's
+// container session, because the image's destinations, the seeded home and the
+// mounts are all held by the same session, and one for the working tree. A
+// cell whose runtime path sits inside the repository belongs to the working
+// tree alone, because that path is the project's rather than the image's.
+export function readers(root) {
+  const tree = normalize_dir(root);
+  const by = new Map();
+  const add = (id, via, provider, row) => {
+    if (!by.has(id)) by.set(id, { id, via, provider, roots: [] });
+    const reader = by.get(id);
+    if (reader.roots.some((held) => held.root === row.root)) return;
+    reader.roots.push({ root: row.root, source: row.source });
+  };
+  for (const row of placements(root)) {
+    if (row.via === "worktree") continue;
+    const inside = row.root.startsWith(tree);
+    if (inside) {
+      add("worktree", "worktree", "", { root: tree, source: "" });
+      continue;
+    }
+    add(`container:${row.provider}`, "container", row.provider, row);
+  }
+  add("worktree", "worktree", "", { root: tree, source: "" });
+  return [...by.values()];
+}
+
+// context_of ROOT FILE -- the contexts a repository file is read in, as
+// { id, via, provider, roots, file }: one context per place the file lands, so a
+// source with two destinations yields two, and each carries the roots its own
+// session holds. A file no delivery placement holds is read from the working
+// tree, which is the last reader. Two placements that land the file at one path
+// are one reader, so they collapse.
+export function context_of(root, file) {
+  const rel = String(file).replace(/^\.\//, "");
+  const all = readers(root);
+  const out = [];
+  const seen = new Set();
+  for (const row of placements(root)) {
+    if (row.via === "worktree" || row.source === "" || !rel.startsWith(row.source)) continue;
+    const at = row.root + rel.slice(row.source.length);
+    const id = row.root.startsWith(normalize_dir(root)) ? "worktree" : `container:${row.provider}`;
+    const reader = all.find((entry) => entry.id === id);
+    if (!reader || seen.has(at)) continue;
+    seen.add(at);
+    out.push({ id, via: reader.via, provider: reader.provider, roots: reader.roots, file: at });
+  }
+  if (out.length > 0) return out;
+  const tree = all.find((entry) => entry.via === "worktree");
+  if (!tree) return [];
+  return [{ id: tree.id, via: tree.via, provider: tree.provider, roots: tree.roots, file: tree.roots[0].root + rel }];
+}
+
 // session_paths MANIFEST -- the paths a session reads whatever surface it is
 // reading from, in declaration order. They describe the environment rather than
 // a surface, so no cell restates them and the two AGENTS.md layer tables

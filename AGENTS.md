@@ -17,7 +17,7 @@ This file is loaded second, after `$AGENT_HOME/agent/AGENTS.md`. If you are aske
 
 ## Constraints
 
-Run throwaway verification in `.scratchpad/`, the session-local scratch, never elsewhere in the repo tree. `.scratchpad/` is gitignored, so a stray file there does not surface in `git status` or pollute the diff. A throwaway file is any file you create only to check something and do not keep; an instrument a later session has to reuse is not throwaway, and where each kind belongs is the [`write-locations`](/opt/workflow/agent/skills/write-locations/SKILL.md) skill.
+Run throwaway verification in `.scratchpad/`, the session-local scratch, never elsewhere in the repo tree. `.scratchpad/` is gitignored, so a stray file there does not surface in `git status` or pollute the diff. A throwaway file is any file you create only to check something and do not keep; an instrument a later session has to reuse is not throwaway, and where each kind belongs is the `/opt/workflow/agent/skills/write-locations/SKILL.md` skill.
 
 **Git hygiene.** [`workflow/coding-agent/skills/git-discipline/SKILL.md`](workflow/coding-agent/skills/git-discipline/SKILL.md) is the git-hygiene document: the commit message, the commit types, the branch names, the fold rules, and the names of the git maintenance runbooks. It is the change-pipeline mechanism, shipped with the `coding-agent` module; it is not a project convention.
 

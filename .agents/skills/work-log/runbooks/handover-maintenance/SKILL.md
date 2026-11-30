@@ -46,7 +46,7 @@ A finding that does not block a gate is still reported; the caller decides where
 
 - Does not write a record, apply a correction, or commit. The caller applies the report.
 - Does not close an iteration. The chain runbook reports what is already closed and what needs escalation.
-- Does not check the roadmap. That is [`roadmap-maintenance`](/opt/workflow/agent/modules/coding-agent/skills/roadmap-maintenance/SKILL.md).
+- Does not check the roadmap. That is `/opt/workflow/agent/modules/coding-agent/skills/roadmap-maintenance/SKILL.md`.
 - Does not write policy. A finding that no policy text covers is a gap to report, not a rule to add here.
 - Does not audit handovers outside the scope set the chain runbook names. A wider sweep is a separate run with its own scope.
 - Does not choose a commit shape, a message, or a fold.
