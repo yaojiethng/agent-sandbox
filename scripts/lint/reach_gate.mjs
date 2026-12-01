@@ -29,7 +29,7 @@ import { dirname, resolve } from "node:path";
 import { context_of, load_manifest, placements } from "../../src/build/container-interface.mjs";
 
 const EXTERNAL = /^(https?:|mailto:|tel:|data:)/;
-const CONVENTION = /\.agents\/skills\/([a-z0-9][a-z0-9-]*)\/SKILL\.md/g;
+const CONVENTION = /\.agents\/skills\/([a-z0-9][a-z0-9-]*)\//g;
 
 // anchor_of HEADING -- the fragment a link uses to reach a heading.
 function anchor_of(heading) {
@@ -413,8 +413,13 @@ function main(argv) {
 //      root, so `/opt/sandbox/docs/` passes while `/etc/passwd` does not. A path
 //      outside every zone is not this rule's subject.
 //
-// A repository-relative mention is not checked: the session's working directory
-// is the project root, so the token resolves for the reader that has it.
+// A repository-relative mention is not checked, and the reason is narrower than
+// it looks: `devlog/roadmap.md` and `docs/reference/` are the layout the
+// conventions install, so the reader's project holds them. A path this
+// repository holds and a convention does not install -- `src/`, `workflow/`,
+// `docs/development/` -- is a name a shipped reader cannot open, and no
+// declaration says which is which, so the rule cannot draw the line yet. The
+// roadmap row holds that gap.
 
 const MENTION_INVOCATION = /`([a-z0-9][a-z0-9-]{2,})`\s+skill\b|skill\s+`([a-z0-9][a-z0-9-]{2,})`/g;
 

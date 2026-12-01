@@ -29,7 +29,7 @@ A definition stated once and pointed at from every use keeps the term attached w
 
 **Why.** An overloaded term reads normally. Nothing in the sentence marks it, so the second meaning arrives without a signal, and two readers proceed on two definitions while the sentence still reads correctly to the writer. The cost arrives later, where the two meanings have already driven different decisions: a task's scope and its acceptance criteria are the same pairing, and two readers who pair them differently have the same fault.
 
-**What it does not cover.** Which terms the repository reserves, which is `docs/reference/terminology.md`'s. A word with one settled meaning, which needs nothing. And which concepts the domain contains, which is a design question the work answers, not a writing rule.
+**What it does not cover.** Which terms the project reserves, which its own terminology document holds. A word with one settled meaning, which needs nothing. And which concepts the domain contains, which is a design question the work answers, not a writing rule.
 
 **The family.** This is one of the `context disclosure` principles. It shares the `correct disclosure` term with `make-your-referents-reachable`, and its remedy is the definition.
 

@@ -42,6 +42,8 @@
 #                                 document's path space, so name the record
 #   a repository path, from a bundled document -- clean: only the instruction
 #                                 roots resolve in the image's path space
+#   a convention subfolder, unseeded -- flagged: the unit is the convention
+#                                 directory, not one file inside it
 #   a shipped document naming an unseeded convention -- flagged: the name is
 #                                 derived from the `initialize` corpus, so a
 #                                 convention it does not seed cannot be read
@@ -474,7 +476,7 @@ test_shipped_document_naming_an_unseeded_convention_is_flagged() {
   printf 'See `.agents/skills/numbering/SKILL.md` for the scheme.\n' > "$dir/workflow/coding-agent/prompts/doc.md"
   cfg="$(make_cfg)"
   out="$(mdl_run "$dir" "$cfg")"
-  assert_contains "$out" 'shipped document names a convention the seeded corpus lacks: .agents/skills/numbering/SKILL.md' 'an unseeded convention is flagged'
+  assert_contains "$out" 'shipped document names a convention the seeded corpus lacks: .agents/skills/numbering/' 'an unseeded convention is flagged'
 }
 
 test_shipped_document_naming_a_seeded_convention_is_clean() {
@@ -504,6 +506,26 @@ test_project_scoped_document_naming_an_unseeded_convention_is_clean() {
   assert_eq_num 0 "$(grep -c 'linking' <<< "$out")" 'a project-scoped document may name its own convention'
 }
 
+test_shipped_document_naming_a_convention_subfolder_is_flagged() {
+  local dir cfg out
+  dir="$(shipped_root convention_subfolder)"
+  printf 'Read `.agents/skills/numbering/runbooks/scheme.md` for the scheme.\n' > "$dir/workflow/coding-agent/prompts/doc.md"
+  cfg="$(make_cfg)"
+  out="$(mdl_run "$dir" "$cfg")"
+  assert_contains "$out" 'shipped document names a convention the seeded corpus lacks: .agents/skills/numbering/' 'a convention subfolder is flagged: the unit is the convention, not one file in it'
+}
+
+test_shipped_document_naming_a_seeded_convention_subfolder_is_clean() {
+  local dir cfg out
+  dir="$(shipped_root seeded_convention_subfolder)"
+  printf 'Read `.agents/skills/work-log/assets/handover.md` for the record shape.\n' > "$dir/workflow/coding-agent/prompts/doc.md"
+  cfg="$(make_cfg)"
+  out="$(mdl_run "$dir" "$cfg")"
+  assert_eq_num 0 "$(grep -c 'linking' <<< "$out")" 'a seeded convention subfolder is clean'
+}
+
+run_test test_shipped_document_naming_a_convention_subfolder_is_flagged
+run_test test_shipped_document_naming_a_seeded_convention_subfolder_is_clean
 run_test test_shipped_document_naming_an_unseeded_convention_is_flagged
 run_test test_shipped_document_naming_a_seeded_convention_is_clean
 run_test test_shipped_document_with_the_generic_form_is_clean
