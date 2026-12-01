@@ -36,7 +36,7 @@ A skill runs from its own root, so a link is relative to the directory the skill
 [`<skill-name>`](../<skill-name>/SKILL.md)
 ```
 
-It resolves in the repository and in the installed tree. The `linking` convention states the test.
+It resolves in the repository and in the installed tree.
 
 ## The review
 

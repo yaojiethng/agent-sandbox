@@ -436,28 +436,6 @@ test_repository_link_from_an_instruction_root_is_flagged() {
   assert_contains "$out" 'outside-context-root' 'a repository-only target is flagged from an instruction root'
 }
 
-linking_skill_rules_cite_a_story() {
-  local skill="$REPO_ROOT/.agents/skills/linking/SKILL.md"
-  local sec missing=""
-  for sec in "## What to link" "## Where the link is read" "## Where the handoff is" "## How to form one"; do
-    awk -v h="$sec" '$0==h{f=1;next} /^## /{f=0} f' "$skill" | grep -qE 'S[0-9]' || missing="$missing [$sec]"
-  done
-  assert_empty "$missing" "every rule section cites a story"
-}
-
-linking_skill_stories_are_served() {
-  local skill="$REPO_ROOT/.agents/skills/linking/SKILL.md"
-  local ids cited id
-  ids="$(grep -oE '^\| S[0-9]+ ' "$skill" | tr -d '| ' | sort -u)"
-  assert_not_empty "$ids" "the story table has rows"
-  cited="$(grep -oE 'S[0-9]+' "$skill" | sort | uniq -c | awk '$1 > 1 { print $2 }')"
-  for id in $ids; do
-    assert_contains "$cited" "$id" "story $id is served by at least one rule"
-  done
-}
-
-run_test linking_skill_rules_cite_a_story
-run_test linking_skill_stories_are_served
 
 run_test test_existing_target_is_clean
 run_test test_directory_target_is_clean

@@ -27,7 +27,7 @@ A document under `docs/` opens with its title, then a frontmatter block declarin
 
 **One paragraph per physical line, however long.** Hard breaks separate blocks: paragraphs, headings, list items. The rule covers every prose surface, including guidance blocks and the `AGENTS.md` layers. Code comments wrap at about 80 columns; fenced code and table rows are exempt. `scripts/lint/doc-wrap.mjs` decides it.
 
-**A pointer the reader can open.** What a document links, where a handoff link belongs and how to form one is the `linking` convention's; the judgement behind it is `communication-principle-make-your-referents-reachable`. A shipped document's link target must exist in the image, so a pointer into the repository rather than the image is named in a code span instead of linked.
+**A pointer the reader can open.** What a pointer states, where a handoff link belongs and how to form one is `communication-principle-make-your-referents-reachable`'s, in `**The pointer's text.**`. A shipped document's link target must exist in the image, so a pointer into the repository rather than the image is named in a code span instead of linked.
 
 **Numbers where an order matters.** Which item takes a number, which takes an identity code and how a chat pick reaches a record is the `numbering` convention's; the judgement behind a numbered list is `communication-principle-one-addressing-axis`.
 

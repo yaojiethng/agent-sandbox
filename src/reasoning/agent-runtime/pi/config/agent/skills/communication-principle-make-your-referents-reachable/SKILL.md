@@ -31,7 +31,14 @@ An anchored referent keeps the reader in the text; an unreachable one sends them
 | a pointer the reader's copy cannot reach | the name, and what the reader does when the target is absent |
 | "do not use an em-dash" | the permitted form, "a space-separated hyphen" |
 
-**The pointer's text.** Link with words that say where the link goes: the page title or a short description. Never "click here". Prefer a sentence of context on the page over a link off it. Which of a project's documents fall in each class, and where a handoff link belongs, belongs to that project's reference convention, where the project states one.
+**The pointer's text.** A pointer tells the reader that material exists, and why they would go and get it. Its words, not its target, decide whether they do: a must-have behind a weak pointer opens in one run and not the next, and nothing reports the miss.
+
+- **Name the material and the condition for reaching it.** The condition has to be something the reader can see where they are reading: the step that just ended, the term not yet defined, the file the sentence names. "Context is missing" names nothing they can see, so it fires only once the text has already failed them. One clause per situation, the clause that fires first coming first; two names for one situation are one situation written twice.
+- **Say what going there gets them.** "See my earlier note" gives the writer's reason, not the reader's. Where a list is enumerated and its heading names the reason, each item inherits it.
+- **Point at the target that outlives the sentence.** The record that is kept, not the working record that merely evidences it: a transient target is retired, and the link dies with it.
+- **Write words that say where the link goes.** The page title or a short description, never "click here", and prefer a sentence of context on the page over a link off it.
+
+Weak: "See `make-your-referents-reachable` if context is missing." Too vague: "context is missing" is hard to spot until comprehension fails. Stronger: "When a sentence names a referent, prerequisite or external target the passage has not established, make it reachable: supply it, link what the reader can open, or name where it is." Observable at the moment the referent appears.
 
 **Where the session is the subject.** A session log or a meeting record narrates one session, because that session is its subject. Even there, a referent into the chat carries its reach, because the chat is not shipped with the record.
 

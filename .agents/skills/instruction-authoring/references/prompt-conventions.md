@@ -6,7 +6,7 @@ A prompt is a file the operator or a model starts by name. Where it runs, what i
 
 A prompt runs at the path the image gives it: a module's prompt from `/opt/workflow/agent/modules/<module>/prompts/`, a harness prompt from `/opt/workflow/agent/prompts/`, a provider's own prompt from `$AGENT_HOME/agent/prompts/`. The repository tree is not there.
 
-So a link reaches only a path that ships, and a document that ships nowhere is named in a code span rather than linked. The `linking` convention states the test; the manifest at `src/build/container-interface.json` declares which roots ship.
+So a link reaches only a path that ships, and a document that ships nowhere is named in a code span rather than linked. The manifest at `src/build/container-interface.json` declares which roots ship.
 
 ## Frontmatter
 
