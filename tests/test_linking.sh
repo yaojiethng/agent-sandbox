@@ -476,7 +476,7 @@ test_shipped_document_naming_an_unseeded_convention_is_flagged() {
   printf 'See `.agents/skills/numbering/SKILL.md` for the scheme.\n' > "$dir/workflow/coding-agent/prompts/doc.md"
   cfg="$(make_cfg)"
   out="$(mdl_run "$dir" "$cfg")"
-  assert_contains "$out" 'shipped document names a convention the seeded corpus lacks: .agents/skills/numbering/' 'an unseeded convention is flagged'
+  assert_contains "$out" 'unseeded-convention: .agents/skills/numbering/' 'an unseeded convention is flagged'
 }
 
 test_shipped_document_naming_a_seeded_convention_is_clean() {
@@ -512,7 +512,7 @@ test_shipped_document_naming_a_convention_subfolder_is_flagged() {
   printf 'Read `.agents/skills/numbering/runbooks/scheme.md` for the scheme.\n' > "$dir/workflow/coding-agent/prompts/doc.md"
   cfg="$(make_cfg)"
   out="$(mdl_run "$dir" "$cfg")"
-  assert_contains "$out" 'shipped document names a convention the seeded corpus lacks: .agents/skills/numbering/' 'a convention subfolder is flagged: the unit is the convention, not one file in it'
+  assert_contains "$out" 'unseeded-convention: .agents/skills/numbering/' 'a convention subfolder is flagged: the unit is the convention, not one file in it'
 }
 
 test_shipped_document_naming_a_seeded_convention_subfolder_is_clean() {

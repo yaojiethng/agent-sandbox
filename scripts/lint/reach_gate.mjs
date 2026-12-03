@@ -1,27 +1,21 @@
 // scripts/lint/reach_gate.mjs
-// The reference gate. A file is read in a set of contexts, and a reference must
-// resolve in every one of them. A context is a placement whose source holds the
-// file: an image destination, a provisioned home, a cell's runtime path, or the
-// working tree. The contexts come from `placements()` in
-// `src/build/container-interface.mjs`, so a new delivery mechanism is a manifest
-// row and no edit here.
+// The reference gate, and the implementation of the reach model.
+//
+// The model's source is `tests/model/reach/`: `model.md` states the records, the
+// resolution and the laws L1-L4, and `kinds.md` the closed finding set with the
+// fixture and the mutation that bind each kind. This module holds three
+// bindings of that source, and `check_model` reports a break in each:
+//
+//   1. the kinds the code emits are the kinds the source declares, both ways;
+//   2. a declared kind names a mutation id the catalog carries;
+//   3. the taxonomy's rendered kind table equals the source's.
+//
+// The rule set is one value. `check_file_rules` is what the Markdown gate's
+// adapter and this command both run, so no entry point selects rules for
+// itself, and a rule cannot join one entry alone.
 //
 // The quantifier is the whole rule. "Some context reaches it" passes a pointer
 // whose reader cannot open it, which is the defect this gate replaces.
-//
-// A finding names the file, the line, the target as authored, a kind, and every
-// context that failed:
-//
-//   outside-context-root  the target is not under the root the reader holds
-//   missing-target        the target maps back to no file in the tree
-//   missing-fragment      the target file carries no such heading
-//   no-context            no placement holds the file, and no working tree was
-//                         declared, so the gate cannot say who reads it
-//   unseeded-convention   a shipped file names a convention the seeded corpus
-//                         does not hold
-//
-// The rule reads a file's text, so the Markdown gate's adapter and the command
-// line run one implementation.
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -111,7 +105,9 @@ export function check_file(root, file, text) {
   const contexts = context_of(root, file);
   const findings = [];
   if (contexts.length === 0) {
-    return [{ file, line: 0, target: "", kind: "no-context", detail: file + ": no context holds this file" }];
+    throw new Error(
+      "reach gate: `context_of` returned no context for " + file + "; L1 of the model states the derivation is total",
+    );
   }
   for (const link of parse_links(text)) {
     if (link.path === "") {
@@ -154,10 +150,25 @@ function finding(file, link, kind, contexts, failed) {
   return { file, line: link.line, target: link.target, kind, failed, detail };
 }
 
-// unseeded_conventions FILE CONTEXTS TEXT -- a shipped file may name a
+// seeded_conventions ROOT -- the convention-skill corpus each module's
+// `initialize` ships, derived from the tree so a second module joins with no
+// edit. A root that declares no corpus, or one that carries no entry yet, yields
+// null and exempts the convention rule: the seeding is what delivers a name, and
+// a root without it has nothing to check the name against.
+export function seeded_conventions(root) {
+  const folders = project_setup_roots(root);
+  const names = folders.flatMap((folder) =>
+    readdirSync(resolve(root, folder), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name),
+  );
+  return names.length === 0 ? null : new Set(names);
+}
+
+// unseeded_conventions FILE CONTEXTS TEXT SEEDED -- a shipped file may name a
 // project convention-skill only where `initialize` seeds it, because the
-// seeding is what delivers it. The corpus is read by the caller's gate and
-// passed here, so this module holds no second copy of the list.
+// seeding is what delivers it. The corpus is derived once by
+// `seeded_conventions`, so this module holds no second copy of the list.
 export function unseeded_conventions(file, contexts, text, seeded = new Set()) {
   if (contexts.length === 0) return [];
   const shipped = contexts.some((context) => context.via !== "worktree");
@@ -176,8 +187,9 @@ export function unseeded_conventions(file, contexts, text, seeded = new Set()) {
             file +
             ":" +
             (link[0] + 1) +
-            ": shipped document names a convention the seeded corpus lacks: " +
-            match[0],
+            ": unseeded-convention: " +
+            match[0] +
+            " -- shipped document names a convention the seeded corpus lacks",
         });
       }
     }
@@ -188,6 +200,7 @@ export function unseeded_conventions(file, contexts, text, seeded = new Set()) {
 // check_root ROOT FILES -- every finding over a corpus, in path order.
 export function check_root(root, files, skip = () => false) {
   const out = [];
+  const seeded = seeded_conventions(root);
   for (const file of [...files].sort()) {
     if (skip(file)) continue;
     let text = "";
@@ -196,9 +209,19 @@ export function check_root(root, files, skip = () => false) {
     } catch {
       continue;
     }
-    out.push(...check_file(root, file, text));
+    out.push(...check_file_rules(root, file, text, seeded));
   }
   return out;
+}
+
+// check_file_rules ROOT FILE TEXT SEEDED -- the whole rule set for one file, as
+// the value both entry points run. A root that declares no seeded corpus exempts
+// the convention rule rather than failing every name, which is the state a
+// fixture is in; a declared corpus that is empty is an error.
+export function check_file_rules(root, file, text, seeded = seeded_conventions(root)) {
+  const findings = check_file(root, file, text);
+  if (seeded === null) return findings;
+  return findings.concat(unseeded_conventions(file, context_of(root, file), text, seeded));
 }
 
 // placements_of ROOT -- the placements the gate reads, for the report and for a
@@ -317,6 +340,132 @@ export function check_routes(root, options = {}) {
   return { findings, mountPoints: mountPoints.length, folders: repositoryOnly.length + delivered.length };
 }
 
+// --- the model's bindings --------------------------------------------------
+//
+// The model's source is `tests/model/reach/`. The three bindings the module
+// holds are: the emitted kind set equals the declared one, each declared kind
+// names a mutation id the catalog carries, and the taxonomy renders the source's
+// table unchanged. A root that carries no model source skips the bindings rather
+// than failing them, which is the state a fixture is in.
+
+const MODEL_DIR_REL = "tests/model/reach";
+const CATALOG_REL = "tests/mutations/catalog.jsonl";
+const KINDS_BEGIN = "<!-- BEGIN GENERATED: reach-kinds -->";
+const KINDS_END = "<!-- END GENERATED: reach-kinds -->";
+
+// KINDS -- every finding kind the gate emits. `check_model` holds this set equal
+// to the source's declared set, so a kind added here without a row, or a row
+// added without a kind, is a finding.
+export const KINDS = [
+  "absent-skill",
+  "missing-fragment",
+  "missing-target",
+  "outside-context-root",
+  "route",
+  "undeclared-root",
+  "unseeded-convention",
+];
+
+// block_of TEXT BEGIN END -- the body between two markers, or undefined.
+function block_of(text, begin, end) {
+  const start = text.indexOf(begin);
+  if (start < 0) return undefined;
+  const from = start + begin.length;
+  const stop = text.indexOf(end, from);
+  if (stop < 0) return undefined;
+  return text.slice(from, stop).replace(/^\n/, "").replace(/\n+$/, "");
+}
+
+// kind_rows TEXT -- the rows of the generated kind table, as
+// { kind, rule, fixture, mutation }, with the kind unwrapped from its backticks.
+export function kind_rows(text) {
+  const rows = [];
+  for (const line of text.split("\n")) {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith("|") || /^\|[\s|:-]+\|$/.test(trimmed)) continue;
+    const cells = trimmed
+      .replace(/^\||\|$/g, "")
+      .split("|")
+      .map((cell) => cell.trim())
+      .map((cell) => (/^`[^`]*`$/.test(cell) ? cell.slice(1, -1) : cell));
+    if (cells[0] === "Kind" || cells.length < 4) continue;
+    rows.push({ kind: cells[0], rule: cells[1], fixture: cells[2], mutation: cells[3] });
+  }
+  return rows;
+}
+
+// render_kinds ROWS -- the generated body, so the taxonomy's copy is this
+// function's output rather than a second hand-written table.
+export function render_kinds(rows) {
+  const lines = ["| Kind | Rule | Fixture | Mutation |", "|---|---|---|---|"];
+  for (const row of rows) {
+    lines.push("| `" + row.kind + "` | " + row.rule + " | " + row.fixture + " | `" + row.mutation + "` |");
+  }
+  return lines.join("\n");
+}
+
+// catalog_ids PATH -- every id the mutation catalog carries, so a kind's binding
+// names a row that exists.
+function catalog_ids(path) {
+  const ids = new Set();
+  for (const line of read_file(path).split("\n")) {
+    if (line.trim() === "") continue;
+    try {
+      const row = JSON.parse(line);
+      if (row.id !== undefined) ids.add(String(row.id));
+    } catch {
+      // A malformed row is the catalog's own check's finding, not this binding's.
+    }
+  }
+  return ids;
+}
+
+// check_model ROOT OPTIONS -- the three bindings as findings of the gate's shape.
+export function check_model(root, options = {}) {
+  const dir = resolve(root, options.model || MODEL_DIR_REL);
+  const source = read_file(resolve(dir, "kinds.md"));
+  if (source === "") return { findings: [], kinds: 0 };
+  const findings = [];
+  const add = (subject, message) =>
+    findings.push({ file: subject, line: 0, target: subject, kind: "model", failed: [], detail: subject + ": " + message });
+  const where = MODEL_DIR_REL + "/kinds.md";
+  const rows = kind_rows(block_of(source, KINDS_BEGIN, KINDS_END) ?? "");
+  if (rows.length === 0) {
+    add(where, "declares no kind row inside its generated block");
+    return { findings, kinds: 0 };
+  }
+  const declared = rows.map((row) => row.kind);
+  for (const kind of KINDS) {
+    if (!declared.includes(kind)) add(where, "the gate emits `" + kind + "` and no row declares it");
+  }
+  for (const kind of declared) {
+    if (!KINDS.includes(kind)) add(where, "declares `" + kind + "`, which the gate never emits");
+  }
+  const ids = catalog_ids(resolve(root, options.catalog || CATALOG_REL));
+  for (const row of rows) {
+    if (!row.rule || !row.fixture || !row.mutation) {
+      add(where, "the row for `" + row.kind + "` leaves a cell empty");
+      continue;
+    }
+    if (!/^\d+$/.test(row.mutation)) {
+      add(where, "the row for `" + row.kind + "` names no mutation id");
+      continue;
+    }
+    if (!ids.has(row.mutation)) {
+      add(where, "the row for `" + row.kind + "` names mutation " + row.mutation + ", which " + CATALOG_REL + " does not carry");
+    }
+  }
+  const taxonomy = read_file(resolve(root, options.taxonomy || TAXONOMY_REL));
+  if (taxonomy === "") {
+    add(TAXONOMY_REL, "cannot be read, so the rendered kind table is unstated");
+  } else {
+    const rendered = block_of(taxonomy, KINDS_BEGIN, KINDS_END);
+    if (rendered === undefined) add(TAXONOMY_REL, "carries no rendered kind table, so the model is stated in one place only");
+    else if (rendered !== render_kinds(rows)) add(TAXONOMY_REL, "the rendered kind table disagrees with " + where);
+  }
+  return { findings, kinds: rows.length };
+}
+
 // markdown_files ROOT -- the corpus the reference walk reads: every Markdown
 // file in the tree, minus the folders no reader holds and the scratch a session
 // keeps for itself.
@@ -389,11 +538,22 @@ function main(argv) {
     }
     links.push(...check_mentions(root, file, text, sets));
   }
-  const findings = [...routes.findings, ...links];
+  const model = check_model(root, {
+    model: value_of("--model", ""),
+    catalog: value_of("--catalog", ""),
+    taxonomy: value_of("--taxonomy", ""),
+  });
+  const findings = [...routes.findings, ...links, ...model.findings];
   for (const finding of findings) process.stdout.write(finding.detail + "\n");
   process.stdout.write(
     findings.length === 0
-      ? "reach: clean across " + routes.mountPoints + " mount point(s), " + routes.folders + " folder(s) and the reference walk\n"
+      ? "reach: clean across " +
+          routes.mountPoints +
+          " mount point(s), " +
+          routes.folders +
+          " folder(s), " +
+          model.kinds +
+          " kind(s) and the reference walk\n"
       : "reach: " + findings.length + " finding(s)\n",
   );
   return findings.length === 0 ? 0 : 1;

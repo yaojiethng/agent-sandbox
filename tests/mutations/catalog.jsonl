@@ -201,7 +201,7 @@
 {"source":"hand-transcribed","name":"H5-staged-file-probe","subject":"src/capability/git-hooks/pre-commit.sh","id":246,"old":"< <(git diff --cached --name-only --diff-filter=ACMR -z -- '*.md')","new":"< <(git diff --name-only --diff-filter=ACMR -z -- '*.md')"}
 {"name":"J10-install-dir-probe","subject":"scripts/install.sh","source":"hand-transcribed","new":"grep '^SOME_OTHER_KEY=' \"$REPO_ROOT/.env\"","old":"grep '^INSTALL_DIR=' \"$REPO_ROOT/.env\"","id":247}
 {"source":"tests/test_container_layout.sh","subject":"src/build/container-interface.mjs","name":"CI3-retired-cell-key-flagged","id":248,"old":"    if (!CELL_KEYS.includes(key)) {","new":"    if (false) {"}
-{"source":"tests/test_linking.sh","subject":"scripts/lint/linking.mjs","name":"L1-image-target-absent-from-image","id":249,"old":"            if (source === undefined) {","new":"            if (false) {"}
+{"source":"tests/test_linking.sh","subject":"scripts/lint/linking.mjs","name":"L1-adapter-runs-the-rule-set","id":249,"old":"      for (const finding of check_file_rules(repoRoot, name, text)) {","new":"      for (const finding of []) {"}
 {"source":"tests/test_references.sh","subject":"scripts/lint/reach_gate.mjs","name":"R1-skill-invocation-resolves","id":250,"old":"      if (!sets.skillNames.has(name)) {","new":"      if (false) {"}
 {"source":"tests/test_references.sh","subject":"scripts/lint/reach_gate.mjs","name":"R2-absolute-mention-root","id":251,"old":"      if (!declared(token)) {","new":"      if (false) {"}
 {"subject":"scripts/workflows/draft.sh","source":"tests/mutations/bite_draft.sh","name":"D41-record-not-written","id":252,"old":"draft_record_write \"$PROJECT_DIR\" \"$WORKING_BRANCH\" \"$SOURCE_BRANCH\" \"$COMMIT\" || return 1","new":": # record not written"}
@@ -244,3 +244,9 @@
 {"id":917,"subject":"scripts/agent-sandbox.sh","name":"D13","old":"  \"env||--env|ENV_FILE\"","new":"  \"env||--env|ENV_REL\"","source":"tests/test_agent_cli_dispatch.sh"}
 {"id":918,"subject":"scripts/agent-sandbox.sh","name":"D14","old":"  catalog_validate || exit 1","new":"  : # catalog validation removed","source":"tests/test_resolution_contract.sh"}
 {"id":919,"subject":"scripts/agent-sandbox.sh","name":"D15","old":"  \"project|project|--project|PROJECT_DIR\"","new":"  \"project|project|--project|PROJECT_NAME\"","source":"tests/test_agent_cli_dispatch.sh"}
+{"source":"tests/test_linking.sh","subject":"scripts/lint/reach_gate.mjs","name":"R3-outside-context-root","id":920,"old":"  if (held.length === 0) {","new":"  if (false) {"}
+{"source":"tests/test_linking.sh","subject":"scripts/lint/reach_gate.mjs","name":"R4-missing-target","id":921,"old":"    if (existsSync(repo)) return { kind: \"\", repo };","new":"    if (false) return { kind: \"\", repo };"}
+{"source":"tests/test_linking.sh","subject":"scripts/lint/reach_gate.mjs","name":"R5-missing-fragment","id":922,"old":"      if (link.fragment !== \"\" && !anchors_of(file).includes(link.fragment)) {","new":"      if (false) {"}
+{"source":"tests/test_linking.sh","subject":"scripts/lint/reach_gate.mjs","name":"R6-unseeded-convention","id":923,"old":"      if (!seeded.has(match[1])) {","new":"      if (false) {"}
+{"source":"tests/test_check_reach.sh","subject":"scripts/lint/reach_gate.mjs","name":"R7-one-rule-set","id":924,"old":"  return findings.concat(unseeded_conventions(file, context_of(root, file), text, seeded));","new":"  return findings;"}
+{"source":"tests/test_check_reach.sh","subject":"scripts/lint/reach_gate.mjs","name":"R8-route-destination","id":925,"old":"    if (!mountPoints.some((mount) => destination.startsWith(mount))) {","new":"    if (false) {"}

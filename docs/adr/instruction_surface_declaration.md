@@ -1,6 +1,30 @@
 # Instruction Surface Declaration
 
-**Current:** 2026-11-28
+**Current:** 2026-12-03
+
+## Requirements
+
+| # | Requirement | Meaning |
+|---|---|---|
+| R1 | A reference resolves in every context its reader holds | a file's reach is a set of contexts, and the quantifier is every, not some (2026-11-28) |
+| R2 | Contexts have one derivation | `placements()` projects the manifest and `context_of` maps a file; no second projection exists (2026-11-28) |
+| R3 | One rule set serves every entry point | the Markdown gate's adapter and the command line run one function, so no rule can join one entry alone (2026-12-03) |
+| R4 | The kind set is closed and every kind is bitten | the emitted kinds equal the declared kinds, and each kind names a fixture and a mutation row that returns PROVEN (2026-12-03) |
+| R5 | A model has one source and the document renders it | `tests/model/reach/` states the model, `## Reach` renders its kind table, and a gate holds the render equal (2026-12-03) |
+
+## 2026-12-03 -- The reach model has a source, and every gate binds to it
+
+**Decision:** The rule's records, resolution and laws are stated once in `tests/model/reach/`, as a model source rather than prose: `model.md` carries the four records, the two derivations and laws L1-L4, and `kinds.md` carries the closed finding set with a fixture and a mutation id per kind. `documentation_taxonomy.md` `## Reach` renders the kind table from that source and a gate holds the render equal to it; `scripts/lint/reach_gate.mjs` implements the laws, emits only declared kinds, and serves every entry point through one `check_file_rules`; and this record carries the requirements above rather than a second statement of the model. The law is stated as an algebra over static data because the rule has no state, event or next-state relation, and because no runner in `make test` executes a `.tla` module.
+
+**Evidence:** three declared kinds had no mutation row (`unseeded-convention`, `no-context`, `missing-fragment`), so the set was closed in a comment and open in the suite; `no-context` was unreachable, because `context_of` falls back to the working-tree reader for every file, which makes the guard a dead kind rather than a law; and the two entry points ran different rule sets while both headers claimed one answer, which the parity fixture now shows in a single run.
+
+**Rejected alternatives:**
+
+- *A TLA+ module for the rule* - execution. The rule is a predicate over two finite sets with no state, and `scripts/lint/change_pipeline.mjs` records that no gate runs TLC, so the module would be a hand-run second statement of one predicate.
+- *The model stated inside this ADR* - execution. A dated entry is append-only, so a revised model would leave two live versions plus a correction line, and a gate cannot name the date its subject reads.
+- *The model in prose in `## Reach` alone* - intent. That is the state this entry replaces: the kind set was stated in a comment and in prose, and neither copy was checked.
+
+**Edge cases / drivers:** a root that declares no seeded corpus exempts the convention rule rather than failing every name, because the seeding is what delivers a name; a fixture root that carries no model source skips the bindings, which is the state a fixture is in; and the model source sits beside the tests that bind it rather than under `docs/`, because its runner lives there.
 
 ## 2026-11-28 -- A reference resolves in every context its reader holds, and one gate decides it
 

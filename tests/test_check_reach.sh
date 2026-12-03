@@ -155,7 +155,151 @@ test_stated_setup_route_is_clean() {
   rm -rf "$FIXTURE_ROOT_DIR/workflow"
 }
 
+# --- the model's bindings --------------------------------------------------
+#
+# The model source is a fixture here, so each case moves one side of a binding
+# and asserts the gate names the side that moved. The clean case runs first: a
+# binding that fails on both sides would be satisfied by two artifacts that had
+# drifted together.
+
+MODEL_ROWS=$(cat <<'EOF'
+| `absent-skill` | a token beside "skill" names no provided skill | `tests/test_references.sh`: planted case | `250` |
+| `missing-fragment` | the target file carries no such heading | `tests/test_linking.sh`: absent heading | `922` |
+| `missing-target` | the target maps to no file | `tests/test_linking.sh`: absent file | `921` |
+| `outside-context-root` | the target is outside every root | `tests/test_linking.sh`: outside the root | `920` |
+| `route` | the routes and the mounts disagree | `tests/test_check_reach.sh`: route cases | `925` |
+| `undeclared-root` | a mention sits under no declared root | `tests/test_references.sh`: planted case | `251` |
+| `unseeded-convention` | the convention is not seeded | `tests/test_linking.sh`: unseeded name | `923` |
+EOF
+)
+
+MODEL_CATALOG=$(cat <<'EOF'
+{"id":250,"subject":"scripts/lint/reach_gate.mjs","old":"a","new":"b"}
+{"id":251,"subject":"scripts/lint/reach_gate.mjs","old":"a","new":"b"}
+{"id":920,"subject":"scripts/lint/reach_gate.mjs","old":"a","new":"b"}
+{"id":921,"subject":"scripts/lint/reach_gate.mjs","old":"a","new":"b"}
+{"id":922,"subject":"scripts/lint/reach_gate.mjs","old":"a","new":"b"}
+{"id":923,"subject":"scripts/lint/reach_gate.mjs","old":"a","new":"b"}
+{"id":925,"subject":"scripts/lint/reach_gate.mjs","old":"a","new":"b"}
+EOF
+)
+
+# model_fixture ROWS -- writes the model source and the catalog under the
+# fixture directory, then a taxonomy whose generated block renders ROWS.
+model_fixture() {
+  local rows="$1"
+  MODEL_DIR="$FIXTURE_DIR/model"
+  MODEL_CATALOG_FILE="$FIXTURE_DIR/catalog.jsonl"
+  mkdir -p "$MODEL_DIR" "$FIXTURE_ROOT_DIR/src/libs" "$FIXTURE_ROOT_DIR/devlog"
+  rm -rf "$FIXTURE_ROOT_DIR/workflow"
+  printf '%s\n' "$MODEL_CATALOG" > "$MODEL_CATALOG_FILE"
+  {
+    printf '# Fixture kinds\n\n'
+    printf '<!-- BEGIN GENERATED: reach-kinds -->\n'
+    printf '| Kind | Rule | Fixture | Mutation |\n|---|---|---|---|\n'
+    printf '%s\n' "$rows"
+    printf '<!-- END GENERATED: reach-kinds -->\n'
+  } > "$MODEL_DIR/kinds.md"
+  FOLDER="devlog/"
+  write_manifest "/opt/sandbox/lib/"
+  write_taxonomy "/opt/sandbox/"
+}
+
+run_model_gate() {
+  assert_run "$1" "$GATE --manifest $MANIFEST --taxonomy $TAXONOMY --root $FIXTURE_ROOT_DIR --model $MODEL_DIR --catalog $MODEL_CATALOG_FILE" "$2"
+}
+
+test_a_bound_model_is_clean() {
+  model_fixture "$MODEL_ROWS"
+  {
+    printf '\n<!-- BEGIN GENERATED: reach-kinds -->\n'
+    printf '| Kind | Rule | Fixture | Mutation |\n|---|---|---|---|\n'
+    printf '%s\n' "$MODEL_ROWS"
+    printf '<!-- END GENERATED: reach-kinds -->\n'
+  } >> "$TAXONOMY"
+  run_model_gate 0 "a source the taxonomy renders and the catalog carries is clean"
+  assert_contains "$RUN_OUT" "7 kind(s)" "the summary counts the bound kinds"
+}
+
+test_a_kind_with_no_row_is_named() {
+  model_fixture "$(printf '%s\n' "$MODEL_ROWS" | grep -v '`route`')"
+  run_model_gate 1 "a kind the gate emits and the source omits fails the gate"
+  assert_contains "$RUN_OUT" "the gate emits \`route\` and no row declares it" "the finding names the omitted kind"
+}
+
+test_a_row_the_gate_never_emits_is_named() {
+  model_fixture "$(printf '%s\n' "$MODEL_ROWS"; printf '| `invented-kind` | a rule | a fixture | `925` |\n')"
+  run_model_gate 1 "a declared kind the gate never emits fails the gate"
+  assert_contains "$RUN_OUT" "declares \`invented-kind\`, which the gate never emits" "the finding names the invented kind"
+}
+
+test_a_kind_row_with_no_catalog_row_is_named() {
+  model_fixture "$(printf '%s\n' "$MODEL_ROWS" | sed 's/`925`/`999`/')"
+  run_model_gate 1 "a mutation id the catalog lacks fails the gate"
+  assert_contains "$RUN_OUT" "names mutation 999" "the finding names the absent id"
+}
+
+test_an_empty_kind_cell_is_named() {
+  model_fixture "$(printf '%s\n' "$MODEL_ROWS" | sed 's/`925`/`none`/')"
+  run_model_gate 1 "a kind with no mutation id fails the gate"
+  assert_contains "$RUN_OUT" "names no mutation id" "the finding names the empty binding"
+}
+
+test_a_drifted_render_is_named() {
+  model_fixture "$MODEL_ROWS"
+  {
+    printf '\n<!-- BEGIN GENERATED: reach-kinds -->\n'
+    printf '| Kind | Rule | Fixture | Mutation |\n|---|---|---|---|\n'
+    printf '%s\n' "$MODEL_ROWS" | sed 's/the routes and the mounts disagree/the routes agree/'
+    printf '<!-- END GENERATED: reach-kinds -->\n'
+  } >> "$TAXONOMY"
+  run_model_gate 1 "a render that disagrees with the source fails the gate"
+  assert_contains "$RUN_OUT" "the rendered kind table disagrees with" "the finding names the drifted render"
+}
+
+test_every_file_has_a_context() {
+  mkdir -p "$FIXTURE_ROOT_DIR/src/libs" "$FIXTURE_ROOT_DIR/devlog"
+  FOLDER="devlog/"
+  write_manifest "/opt/sandbox/lib/"
+  write_taxonomy "/opt/sandbox/"
+  local out
+  out="$(node --input-type=module -e '
+    import { context_of } from "'"$REPO_ROOT"'/src/build/container-interface.mjs";
+    const held = context_of(process.argv[1], process.argv[2]);
+    process.stdout.write(held.length > 0 ? "held" : "none");
+  ' "$FIXTURE_ROOT_DIR" "src/libs/notes.md")"
+  assert_eq "$out" "held" "a file under no delivery placement is still held by the working-tree reader"
+}
+
+test_the_command_line_reports_a_rule_the_markdown_gate_reports() {
+  local setup="workflow/coding-agent/skills/initialize/assets/conventions/"
+  mkdir -p "$FIXTURE_ROOT_DIR/src/libs" "$FIXTURE_ROOT_DIR/devlog" "$FIXTURE_ROOT_DIR/$setup/numbering"
+  FOLDER="devlog/"
+  SETUP_FOLDER="$setup"
+  write_manifest "/opt/sandbox/lib/"
+  write_taxonomy "/opt/sandbox/"
+  printf '%s\n' 'A rule the tree does not hold: `.agents/skills/absent-rule/`' > "$FIXTURE_ROOT_DIR/src/libs/notes.md"
+  assert_run 1 "$GATE --manifest $MANIFEST --taxonomy $TAXONOMY --root $FIXTURE_ROOT_DIR" \
+    "a shipped document naming an unseeded convention fails the command line"
+  assert_contains "$RUN_OUT" "unseeded-convention" "the command reports the rule the Markdown gate reports"
+  unset SETUP_FOLDER
+  rm -f "$FIXTURE_ROOT_DIR/src/libs/notes.md"
+}
+
+test_a_fragment_only_link_is_checked() {
+  mkdir -p "$FIXTURE_ROOT_DIR/src/libs"
+  FOLDER="devlog/"
+  write_manifest "/opt/sandbox/lib/"
+  write_taxonomy "/opt/sandbox/"
+  printf '%s\\n' '# Notes' '[x](#absent-heading)' > "$FIXTURE_ROOT_DIR/src/libs/notes.md"
+  assert_run 1 "$GATE --manifest $MANIFEST --taxonomy $TAXONOMY --root $FIXTURE_ROOT_DIR" \
+    "a fragment with no path is checked against the citing file"
+  assert_contains "$RUN_OUT" "missing-fragment" "the finding names the absent heading"
+  rm -f "$FIXTURE_ROOT_DIR/src/libs/notes.md"
+}
+
 run_test test_clean
+run_test test_a_fragment_only_link_is_checked
 run_test test_unmounted_destination_is_named
 run_test test_empty_mount_is_named
 run_test test_shipped_repository_folder_is_named
@@ -163,5 +307,13 @@ run_test test_missing_delivered_folder_is_named
 run_test test_setup_route_is_named
 run_test test_stated_setup_route_is_clean
 run_test test_section_boundary
+run_test test_the_command_line_reports_a_rule_the_markdown_gate_reports
+run_test test_a_bound_model_is_clean
+run_test test_a_kind_with_no_row_is_named
+run_test test_a_row_the_gate_never_emits_is_named
+run_test test_a_kind_row_with_no_catalog_row_is_named
+run_test test_an_empty_kind_cell_is_named
+run_test test_a_drifted_render_is_named
+run_test test_every_file_has_a_context
 
 test_done "reach gate"

@@ -43,7 +43,7 @@ Reach is who reads a document: every session, or the sessions that hold this rep
 
 The axis carries one name, `reach`, and a section that holds the paths a reader may open is named by what it holds: the project `AGENTS.md`'s `## Working Directories`, the provider `AGENTS.md`'s `## Container Resources`, and the rule for where a surface ships at `## Delivery`. A heading that named the axis would state it a second time, which is what the retired `## Scope` headings did.
 
-A root with several destinations gives the same file several **contexts**, and a reference from that file must resolve in every one. A context is a reader plus the path the file has for it, and a reader holds a set of roots rather than one: the image's destinations, the seeded home and the mounts are one session's, so a prompt may reach a sibling root of its own image and may not reach the repository. A file no delivery root claims is read from the working tree, which is the reader a bare checkout has. `scripts/check_reach.sh` decides the rule, and `context_of` in `src/build/container-interface.mjs` is the one derivation of it.
+A root with several destinations gives the same file several **contexts**, and a reference from that file must resolve in every one. The records, the resolution and the four laws are stated once in the model source `tests/model/reach/`, beside the repository's own gate rather than in a delivered document; `context_of` in `src/build/container-interface.mjs` is the one derivation of a file's contexts, and `scripts/check_reach.sh` decides the rule and holds the table below to that source.
 
 How a document arrives in front of that reader is a second fact, delivery, and the two do not move together. An image-mounted root and a root the project's own setup fills reach the same reader by different routes.
 
@@ -59,6 +59,20 @@ Which root the manifest mounts where is the manifest's, in `src/build/container-
 Enablement is a property of a module and not a reach value.
 
 A pointer states reach in two values, `every session` and `this project`, because the first three routes reach every session and every reading of them happens inside a provisioned project.
+
+The kinds the rule reports, rendered from `tests/model/reach/kinds.md`:
+
+<!-- BEGIN GENERATED: reach-kinds -->
+| Kind | Rule | Fixture | Mutation |
+|---|---|---|---|
+| `outside-context-root` | the target lies outside every root the context's reader holds | `tests/test_linking.sh`: a target outside the image root | `920` |
+| `missing-target` | the target maps to no file in the tree | `tests/test_linking.sh`: a link to `nope.md` | `921` |
+| `missing-fragment` | the target file carries no heading for the fragment | `tests/test_linking.sh`: a link to an absent heading | `922` |
+| `unseeded-convention` | a shipped file names a convention the seeded corpus does not hold | `tests/test_linking.sh`: a shipped file naming an unseeded convention | `923` |
+| `absent-skill` | a backticked token beside the word "skill" names a skill no `*/SKILL.md` provides | `tests/test_references.sh`: a planted absent skill | `250` |
+| `undeclared-root` | an absolute mention inside a manifest zone sits under no root the manifest declares | `tests/test_references.sh`: a planted undeclared root | `251` |
+| `route` | the taxonomy's delivery routes and the manifest's mounts disagree | `tests/test_check_reach.sh`: the route cases | `925` |
+<!-- END GENERATED: reach-kinds -->
 
 ## Record lifecycle view
 
