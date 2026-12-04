@@ -5,6 +5,8 @@
 # contract: src/libs/kv_record.sh). Behaviour units pin the contract; the scan
 # units fail when any second parser for a persisted record appears in the tree.
 
+set -uo pipefail
+
 source "$(dirname "${BASH_SOURCE[0]}")/libs/test_common.sh"
 test_setup
 

@@ -13,6 +13,8 @@
 #
 # The boundary itself is asserted at runtime, by test_record_key_reaches_no_child.
 
+set -uo pipefail
+
 source "$(dirname "${BASH_SOURCE[0]}")/libs/test_common.sh"
 test_setup
 

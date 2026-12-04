@@ -160,6 +160,7 @@ _run_one() {
     # otherwise overrides it (a fail() exit 1 becomes exit 0 and the unit
     # flips to PASS). Save $? first, clean up, re-exit with it.
     trap '_trap_rc=$?; _cleanup_alloc; exit "$_trap_rc"' EXIT
+    # shellcheck disable=SC2034  # the case reads FIXTURE_DIR, not this lib
     FIXTURE_DIR="$(get_fixture_dir)"
     _IN_TEST=1
     local _ANY=0
@@ -195,20 +196,25 @@ _run_one() {
 # test_setup  --  call at file scope after source lines to get standard vars
 # and the file-scope scaffold root.
 #
-# Sets: TEST_DIR, REPO_ROOT, FIXTURE_ROOT (file-scope scaffold root),
-#       FIXTURE_DIR (per-test default root; reallocated fresh by run_test)
+# Sets: TEST_DIR, REPO_ROOT, FIXTURE_ROOT (file-scope scaffold root).
+#        FIXTURE_DIR is the per-case root and run_test allocates it inside each
+#        case, so a file-scope read of it is an error: `nounset` aborts the file
+#        at its first case, naming the line that read it.
 # Registers: trap 'rm -rf "$FIXTURE_ROOT"' EXIT
 # ---------------------------------------------------------------------------
-# shellcheck disable=SC2034  # REPO_ROOT/SC, FIXTURE_DIR are consumed by test files
+# shellcheck disable=SC2034  # REPO_ROOT/SC/FIXTURE_ROOT are consumed by test files
 test_setup() {
   if [[ -z "${BASH_SOURCE[1]:-}" ]]; then
     echo "Error: test_setup must be called from a sourced file, not interactively." >&2
     return 1
   fi
+  if [[ ! -o nounset ]]; then
+    echo "Error: set -u before test_setup; a file-scope FIXTURE_DIR read must abort, not read empty." >&2
+    return 1
+  fi
   TEST_DIR="$(cd "$(dirname "${BASH_SOURCE[1]}")" && pwd)"
   REPO_ROOT="$(cd "$TEST_DIR/.." && pwd)"
   FIXTURE_ROOT="$(mktemp -d /tmp/XXXXXX)"
-  FIXTURE_DIR="$FIXTURE_ROOT"
   local _trap_rc=0
   trap '_trap_rc=$?; rm -rf "$FIXTURE_ROOT"; exit "$_trap_rc"' EXIT
 }

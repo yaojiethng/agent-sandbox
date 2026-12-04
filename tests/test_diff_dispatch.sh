@@ -14,7 +14,11 @@ source "$TEST_DIR/libs/git_fixtures.sh"
 source "$REPO_ROOT/src/libs/diff.sh"
 source "$REPO_ROOT/src/libs/diff_export.sh"
 source "$REPO_ROOT/src/libs/package_branch.sh"
-FIXTURE="$FIXTURE_DIR"
+# fixtures  --  derive this case's paths from its own FIXTURE_DIR, which
+# run_test allocates fresh for every case.
+fixtures() {
+  FIXTURE="$FIXTURE_DIR"
+}
 
 # ===================================================================
 # diff_export  --  entrypoint dispatch proxy
@@ -25,6 +29,7 @@ FIXTURE="$FIXTURE_DIR"
 # Then:  .export-status exists in the output directory
 # Asserts: the success record is written.
 test_diff_export_creates_output() {
+  fixtures
   local DIR="$FIXTURE_DIR/de_creates"
   mkdir -p "$DIR"
   make_sandbox_fixture "$DIR"
@@ -45,6 +50,7 @@ test_diff_export_creates_output() {
 # Then:  uncommitted.diff is non-empty
 # Asserts: the artifact is packaged through to the output directory.
 test_diff_export_writes_uncommitted_diff() {
+  fixtures
   local DIR="$FIXTURE_DIR/de_uncommitted"
   mkdir -p "$DIR"
   make_sandbox_fixture "$DIR"
@@ -66,6 +72,7 @@ test_diff_export_writes_uncommitted_diff() {
 # Then:  all-changes.diff is non-empty
 # Asserts: the net-delta artifact is packaged.
 test_diff_export_writes_all_changes_diff() {
+  fixtures
   local DIR="$FIXTURE_DIR/de_allchanges"
   mkdir -p "$DIR"
   make_sandbox_fixture "$DIR"
@@ -87,6 +94,7 @@ test_diff_export_writes_all_changes_diff() {
 # Then:  patches/ holds one .diff per commit
 # Asserts: the per-commit series is packaged.
 test_diff_export_writes_patches() {
+  fixtures
   local DIR="$FIXTURE_DIR/de_patches"
   mkdir -p "$DIR"
   make_sandbox_fixture "$DIR"
@@ -111,6 +119,7 @@ test_diff_export_writes_patches() {
 # Then:  changed-files/ holds a copy
 # Asserts: the working-tree copies are packaged.
 test_diff_export_writes_changed_files() {
+  fixtures
   local DIR="$FIXTURE/de_changedfiles"
   mkdir -p "$DIR"
   make_sandbox_fixture "$DIR"
@@ -132,6 +141,7 @@ test_diff_export_writes_changed_files() {
 # Then:  the worktree is still dirty: no sweep commit is made
 # Asserts: the export reads the repository and never writes history to it.
 test_diff_export_no_sweep_commit() {
+  fixtures
   local DIR="$FIXTURE/de_nosweep"
   mkdir -p "$DIR"
   make_sandbox_fixture "$DIR"
@@ -154,6 +164,7 @@ test_diff_export_no_sweep_commit() {
 # Then:  rc 1 with a diagnostic
 # Asserts: the argument guard (the OUTPUT_DIR clause is unpinned, finding 13).
 test_diff_export_missing_args_fails() {
+  fixtures
   if diff_export "" "" 2>/dev/null; then
     fail "diff_export should fail with missing args"
   else
@@ -166,6 +177,7 @@ test_diff_export_missing_args_fails() {
 # Then:  rc 1 and no SUCCESS record
 # Asserts: the package_branch preflight refuses an unbounded export, so the orchestrator sees a failure.
 test_diff_export_missing_session_state() {
+  fixtures
   local DIR="$FIXTURE/de_nostate"
   mkdir -p "$DIR"
   make_committed_repo "$DIR"
@@ -190,6 +202,7 @@ test_diff_export_missing_session_state() {
 # ===================================================================
 
 test_session_path_exit_export() {
+  fixtures
   local DIR="$FIXTURE/sp_exit"
   mkdir -p "$DIR"
   make_sandbox_fixture "$DIR"
@@ -214,6 +227,7 @@ test_session_path_exit_export() {
 }
 
 test_session_path_autosave_export() {
+  fixtures
   local DIR="$FIXTURE/sp_autosave"
   mkdir -p "$DIR"
   make_sandbox_fixture "$DIR"
@@ -238,6 +252,7 @@ test_session_path_autosave_export() {
 }
 
 test_session_path_session_and_autosave_independent() {
+  fixtures
   local DIR="$FIXTURE/sp_independent"
   mkdir -p "$DIR"
   make_sandbox_fixture "$DIR"
@@ -265,6 +280,7 @@ test_session_path_session_and_autosave_independent() {
 }
 
 test_session_path_multiple_sessions_accumulate() {
+  fixtures
   local DIR1="$FIXTURE/sp_multi1"
   local DIR2="$FIXTURE/sp_multi2"
   mkdir -p "$DIR1" "$DIR2"
@@ -307,6 +323,7 @@ test_session_path_multiple_sessions_accumulate() {
 }
 
 test_session_path_export_time_written() {
+  fixtures
   local DIR="$FIXTURE/sp_exporttime"
   mkdir -p "$DIR"
   make_sandbox_fixture "$DIR"

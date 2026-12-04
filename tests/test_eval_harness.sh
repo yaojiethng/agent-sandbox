@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # TEST_DEADLINE: 90
 # Tests: .agents/skills/evals/scripts/measure_commit.sh, measure_report.sh and run_case.sh
+set -uo pipefail
+
 source "$(dirname "${BASH_SOURCE[0]}")/libs/test_common.sh"
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

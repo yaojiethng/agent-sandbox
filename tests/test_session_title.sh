@@ -10,6 +10,8 @@
 # harness so the suite cannot rot under `make test`. A node test file that is
 # not registered here fails the coverage guard below.
 
+set -uo pipefail
+
 source "$(dirname "${BASH_SOURCE[0]}")/libs/test_common.sh"
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

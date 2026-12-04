@@ -14,14 +14,17 @@ source "$TEST_DIR/libs/test_common.sh"
 test_setup
 
 LIB="$REPO_ROOT/src/libs/session_inventory.sh"
-FIX="$FIXTURE_DIR/log"
-mkdir -p "$FIX/.compose"
+# fixtures  --  derive this case's paths from its own FIXTURE_DIR, which
+# run_test allocates fresh for every case.
+fixtures() {
+  FIX="$FIXTURE_DIR/log"
+  mkdir -p "$FIX/.compose"
+  export SANDBOX_DIR="$FIX"
+}
 
 # shellcheck disable=SC1090  # variable source path (lib under test)
 source "$LIB"
 
-# The session-log helpers base their path on SANDBOX_DIR; point at the fixture.
-export SANDBOX_DIR="$FIX"
 
 # No-in-place-sed shim. In-place `sed -i` differs between GNU and BSD sed:
 # GNU needs no suffix argument, BSD needs one, so no single -i form is
@@ -47,6 +50,7 @@ chmod +x "$FIXTURE_ROOT/shim_noinplace/sed"
 # Then:  reads return the latest values and each key has exactly one line
 # Asserts: set, upsert, and append, with idempotence.
 test_session_log_set_read() {
+  fixtures
   local sid="s1"
   session_log_set "$sid" last_stopped "20260828-120000"
   assert_eq "$(session_log_read "$sid" last_stopped)" "20260828-120000" "set+read a key"
@@ -67,6 +71,7 @@ run_test test_session_log_set_read
 # Then:  the value is empty and no file is created
 # Asserts: a read does not create state.
 test_session_log_missing() {
+  fixtures
   local sid="nonexistent"
   assert_eq "$(session_log_read "$sid" last_stopped)" "" "absent log -> empty value"
   [[ -f "$FIX/.compose/$sid.log" ]] && fail "absent session got a log file created" || pass "absent session -> no log file"
@@ -78,6 +83,7 @@ run_test test_session_log_missing
 # Then:  the path is SANDBOX_DIR/.compose/<id>.log
 # Asserts: the path contract.
 test_session_log_path() {
+  fixtures
   assert_eq "$(session_log_path "xyz")" "$FIX/.compose/xyz.log" "log path is SANDBOX_DIR/.compose/<id>.log"
 }
 run_test test_session_log_path
@@ -87,6 +93,7 @@ run_test test_session_log_path
 # Then:  it succeeds with no in-place sed and one line per key
 # Asserts: the sibling-temp rewrite (the macOS teardown portability fix).
 test_session_log_set_avoids_inplace_sed() {
+  fixtures
   # session_log_set must not use in-place sed at all; the shim fails any `-i`
   # invocation. Upsert works, and no in-place sed is exercised.
   local sid="bsdsed"
@@ -105,6 +112,7 @@ run_test test_session_log_set_avoids_inplace_sed
 # Then:  the first matching line wins
 # Asserts: the reader's documented rule against a duplicate key.
 test_session_log_read_first_match_wins() {
+  fixtures
   local sid="dupkey"
   printf 'last_stopped=A\nlast_stopped=B\n' > "$FIX/.compose/$sid.log"
   assert_eq "$(session_log_read "$sid" last_stopped)" "A" "duplicate key: first match wins"
@@ -116,6 +124,7 @@ run_test test_session_log_read_first_match_wins
 # Then:  the value round-trips literally and the log keeps its other keys
 # Asserts: KEY and VALUE reach sed without being interpreted.
 test_session_log_set_escapes_sed_metacharacters() {
+  fixtures
   local sid="metachars"
   local v
   for v in 'a&b' 'a#b' 'a\1b'; do
@@ -134,6 +143,7 @@ run_test test_session_log_set_escapes_sed_metacharacters
 # Then:  it fails
 # Asserts: the shim itself, so a regression is caught rather than silently passing.
 test_inplace_sed_shim_rejects_dash_i() {
+  fixtures
   # Guard on the shim itself: any `-i` invocation must fail, so a regression
   # to in-place sed is caught instead of silently passing.
   local f="$FIX/gnu-form.log"
@@ -152,6 +162,7 @@ run_test test_inplace_sed_shim_rejects_dash_i
 # Then:  an integer for the well-formed one, empty for the others
 # Asserts: the format guard and the conversion.
 test_ts_epoch() {
+  fixtures
   local ep
   ep="$(ts_epoch "20260828-120000")"
   # GNU-independent expectation would be brittle; instead assert it is a
@@ -168,6 +179,7 @@ run_test test_ts_epoch
 # Then:  "just now", "2 minutes ago", "2 hours ago", "2 days ago", "1 month ago", "---"
 # Asserts: the verbose rendering of the one ladder.
 test_relative_time_units() {
+  fixtures
   local now two_min two_hour two_day one_month
   now=$(date -u +%Y%m%d-%H%M%S)
   two_min="$(date -u -d '-125 seconds' +%Y%m%d-%H%M%S)"
@@ -190,6 +202,7 @@ run_test test_relative_time_units
 # Then:  "just now", "2m ago", "2h ago", "2D ago", "1M ago", "---"
 # Asserts: the compact form used in dense tables, on the same buckets.
 test_relative_time_compact_units() {
+  fixtures
   local now two_min two_hour two_day one_month
   now=$(date -u +%Y%m%d-%H%M%S)
   two_min="$(date -u -d '-125 seconds' +%Y%m%d-%H%M%S)"
@@ -213,6 +226,7 @@ run_test test_relative_time_compact_units
 # Asserts: one ladder. A density that chose its own thresholds would name two
 #          buckets for one elapsed time, which is the drift this row removes.
 test_one_ladder_for_both_densities() {
+  fixtures
   local diff verbose compact
   local -a cases=(
     "59|just now|just now"
@@ -238,6 +252,7 @@ run_test test_one_ladder_for_both_densities
 # Asserts: one ladder in the tree, not one per caller. The counts here are code
 #          positions, so a caller that renders its own age fails this gate.
 test_no_second_ladder() {
+  fixtures
   local hits
   hits=$(grep -rnE 'diff < 60|diff < 3600|diff < 86400|2592000' \
     --include="*.sh" "$REPO_ROOT/src" "$REPO_ROOT/scripts" 2>/dev/null \

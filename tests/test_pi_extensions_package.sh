@@ -9,6 +9,8 @@
 # into a clean agent home, and loads it through pi. A file missing from the
 # tarball, a bad `pi.extensions` path or a broken extension fails here.
 
+set -uo pipefail
+
 source "$(dirname "${BASH_SOURCE[0]}")/libs/test_common.sh"
 
 test_setup

@@ -11,6 +11,8 @@
 # a throwing extension, a missing path, an unlisted extension, an unpackaged
 # directory, an empty manifest and a duplicate path.
 
+set -uo pipefail
+
 source "$(dirname "${BASH_SOURCE[0]}")/libs/test_common.sh"
 
 test_setup

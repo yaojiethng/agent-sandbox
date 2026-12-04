@@ -24,7 +24,12 @@ DETECTOR="$REPO_ROOT/workflow/coding-agent/skills/git-discipline/runbooks/histor
 
 # The fixture repository. Git runs through `-C` rather than a `cd`, so the
 # calling shell never leaves the real repository behind.
-FIXTURE_REPO="$FIXTURE_DIR/repo"
+# fixtures  --  derive this case's paths from its own FIXTURE_DIR, which
+# run_test allocates fresh for every case.
+fixtures() {
+  FIXTURE_REPO="$FIXTURE_DIR/repo"
+  make_fixture
+}
 make_fixture() {
   mkdir -p "$FIXTURE_REPO"
   git -C "$FIXTURE_REPO" init -q
@@ -61,6 +66,7 @@ detect() {
 }
 
 test_inversion() {
+  fixtures
   detect "$C0" "$C2"
   assert_rc 0 "$DETECT_RC" "the detector exits 0"
   assert_contains "$DETECT_OUT" "$C1 -> $C2" "the pair is named by both commits"
@@ -69,6 +75,7 @@ test_inversion() {
 }
 
 test_deletion() {
+  fixtures
   detect "$C2" "$C4"
   assert_rc 0 "$DETECT_RC" "the detector exits 0"
   assert_contains "$DETECT_OUT" "$C3 -> $C4" "a file added then deleted names both commits"
@@ -77,11 +84,13 @@ test_deletion() {
 }
 
 test_floor() {
+  fixtures
   detect "$C0" "$C2"
   assert_not_contains "$DETECT_OUT" "tiny" "a line under the floor is not reported"
 }
 
 test_clean() {
+  fixtures
   detect "$C1" "$C2"
   assert_rc 0 "$DETECT_RC" "the detector exits 0 on a clean range"
   assert_contains "$DETECT_OUT" "none" "a write outside the range is not paired with its removal inside it"
@@ -89,7 +98,6 @@ test_clean() {
   assert_contains "$DETECT_OUT" "none" "a range holding one commit of a pair reports none"
 }
 
-make_fixture
 run_test test_inversion
 run_test test_deletion
 run_test test_floor

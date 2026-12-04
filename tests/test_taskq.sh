@@ -13,6 +13,8 @@
 # process. A node test file that is not registered here fails the coverage
 # guard, so a new file cannot rot while everyone believes the suite runs it.
 
+set -uo pipefail
+
 source "$(dirname "${BASH_SOURCE[0]}")/libs/test_common.sh"
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

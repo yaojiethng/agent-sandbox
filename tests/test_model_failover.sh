@@ -20,6 +20,8 @@
 # and runs a child process per row, so the deadline above leaves room for it
 # on a busy host.
 
+set -uo pipefail
+
 source "$(dirname "${BASH_SOURCE[0]}")/libs/test_common.sh"
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

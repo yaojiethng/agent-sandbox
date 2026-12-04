@@ -20,7 +20,12 @@ source "$TEST_DIR/libs/test_common.sh"
 test_setup
 
 SCRIPT="$REPO_ROOT/scripts/measure_sessions.mjs"
-STORE="$FIXTURE_DIR/store/session-a"
+# fixtures  --  derive this case's paths from its own FIXTURE_DIR, which
+# run_test allocates fresh for every case.
+fixtures() {
+  STORE="$FIXTURE_DIR/store/session-a"
+  write_fixtures
+}
 
 # session_line ROLE JSON_CONTENT -- one JSONL line carrying a message.
 session_line() {
@@ -57,6 +62,7 @@ write_fixtures() {
 }
 
 test_delivery_counts() {
+  fixtures
   local out; out="$(node "$SCRIPT" delivery "$STORE")"
   assert_contains "$out" '"sessions":4' "four sessions read"
   assert_contains "$out" '"passes":3' "three passes: one session writes no handover"
@@ -68,6 +74,7 @@ test_delivery_counts() {
 }
 
 test_join_counts() {
+  fixtures
   local out; out="$(node "$SCRIPT" join "$STORE")"
   assert_contains "$out" '"passes":3' "the join uses passes only"
   assert_contains "$out" '"exposed":2' "two passes name a convention"
@@ -76,6 +83,7 @@ test_join_counts() {
 }
 
 test_missing_store_fails_loudly() {
+  fixtures
   local out rc
   out="$(node "$SCRIPT" delivery "$FIXTURE_DIR/absent" 2>&1)"; rc=$?
   assert_eq "$rc" "2" "a missing store exits 2"
@@ -83,6 +91,7 @@ test_missing_store_fails_loudly() {
 }
 
 test_store_is_not_modified() {
+  fixtures
   local before after
   before="$(cd "$STORE" && cat s1.jsonl s2.jsonl s3.jsonl s4.jsonl | cksum)"
   node "$SCRIPT" delivery "$STORE" >/dev/null
@@ -90,7 +99,6 @@ test_store_is_not_modified() {
   assert_eq "$after" "$before" "the store is read-only"
 }
 
-write_fixtures
 run_test test_delivery_counts
 run_test test_join_counts
 run_test test_missing_store_fails_loudly

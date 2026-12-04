@@ -25,8 +25,12 @@ test_setup
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 GATE="$REPO_ROOT/scripts/check_statechart.sh"
 
-FIXTURE_ROOT_DIR="$FIXTURE_DIR/fixture"
-DOC="$FIXTURE_ROOT_DIR/workflow_statechart.md"
+# fixtures  --  derive this case's paths from its own FIXTURE_DIR, which
+# run_test allocates fresh for every case.
+fixtures() {
+  FIXTURE_ROOT_DIR="$FIXTURE_DIR/fixture"
+  DOC="$FIXTURE_ROOT_DIR/workflow_statechart.md"
+}
 
 # write_doc CHART_ROWS TABLE_ROWS  --  a fixture chart in one region, the table,
 # and a following section so the scanner must stop at it.
@@ -49,6 +53,7 @@ TABLE='| `a_start` | one | begins |
 | `a_end` | one | ends |'
 
 test_clean() {
+  fixtures
   write_doc "$CHART" "$TABLE"
   assert_run 0 "$GATE --doc=$DOC" "the fixture is clean" || return 1
   assert_contains "$RUN_OUT" "statechart: clean across 2 state(s)" "the clean summary is printed"
@@ -58,12 +63,14 @@ test_clean() {
 # When:  the gate parses its arguments
 # Then:  it refuses instead of silently scanning the default document
 test_space_separated_doc_is_rejected() {
+  fixtures
   write_doc "$CHART" "$TABLE"
   assert_run 1 "$GATE --doc $DOC" "a space-separated --doc is rejected"
   assert_contains "$RUN_OUT" "--doc=PATH" "the refusal names the equal-separated form"
 }
 
 test_declared_state_is_named() {
+  fixtures
   write_doc "$CHART
         state \"a_mid -- midway\" as a_mid" "$TABLE"
   assert_run 1 "$GATE --doc=$DOC" "a state the table omits fails the gate"
@@ -71,6 +78,7 @@ test_declared_state_is_named() {
 }
 
 test_ghost_row_is_named() {
+  fixtures
   write_doc "$CHART" "$TABLE
 | \`a_ghost\` | one | a ghost |"
   assert_run 1 "$GATE --doc=$DOC" "a row the chart does not declare fails the gate"
@@ -78,6 +86,7 @@ test_ghost_row_is_named() {
 }
 
 test_region_move_is_named() {
+  fixtures
   write_doc "$CHART" '| `a_start` | two | begins |
 | `a_end` | one | ends |'
   assert_run 1 "$GATE --doc=$DOC" "a region moved in the table fails the gate"
@@ -86,6 +95,7 @@ test_region_move_is_named() {
 }
 
 test_order_is_named() {
+  fixtures
   write_doc "$CHART" '| `a_end` | one | ends |
 | `a_start` | one | begins |'
   assert_run 1 "$GATE --doc=$DOC" "rows out of order fail the gate"
@@ -93,6 +103,7 @@ test_order_is_named() {
 }
 
 test_authored_gloss_is_clean() {
+  fixtures
   write_doc "$CHART" '| `a_start` | one | the authored beginning |
 | `a_end` | one | ends |'
   assert_run 0 "$GATE --doc=$DOC" "an authored gloss is not compared" || return 1
@@ -100,6 +111,7 @@ test_authored_gloss_is_clean() {
 }
 
 test_missing_section_refuses() {
+  fixtures
   mkdir -p "$FIXTURE_ROOT_DIR"
   printf '# Fixture chart\n\n```mermaid\nstateDiagram-v2\n    state "a_start -- begins" as a_start\n```\n' > "$DOC"
   assert_run 1 "$GATE --doc=$DOC" "a document without the section fails the gate"
@@ -107,6 +119,7 @@ test_missing_section_refuses() {
 }
 
 test_write_adds_the_row_and_keeps_the_gloss() {
+  fixtures
   write_doc "$CHART
         state \"a_mid -- midway\" as a_mid" '| `a_start` | one | the authored beginning |
 | `a_end` | one | ends |'
@@ -117,6 +130,7 @@ test_write_adds_the_row_and_keeps_the_gloss() {
 }
 
 test_real_tree_is_clean() {
+  fixtures
   assert_run 0 "$GATE" "the tree's chart is clean" || return 1
   assert_matches "$RUN_OUT" "statechart: clean across [0-9]+ state" "the summary reports a state count rather than a fixed number"
 }

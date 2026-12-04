@@ -22,6 +22,7 @@
 # record). Assertions are then made in the PARENT scope -- pass/fail must not be
 # called from inside the subshell, or the counters are lost.
 
+set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/libs/test_common.sh"
 test_setup
 
@@ -48,7 +49,11 @@ make_repo() {  # $1 = dir; empty git repo with one root commit
 
 # -- probe runner (subshell-internal) ---------------------------------------
 # Runs a probe with the currently-exported env and writes result state to $2.
-PROBE_OUT="$FIXTURE_DIR/probe_out.txt"
+# fixtures  --  derive this case's paths from its own FIXTURE_DIR, which
+# run_test allocates fresh for every case.
+fixtures() {
+  PROBE_OUT="$FIXTURE_DIR/probe_out.txt"
+}
 _run_probe() {  # $1 = probe script, $2 = state file (key=value) [, $3 = record path]
   local script="$1" state="$2" rec="${3:-}"
   BASH_ENV="$STUB_ENV" bash "$script" >"$PROBE_OUT" 2>&1
@@ -103,6 +108,7 @@ _healthy_cap_env() {
 # Then:  rc=0, record status PASS, identity echoed, every layer PASS
 # Asserts: the healthy path of the check framework and the record writer.
 test_cap_healthy_rc0_record_pass() {
+  fixtures
   local fix="$FIXTURE_DIR/cap-healthy" state="$FIXTURE_DIR/cap_healthy.state"
   ( _healthy_cap_env "$fix"; _run_probe "$PROBE_CAP" "$state" )
   assert_rc 0 "$(kv "$state" rc)" "capability healthy exit code"
@@ -118,6 +124,7 @@ run_test test_cap_healthy_rc0_record_pass
 # Asserts: the shared bootstrap's dirs_resolve fallback. The compose overlay
 # always injects the paths, so nothing else exercises the fallback branch.
 test_probe_bootstrap_resolves_channels_from_root() {
+  fixtures
   local fix="$FIXTURE_DIR/bootstrap-defaults" state="$FIXTURE_DIR/bootstrap_defaults.state"
   local rec="$fix/workspace/output/dryrun.capability.record"
   ( _healthy_cap_env "$fix"
@@ -134,6 +141,7 @@ run_test test_probe_bootstrap_resolves_channels_from_root
 # Then:  rc=1, status FAIL, layer.session_state FAIL, session_data still PASS
 # Asserts: per-layer failure isolation in the record.
 test_cap_session_state_fail() {
+  fixtures
   local fix="$FIXTURE_DIR/cap-ss" state="$FIXTURE_DIR/cap_ss.state"
   ( _healthy_cap_env "$fix"
     # a well-formed but nonexistent 40-hex id: `cat-file -e ...^{commit}`
@@ -153,6 +161,7 @@ run_test test_cap_session_state_fail
 # Then:  rc=1, layer.session_data FAIL, session_state still PASS
 # Asserts: a data-plane failure stays in its layer.
 test_cap_session_data_fail() {
+  fixtures
   local fix="$FIXTURE_DIR/cap-sd" state="$FIXTURE_DIR/cap_sd.state"
   ( _healthy_cap_env "$fix"
     export STUB_DIFF_EXPORT_FAIL=1  # diff_export fails while SESSION_STATE stays valid
@@ -169,6 +178,7 @@ run_test test_cap_session_data_fail
 # Then:  rc=1, layer.container_network FAIL, session_data still PASS
 # Asserts: a marker-write failure stays in its layer.
 test_cap_container_network_fail() {
+  fixtures
   local fix="$FIXTURE_DIR/cap-net" state="$FIXTURE_DIR/cap_net.state"
   ( _healthy_cap_env "$fix"
     local ro="$fix/ro-diffs"
@@ -210,6 +220,7 @@ _healthy_reas_env() {
 # Then:  rc=0, status PASS, identity echoed, every layer PASS
 # Asserts: the reasoning probe's healthy path.
 test_reas_healthy_rc0_record_pass() {
+  fixtures
   local fix="$FIXTURE_DIR/reas-healthy" state="$FIXTURE_DIR/reas_healthy.state"
   ( _healthy_reas_env "$fix"; _run_probe "$PROBE_REAS" "$state" )
   assert_rc 0 "$(kv "$state" rc)" "reasoning healthy exit code"
@@ -224,6 +235,7 @@ run_test test_reas_healthy_rc0_record_pass
 # Then:  rc=1, layer.session_state FAIL, workspace_mounts still PASS
 # Asserts: identity failure isolation.
 test_reas_session_state_fail() {
+  fixtures
   local fix="$FIXTURE_DIR/reas-ss" state="$FIXTURE_DIR/reas_ss.state"
   ( _healthy_reas_env "$fix"
     rm -f "$fix/sandbox/.git/SESSION_STATE"
@@ -240,6 +252,7 @@ run_test test_reas_session_state_fail
 # Then:  rc=1, layer.workspace_mounts FAIL, session_state still PASS
 # Asserts: section maps a failing check to its layer name.
 test_reas_workspace_mounts_fail() {
+  fixtures
   local fix="$FIXTURE_DIR/reas-ws" state="$FIXTURE_DIR/reas_ws.state"
   ( _healthy_reas_env "$fix"
     unset AGENT_HOME
@@ -256,6 +269,7 @@ run_test test_reas_workspace_mounts_fail
 # Then:  rc=1, layer.agent_runtime FAIL, session_state still PASS
 # Asserts: runtime failure isolation.
 test_reas_agent_runtime_fail() {
+  fixtures
   local fix="$FIXTURE_DIR/reas-rt" state="$FIXTURE_DIR/reas_rt.state"
   ( _healthy_reas_env "$fix"
     export AGENT_CMD="no-such-command-xyz"
@@ -272,6 +286,7 @@ run_test test_reas_agent_runtime_fail
 # Then:  rc=1, layer.container_network FAIL, session_state still PASS
 # Asserts: a mount-target mismatch is critical.
 test_reas_container_network_fail() {
+  fixtures
   local fix="$FIXTURE_DIR/reas-net" state="$FIXTURE_DIR/reas_net.state"
   ( _healthy_reas_env "$fix"
     local other="$fix/work/other-diffs"
@@ -293,6 +308,7 @@ run_test test_reas_container_network_fail
 # Then:  0, 1, 1, 1
 # Asserts: object existence and commit type are checked, not just hex shape.
 test_init_sha_is_valid_lib() {
+  fixtures
   source "$REPO_ROOT/src/libs/session_state.sh"
   source "$REPO_ROOT/src/libs/dry_run_harness.sh"
   local fix="$FIXTURE_DIR/init-sha-lib"
@@ -327,6 +343,7 @@ run_test test_init_sha_is_valid_lib
 # Then:  neither stdout contains a docker_image section
 # Asserts: docker_image is CP-owned and unasserted by the probes.
 test_no_docker_image_layer_assertion() {
+  fixtures
   local fix="$FIXTURE_DIR/no-image-layer"
   local cap_out="$FIXTURE_DIR/cap_noimg.txt" reas_out="$FIXTURE_DIR/reas_noimg.txt"
   local cstate="$FIXTURE_DIR/cap_noimg.state" rstate="$FIXTURE_DIR/reas_noimg.state"
@@ -345,6 +362,7 @@ run_test test_no_docker_image_layer_assertion
 # Then:  rc=0, status PASS, zero critical failures, and the warning summary
 # Asserts: a warning never flips the layer verdict or the exit status.
 test_cap_warning_only_run() {
+  fixtures
   local fix="$FIXTURE_DIR/cap-warn" state="$FIXTURE_DIR/cap_warn.state"
   ( _healthy_cap_env "$fix"
     export INPUT_DIR="$fix/workspace/absent-input"
@@ -363,6 +381,7 @@ run_test test_cap_warning_only_run
 # Asserts: export_path is called without a bash -c child (which inherits no
 #          function definitions and so could never pass in production).
 test_cap_export_path_check_passes() {
+  fixtures
   local fix="$FIXTURE_DIR/cap-exportpath" state="$FIXTURE_DIR/cap_exportpath.state"
   ( _healthy_cap_env "$fix"; _run_probe "$PROBE_CAP" "$state" )
   assert_contains "$(cat "$PROBE_OUT" 2>/dev/null)" "PASS  export_path: resolves with available env vars" \
@@ -376,6 +395,7 @@ run_test test_cap_export_path_check_passes
 #        warns for a writable one
 # Asserts: both halves of the input-mount semantics are asserted, not existence alone.
 test_cap_input_mount_semantics() {
+  fixtures
   local fix="$FIXTURE_DIR/cap-input-rw" state="$FIXTURE_DIR/cap_input_rw.state"
   ( _healthy_cap_env "$fix"
     chmod 755 "$fix/workspace/input"
@@ -398,6 +418,7 @@ run_test test_cap_input_mount_semantics
 #        escapes, and the diagnostics record is still written
 # Asserts: a failed precondition does not run the subsection with an empty path.
 test_cap_failed_tempdir_precondition() {
+  fixtures
   local fix="$FIXTURE_DIR/cap-tmpdir" state="$FIXTURE_DIR/cap_tmpdir.state"
   ( _healthy_cap_env "$fix"
     export TMPDIR="$fix/no-such-tmpdir"
@@ -419,6 +440,7 @@ run_test test_cap_failed_tempdir_precondition
 # Then:  rc=1 and the missing record is named as a critical failure
 # Asserts: a missing record does not surface later as an orchestration timeout.
 test_cap_missing_record_is_critical() {
+  fixtures
   local fix="$FIXTURE_DIR/cap-norecord" state="$FIXTURE_DIR/cap_norecord.state"
   ( _healthy_cap_env "$fix"
     mkdir -p "$fix/nowrite"
@@ -436,6 +458,7 @@ run_test test_cap_missing_record_is_critical
 # Then:  the marker literal written by one probe is the literal read by the other
 # Asserts: the cross-container marker name and value are one contract, not two copies.
 test_marker_round_trips_between_probes() {
+  fixtures
   local fix="$FIXTURE_DIR/marker-roundtrip"
   local cstate="$FIXTURE_DIR/marker_cap.state" rstate="$FIXTURE_DIR/marker_reas.state"
   ( _healthy_cap_env "$fix"; _run_probe "$PROBE_CAP" "$cstate" )
@@ -459,6 +482,7 @@ run_test test_marker_round_trips_between_probes
 #          marker cannot let a later probe pass the cross-container check
 #          against a capability layer that never ran.
 test_marker_is_consumed_by_the_reader() {
+  fixtures
   local fix="$FIXTURE_DIR/marker-consumed" state="$FIXTURE_DIR/marker_consumed.state"
   local marker="$fix/work/session-diffs/.dryrun_capability_marker"
   ( _healthy_reas_env "$fix"
@@ -482,6 +506,7 @@ run_test test_marker_is_consumed_by_the_reader
 # Then:  rc=1 and layer.container_network FAILs
 # Asserts: the cross-container check is critical, not a warning.
 test_reas_absent_marker_is_critical() {
+  fixtures
   local fix="$FIXTURE_DIR/reas-nomarker" state="$FIXTURE_DIR/reas_nomarker.state"
   ( _healthy_reas_env "$fix"
     rm -f "$fix/work/session-diffs/.dryrun_capability_marker"
@@ -499,6 +524,7 @@ run_test test_reas_absent_marker_is_critical
 # Then:  rc=1 and layer.agent_runtime FAILs
 # Asserts: an unknown provider fails closed rather than downgrading to a warning.
 test_reas_unknown_provider_fails_closed() {
+  fixtures
   local fix="$FIXTURE_DIR/reas-unknown" state="$FIXTURE_DIR/reas_unknown.state"
   ( _healthy_reas_env "$fix"
     unset AGENT_CMD
@@ -517,6 +543,7 @@ run_test test_reas_unknown_provider_fails_closed
 # Then:  the presence check passes and the readable check is the refusal
 # Asserts: the two session_state criticals are individually observable.
 test_reas_empty_init_sha_is_distinguishable() {
+  fixtures
   local fix="$FIXTURE_DIR/reas-empty-sha" state="$FIXTURE_DIR/reas_empty_sha.state"
   ( _healthy_reas_env "$fix"
     printf 'init_sha=\nsession_ts=%s\n' "$(date -u +%s)" > "$fix/sandbox/.git/SESSION_STATE"

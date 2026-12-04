@@ -15,10 +15,14 @@ test_setup
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WS_GATE="$REPO_ROOT/scripts/check_statechart.sh"
 CM_GATE="$REPO_ROOT/scripts/check_change_pipeline.sh"
-WS_MODEL="$FIXTURE_DIR/ws-model"
-CM_MODEL="$FIXTURE_DIR/cm-model"
-WS_DOC="$FIXTURE_DIR/workflow_statechart.md"
-CM_DOC="$FIXTURE_DIR/change_pipeline.md"
+# fixtures  --  derive this case's paths from its own FIXTURE_DIR, which
+# run_test allocates fresh for every case.
+fixtures() {
+  WS_MODEL="$FIXTURE_DIR/ws-model"
+  CM_MODEL="$FIXTURE_DIR/cm-model"
+  WS_DOC="$FIXTURE_DIR/workflow_statechart.md"
+  CM_DOC="$FIXTURE_DIR/change_pipeline.md"
+}
 
 copy_fixture() {
   mkdir -p "$WS_MODEL" "$CM_MODEL"
@@ -31,6 +35,7 @@ copy_fixture() {
 }
 
 test_statechart_drift_is_named_and_write_restores() {
+  fixtures
   copy_fixture
   printf '\n  %%%% drift\n' >> "$WS_MODEL/chart.mmd"
   assert_run 1 "$WS_GATE --doc=$WS_DOC --model=$WS_MODEL/chart.mmd" "a model edited away from its rendered copy fails"
@@ -40,6 +45,7 @@ test_statechart_drift_is_named_and_write_restores() {
 }
 
 test_change_pipeline_drift_is_named_and_write_restores() {
+  fixtures
   copy_fixture
   printf '\n  %%%% drift\n' >> "$CM_MODEL/chart.mmd"
   assert_run 1 "$CM_GATE --doc=$CM_DOC --model-dir=$CM_MODEL" "a change pipeline edited away from its rendered copy fails"
@@ -49,6 +55,7 @@ test_change_pipeline_drift_is_named_and_write_restores() {
 }
 
 test_discussion_drift_is_named_and_write_restores() {
+  fixtures
   copy_fixture
   printf '\n  %%%% drift\n' >> "$WS_MODEL/discussion.mmd"
   assert_run 1 "$WS_GATE --doc=$WS_DOC --model=$WS_MODEL/chart.mmd --discussion-model=$WS_MODEL/discussion.mmd" "a discussion chart edited away from its rendered copy fails"
@@ -58,6 +65,7 @@ test_discussion_drift_is_named_and_write_restores() {
 }
 
 test_references_carry_no_repository_only_path() {
+  fixtures
   assert_run 1 "grep -q 'tests/model' \"$REPO_ROOT/docs/reference/change_pipeline.md\"" "the change pipeline reference carries no repository-only path"
   assert_run 1 "grep -q 'tests/model' \"$REPO_ROOT/docs/reference/workflow_statechart.md\"" "the workflow reference carries no repository-only path"
 }

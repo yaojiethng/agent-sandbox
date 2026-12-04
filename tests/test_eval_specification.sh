@@ -2,6 +2,8 @@
 # TEST_DEADLINE: 120
 # Tests: .agents/skills/evals/scripts/run_case.sh and measure_session.mjs against
 # the experiment specification in .agents/skills/evals/references/specification.md.
+set -uo pipefail
+
 source "$(dirname "${BASH_SOURCE[0]}")/libs/test_common.sh"
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

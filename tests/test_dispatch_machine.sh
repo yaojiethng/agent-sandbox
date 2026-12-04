@@ -11,6 +11,8 @@
 # not registered below fails the registration case, so a new file cannot sit
 # unrun while everyone believes the suite covers it.
 
+set -uo pipefail
+
 source "$(dirname "${BASH_SOURCE[0]}")/libs/test_common.sh"
 test_setup
 
