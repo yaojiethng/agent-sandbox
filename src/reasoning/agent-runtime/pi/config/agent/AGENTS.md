@@ -149,7 +149,7 @@ In your reply, name each principle that shaped a decision and the specific choic
   - **Vacuous** (`vacuous`). A statement asserts what no observation could settle. Name the check it carries, or cut it.
 - **Communication**: the text says what its sender means, and a rewrite does not move it.
   - **State intent, delegate method** (`state-intent-delegate-method`). You are writing a prompt, a brief or a dispatch, or a draft has grown into a procedure. State the intent, and let the doer pick the method.
-  - **Structure instructions imperatively** (`structure-instructions-imperatively`). A procedure, a step or a runbook. A sentence that tells the reader to act carries its verb in the imperative form.
+  - **Structure instructions imperatively** (`structure-instructions-imperatively`). A procedure, a step or a runbook. A sentence that tells the reader to act carries its verb in the imperative form, and a sentence that forbids states the act it replaces.
   - **One addressing axis** (`one-addressing-axis`). A list carries two ordering axes, or a reader may address one item by number and another by letter. Print one axis, and name each axis when two appear.
   - **Preserve the original wording** (`preserve-original-wording`). The wording the author settled on is what both sides aligned on: use their words, and raise a disagreement instead of changing anything else.
 - **Mandate**: the work's bounds: how precise the ask, and what finish counts.

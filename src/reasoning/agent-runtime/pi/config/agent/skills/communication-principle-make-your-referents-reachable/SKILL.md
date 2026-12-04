@@ -29,7 +29,6 @@ An anchored referent keeps the reader in the text; an unreachable one sends them
 | an absolute scratchpad or run path | a relative path or an environment variable |
 | a link to a path only the writing tree holds | the target's name, or the shipped skill that states the rule |
 | a pointer the reader's copy cannot reach | the name, and what the reader does when the target is absent |
-| "do not use an em-dash" | the permitted form, "a space-separated hyphen" |
 
 **The pointer's text.** A pointer tells the reader that material exists, and why they would go and get it. Its words, not its target, decide whether they do: a must-have behind a weak pointer opens in one run and not the next, and nothing reports the miss.
 
@@ -44,8 +43,6 @@ Weak: "See `make-your-referents-reachable` if context is missing." Too vague: "c
 
 **Where the editor is the reader.** A skill, a prompt, or either `AGENTS.md` file is read by an agent that has never seen an earlier version of the file. A clause that rebuts a sentence the file no longer contains points at nothing: name the rule as it now reads, and put the comparison in the record, which has the edit as its subject.
 
-**Where the sentence names only the prohibition.** A prohibition alone leaves the reader to invent the permitted form, which is a referent the text never supplies. Name the action and write the form.
-
 **Why.** The cost is avoidable, and the fork is what makes it worth avoiding.
 
 - The reader meets a prerequisite they do not hold and cannot reach.
@@ -57,7 +54,7 @@ Weak: "See `make-your-referents-reachable` if context is missing." Too vague: "c
 
 **Fires on.** A name the writer took from outside the text: a label the chat defined, a term in the context window, an earlier version's wording, a path, or a pointer whose target the reader's copy may not carry.
 
-**What it does not cover.** Where a referent sits relative to what needs it: [`communication-principle-keep-context-in-view`](../communication-principle-keep-context-in-view/SKILL.md). The order phrases arrive in: [`communication-principle-order-for-incremental-parsing`](../communication-principle-order-for-incremental-parsing/SKILL.md). Whether the sentence earns its place at all: [`communication-principle-eliminate-metadiscourse`](../communication-principle-eliminate-metadiscourse/SKILL.md). Which artifact carries the evidence: [`communication-principle-provide-evidence`](../communication-principle-provide-evidence/SKILL.md).
+**What it does not cover.** A sentence that names only what not to do, leaving the permitted act unsaid: [`communication-principle-structure-instructions-imperatively`](../communication-principle-structure-instructions-imperatively/SKILL.md). Where a referent sits relative to what needs it: [`communication-principle-keep-context-in-view`](../communication-principle-keep-context-in-view/SKILL.md). The order phrases arrive in: [`communication-principle-order-for-incremental-parsing`](../communication-principle-order-for-incremental-parsing/SKILL.md). Whether the sentence earns its place at all: [`communication-principle-eliminate-metadiscourse`](../communication-principle-eliminate-metadiscourse/SKILL.md). Which artifact carries the evidence: [`communication-principle-provide-evidence`](../communication-principle-provide-evidence/SKILL.md).
 
 **The family.** This is one of the `context disclosure` principles. It shares the `correct disclosure` term with `define-terminology-before-use` and `provide-evidence`, and its remedy is the anchor.
 
