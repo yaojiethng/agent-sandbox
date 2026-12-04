@@ -96,14 +96,16 @@ test_every_subcommand_help_exits_0() {
 # The sweep's witness: each leaf maps a usage error to 1 and names the flag,
 # where before six of them let set -e take the exit.
 test_every_leaf_names_the_flag_it_rejects() {
-  local leaf lead out rc failing=""
+  local leaf lead out rc failing="" rows=0
   while IFS=$'\t' read -r leaf lead; do
+    rows=$((rows + 1))
     rc=0
     out="$(bash "$REPO_ROOT/$leaf" $lead --bogus-flag 2>&1)" || rc=$?
     if [[ $rc -ne 1 ]] || ! grep -q 'bogus-flag' <<<"$out"; then
       failing+="$leaf "
     fi
-  done < <(cli help --json | jq -r '.subcommands[] | "\(.leaf)\t\(.args[0] // ""\)"')
+  done < <(cli help --json | jq -r '.subcommands[] | "\(.leaf)\t\(.args[0] // "")"')
+  assert_eq "$(wc -w <<<"$EXPECTED")" "$rows" 'the sweep reads every declared leaf'
   assert_empty "$failing" 'every leaf exits 1 and names the flag'
 }
 

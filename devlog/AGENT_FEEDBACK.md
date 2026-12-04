@@ -573,9 +573,11 @@ Scope: harness-wide measurement gap, not a bash or skill trap. Cross-reference: 
 ```text
 state: open
 scoped: M3.1 -- final per-assertion sweep (U7)
-legacy: ties to [A] 2026-09-20 "A subagent review pass is expensive and unmeasured" -- the fresh-subagent sweep is the yield side of that entry; resurfaced 2026-09-25 in a second form, a mutation that leaves its guard always true (see the `[[ ]]` entry in Bash)
+legacy: ties to [A] 2026-09-20 "A subagent review pass is expensive and unmeasured" -- the fresh-subagent sweep is the yield side of that entry; resurfaced 2026-09-25 in a second form, a mutation that leaves its guard always true (see the `[[ ]]` entry in Bash); resurfaced again 2026-12-04 as a test sweep that read no rows
 mitigation: `if trace_grep "..." > /dev/null` always took the pass branch because `trace_grep` ends in `|| true`; the traced operation was never gated. Any conditional on a helper that always returns 0 is a vacuous assertion -- use the `grep -q` variant. The sweep found six such assertions and one silent-green (an empty failed `docker compose config` satisfied its own grep). The reverse face: a masked invocation rc hid a real production defect (`scripts/prune.sh` committed without its exec bit, so `stop --prune` returned 126); the same masks that U4 documented as load-bearing also conceal genuine failures, so assert the rc of any success-expected command.
 ```
+
+Resurfaced 2026-12-04 in `test_every_leaf_names_the_flag_it_rejects`: its jq program closed an interpolation with `\)` instead of `)`, jq failed, the `while read` loop over its output got no rows, and `assert_empty` passed on the empty result. The case had reported a pass since `70630399`. A sweep whose rows come from a command needs a count assertion beside the empty one, because a tool error that empties the input looks exactly like a clean pass.
 
 ---
 
