@@ -91,7 +91,7 @@ Registry-based prune (Rules 1+2) over the `.compose/<session-id>.yml` session re
 
 **Rule 1 -- stale records.** A `.compose/<session-id>.yml` record is selected when it is stale by the `STALE` criterion and older than `AGE_DAYS` (default 3). The only criterion is sandbox staleness, meaning the record's `host-head-sha` differs from the current project HEAD (registry-truth, `docs/reference/terminology.md` `## staleness`); recorded image digests are identity rather than freshness. Removing a record leaves its resources to Rule 2, which cleans what a missing record orphans.
 
-- `STALE=sandbox` -- the only accepted kind, and unset behaves the same. Any other value errors.
+- `STALE=sandbox` -- the only accepted value, and unset behaves the same. Any other value errors.
 - `PROVIDER=<n>` -- narrow Rule 1's selection to records of that provider (same filter as `make resume`).
 
 **Rule 2 -- orphaned resources.** Resources labeled `agent-sandbox.sandbox-dir` whose `session-id` has no matching `.compose` record are removed: containers (`docker stop`+`rm`), networks, and volumes. Delivery-scoped: copy -> volume + containers; mount -> registry resources only. Worktrees are **never** touched.

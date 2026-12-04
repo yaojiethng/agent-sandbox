@@ -14,4 +14,4 @@ These questions may help establish it. Take them or leave them:
 - Where does the document reference live, and what does the folder structure mean?
 - Which documents ship with the product and which stay with the repository?
 - Who reads each document, and what must a document declare for them?
-- Which document kinds exist, and what does each kind carry?
+- Which document modes exist, and what does each carry?

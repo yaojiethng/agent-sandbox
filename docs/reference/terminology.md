@@ -18,6 +18,12 @@ Banned as a noun. It names no referent, so nothing in the text can be checked ag
 
 **Last updated:** 2026-11-22
 
+## kind
+
+Banned as a noun in prose. The five sentence classes are `rule`, `judgement`, `permission`, `fact` and `claim`, and a [modality](#modality) names the axis that classifies them; this word was that axis's earlier name, and a sentence that reaches for it owes the class it means. It survives as a name rather than a noun: the schema key in `.agents/registry/sources/`, the column in the code-review registers, and the reach model's filename. `scripts/check_vocabulary.sh` holds the ban over the prose of the shipping instruction surfaces: a fenced block, an inline code span and an HTML comment are blanked before the scan matches, so a backticked name passes and `kindly` carries the letters without the word. The heading above is the one prose line that states it; a record and an ADR keep it.
+
+**Last updated:** 2026-12-04
+
 `seam` is not a reserved term. It is ordinary for where two parts meet, and it is always qualified by what meets: a hook seam, a dispatch seam, a container seam. Where the sentence means the [plane](#plane), name the plane; where it means how a caller crosses one, name the interface.
 
 `interface` is not a reserved term. It names the contract a caller crosses a boundary by, and it is always qualified by the boundary: a declaration interface, a container interface, a tool interface, a provider interface. It is never a bare synonym for a [plane](#plane), which names the ownership of the concern rather than the access to it.
@@ -353,7 +359,7 @@ A site may resolve, launch, or both. Only the library resolves a [role](#role). 
 
 - A site that launches calls the library for the assignment, so one role resolves one way everywhere.
 - Resolution is the default, and a pin is the caller's override of it: a pinned run resolves nothing, so it says nothing about how the resolver chooses, while its recorded attempt still teaches the memory what the route did.
-- A runtime-specific launcher beside the entrypoint is a duplicate of it, not a fourth kind of site.
+- A runtime-specific launcher beside the entrypoint is a duplicate of it, not a fourth site.
 - Not a **carrier**, which is a file that states dispatch behaviour in prose.
 - Two sites that disagree about one step are drift, not two mechanisms.
 
@@ -544,7 +550,7 @@ A language unit is a size of text, taken as the span a judgement reads. Two fami
 
 ### Scope
 
-- The size a judgement inspects, not the kind of meaning it inspects. Kind is the perpendicular axis: what a unit means, what it does to its reader, and with what strength, are [modality](#modality) and [modal strength](#modal-strength), and neither is a size.
+- The size a judgement inspects, not the meaning it inspects. Modality is the perpendicular axis: what a unit means, what it does to its reader, and with what strength, are [modality](#modality) and [modal strength](#modal-strength), and neither is a size.
 - Not the span a comparison runs between artefacts, where the units are the file and the corpus.
 - A judgement about a file, a queue, or a check's position in a workflow declares no unit.
 

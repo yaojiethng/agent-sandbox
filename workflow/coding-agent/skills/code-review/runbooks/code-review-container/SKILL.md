@@ -10,7 +10,7 @@ A review of image construction. The standard is the pattern set beside this file
 
 ## Scope accepted
 
-Two kinds.
+Two inputs.
 
 A delta is the branch's changes read as a diff, and it resolves to the files the diff touches whose subject is an image build: a `Dockerfile`, a `*.dockerfile`, or a build file a Dockerfile includes. A set is a list of named paths, and it resolves to those files among the paths, whether they are tracked, untracked or both.
 

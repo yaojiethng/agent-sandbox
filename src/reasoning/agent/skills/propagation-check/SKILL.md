@@ -32,7 +32,7 @@ Then:
 - The task uses "all", "every", "throughout", "wherever X appears", or "consistent with".
 - The change alters an output format, a file layout, an API surface, or any contract another artefact consumes -- whatever the task's wording. Cover every consumer the project has: tests, documentation, downstream scripts, fixtures, and any knowledge tests it keeps.
 
-## Renaming is one kind of propagation task
+## Renaming is one propagation task
 
 Search the tree for references to the old name (`grep -rn "<old name>" .`), update them all, use `git mv` for a tracked file or `mv` plus `git add` for an untracked one, and confirm that no stale reference remains before committing.
 

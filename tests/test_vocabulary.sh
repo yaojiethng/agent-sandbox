@@ -7,6 +7,8 @@
 #   a conforming tree                              --  rc 0
 #   a replaced sense of 'layer' in a surface       --  rc 1; the file is named
 #   a banned noun ('thing') in a surface           --  rc 1; the file is named
+#   a banned noun ('kind') in a surface            --  rc 1; the file is named
+#   a name for the same word, backticked or fenced --  rc 0 (a name is not prose)
 #   the banned noun's own registry entry           --  rc 0 (the heading states it)
 #   a longer word carrying the letters ('nothing')  --  rc 0 (a different word)
 #   the container-architecture sense of 'layer'    --  rc 0 (not a finding)
@@ -107,6 +109,46 @@ test_banned_noun_flagged() {
   assert_contains "$GATE_OUT" 'overview.md' 'the offending file is named'
 }
 
+test_banned_class_noun_flagged() {
+  local root="$FIXTURE_DIR/class-noun"
+  write_conforming_tree "$root"
+  printf '\nTwo kinds of movement, reported apart.\n' >> "$root/docs/reference/overview.md"
+  run_gate "$root"
+  assert_rc 1 "$GATE_RC" 'the class noun fails'
+  assert_contains "$GATE_OUT" 'overview.md' 'the offending file is named'
+}
+
+test_banned_class_noun_entry_allowed() {
+  local root="$FIXTURE_DIR/class-noun-entry"
+  write_conforming_tree "$root"
+  cat > "$root/docs/reference/terminology.md" <<'EOF3'
+## kind
+
+Banned as a noun in prose.
+
+**Last updated:** 2026-12-04
+EOF3
+  run_gate "$root"
+  assert_rc 0 "$GATE_RC" 'the registry entry states the banned word'
+}
+
+test_name_not_prose() {
+  local root="$FIXTURE_DIR/name-not-prose"
+  write_conforming_tree "$root"
+  cat >> "$root/docs/reference/overview.md" <<'EOF4'
+
+The `kind` field holds one value.
+
+```text
+kind: skill
+```
+
+<!-- BEGIN GENERATED: reach-kinds -->
+EOF4
+  run_gate "$root"
+  assert_rc 0 "$GATE_RC" 'an inline span, a fence and a comment carry a name, not a noun'
+}
+
 test_banned_noun_entry_allowed() {
   local root="$FIXTURE_DIR/noun-entry"
   write_conforming_tree "$root"
@@ -150,6 +192,9 @@ test_manifest_with_no_source_fails_closed() {
 run_test test_conforming_tree_passes
 run_test test_disallowed_sense_flagged
 run_test test_banned_noun_flagged
+run_test test_banned_class_noun_flagged
+run_test test_banned_class_noun_entry_allowed
+run_test test_name_not_prose
 run_test test_banned_noun_entry_allowed
 run_test test_longer_word_allowed
 run_test test_container_architecture_sense_allowed

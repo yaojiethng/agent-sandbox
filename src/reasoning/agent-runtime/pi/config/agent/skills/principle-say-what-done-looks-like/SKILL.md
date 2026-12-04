@@ -21,7 +21,7 @@ Run every verification that can run now, and show the output. A criterion that w
 
 **Why.** An agent with no inventory cannot say what it has finished. An agent with no bound cannot separate scope creep from thoroughness. An agent with no external check cannot separate done from its own belief that it is done.
 
-**The three kinds of criterion.**
+**Three ways a criterion is established.**
 
 - An instrument exists. Name it, and let its output be the criterion.
 - The work builds the instrument. Name the cases it must decide: one input it rejects, taken from a real breach, and one it accepts, both run by an instrument that already exists. The chain ends at something the environment already runs.

@@ -6,7 +6,7 @@ A churn count quoted without the method behind it cannot be re-derived, so a lat
 
 1. **A ranked measure of how often each tracked file moves.** Every tracked file carries a commit count under one stated window, ranked, so two runs can be compared.
 2. **A count that survives reorganisation.** A file's number covers its whole history, including the names it held before a rename, so a reorganised file does not read as quiet.
-3. **Two kinds of movement, reported apart.** Each file reports how much of its count is mechanical and how much changed behaviour, so active design is distinguishable from a repo-wide sweep passing through.
+3. **Two movements, reported apart.** Each file reports how much of its count is mechanical and how much changed behaviour, so active design is distinguishable from a repo-wide sweep passing through.
 4. **A short list a reader can act on.** The deliverable is the files that both move often and carry findings, joined to the findings register. A documentation file joins only through a documentation finding, and its remedy is a documentation edit. Where no register is current, the ranking stands alone and the join waits.
 5. **Decisions, not a copy.** The run ends in roadmap candidates, each naming the finding it would fix and the command, window and revision that produced the ranking. The counts are derived on read and are not committed: a consumer re-runs the recorded command rather than trusting a stored table.
 

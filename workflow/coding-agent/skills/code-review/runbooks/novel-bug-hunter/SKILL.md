@@ -25,7 +25,7 @@ The subject is the component, not the diff. A change may trigger the run; the sw
 
 Read the component's contract record for its states, transitions and invariants. If the component has no model, the contract is produced first: the hunt has no target without one.
 
-An invariant is one of four kinds: a state property, a transition property, a guard property, or a policy property about the gate itself.
+An invariant is one of four: a state property, a transition property, a guard property, or a policy property about the gate itself.
 
 ## Evidence rules
 

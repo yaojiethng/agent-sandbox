@@ -43,7 +43,7 @@ Collapse events while you enumerate. Three rules:
 
 - Group by transition. Two events that fire the same transition, under the same guard, with the same effect are one event class. Name the class after the source and what it does, not after the payload.
 - Carry only what a guard or an effect reads. A field no transition reads is not part of the event, and dropping it is what keeps the event generic.
-- Name the source by kind, not by vendor. A provider or product name in an event field is a dependency the model does not need.
+- Name the source by its class, not by its vendor. A provider or product name in an event field is a dependency the model does not need.
 
 An event no transition accepts in any state is an ignored event. Record it next to the diagram and leave it out of the event list, because the drop is a scope decision.
 

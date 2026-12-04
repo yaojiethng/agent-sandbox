@@ -12,7 +12,7 @@ General shell style is the one subject the set does not restate: the [Google She
 
 ## Scope accepted
 
-Two kinds.
+Two inputs.
 
 A delta is the branch's changes read as a diff, and it resolves to the shell files the diff touches. A set is a list of named paths, and it resolves to the shell files those paths name, whether they are tracked, untracked or both.
 

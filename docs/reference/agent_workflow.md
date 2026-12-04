@@ -155,7 +155,7 @@ Every cell names its document in the form its reader can open. A document under 
 
 **provider_onboarding_guide.md and agent_workflow.md** share the agent context model. agent_workflow.md defines the provider and project `AGENTS.md` model and the role of each file -- this is the canonical conceptual description. provider_onboarding_guide.md owns the authoring contract for provider `AGENTS.md` files and references this document for the model rationale.
 
-When a rule appears to exist in two documents in this map, decide it with `principle-single-source-of-truth` and the kind table in `docs/adr/instruction_modality.md`.
+When a rule appears to exist in two documents in this map, decide it with `principle-single-source-of-truth` and the modality table in `docs/adr/instruction_modality.md`.
 
 ## References
 

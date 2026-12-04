@@ -36,7 +36,7 @@ Run this after each committed task group. It is a hygiene pass, not a release po
 git log --oneline <base>..HEAD
 ```
 
-`<base>` is the branch point, the last delivery commit on the trunk; with no named base, the previous merge base. Identify each commit by kind: the delivery commit, `wip:` checkpoints, and the close edit.
+`<base>` is the branch point, the last delivery commit on the trunk; with no named base, the previous merge base. Identify each commit by type: the delivery commit, `wip:` checkpoints, and the close edit.
 
 ### A2. Squash to one delivery commit
 

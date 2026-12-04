@@ -16,7 +16,7 @@ metadata:
 
 Single source of truth is the practice of structuring documents such that every judgement, piece of logic and value is stated once.
 
-**The kinds of fact.**
+**Three facts, each stated once.**
 
 - A **judgement**, a rule, a principle or a convention, is stated once, in one document, and every other document names it and links there.
 - A **piece of logic** has one canonical implementation, and a second is a copy unless it behaves differently.

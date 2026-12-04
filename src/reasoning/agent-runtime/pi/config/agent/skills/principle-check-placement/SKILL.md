@@ -26,7 +26,7 @@ A check reads evidence and produces a decision. Put the check where the evidence
 
 - Place the check by the order of the evidence, not by the order of the sections.
 - Ship a check only where the violation can occur. A violation that cannot occur reports zero on every run and costs a run every time.
-- Put a rule that a lint can check with the lint. The kinds a check may take, and the modality each one holds, belong to the project's own reference: state the rule where the lint reads it, and let the lint report it.
+- Put a rule that a lint can check with the lint. The forms a check may take, and the modality each one holds, belong to the project's own reference: state the rule where the lint reads it, and let the lint report it.
 
 **The test.** Name the record the check reads and the gate that owns its decision. If you cannot name both, the check is misplaced.
 

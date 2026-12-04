@@ -47,6 +47,13 @@ PATTERN='(provider|project|sandbox|user|universal|workflow|record|delivery|refer
 # line that may state it.
 PATTERN_THING='(^|[^A-Za-z0-9_])things?([^A-Za-z0-9_]|$)'
 
+# The same ban on the noun that names an unstated class, where the sentence
+# should name the class or the artifact. A name is not prose: the schema key in
+# `.agents/registry/sources/`, the register column and the reach model's
+# filename are backticked or commented, so the scan blanks those before it
+# matches. The registry entry's heading is the one line that may state it.
+PATTERN_KIND='(^|[^A-Za-z0-9_])kinds?([^A-Za-z0-9_]|$)'
+
 FINDINGS=0
 finding() {
   printf '%s: %s\n' "$1" "$2"
@@ -76,24 +83,44 @@ fi
 
 for src in "${SOURCES[@]}"; do
   target="$SCAN_ROOT/$src"
-  if [[ ! -e "$target" ]]; then
-    finding "$src" "the manifest declares this surface, but it is missing"
-    continue
-  fi
-  while IFS= read -r hit; do
-    [[ -z "$hit" ]] && continue
-    finding "${hit%%:*}" "$(printf '%s' "$hit" | cut -d: -f2,3-)"
-  done < <(grep -rnE "$PATTERN" "$target" 2>/dev/null)
+  [[ -e "$target" ]] || finding "$src" "the manifest declares this surface, but it is missing"
 done
 
-for src in "${SOURCES[@]}"; do
-  target="$SCAN_ROOT/$src"
-  [[ -e "$target" ]] || continue
+# scan PATTERN SKIP  --  one `file:line:text` per hit on the prose of every
+# source. A fenced block, an inline code span and an HTML comment carry a name
+# or generated text rather than a sentence, so the scan blanks them first. SKIP
+# names the single line that states a banned word, which is its registry entry's
+# heading.
+scan() {
+  local pattern="$1" skip="${2:-}" src target
+  for src in "${SOURCES[@]}"; do
+    target="$SCAN_ROOT/$src"
+    [[ -e "$target" ]] || continue
+    find "$target" -type f -name '*.md' -print0 2>/dev/null \
+      | sort -z \
+      | xargs -0 -r awk -v pat="$pattern" -v skip="$skip" '
+          FNR == 1 { fence = 0 }
+          /^[[:space:]]*(```|~~~)/ { fence = !fence; next }
+          fence { next }
+          {
+            text = $0
+            gsub(/<!--[^>]*-->/, "", text)
+            while (match(text, /`[^`]*`/)) text = substr(text, 1, RSTART - 1) substr(text, RSTART + RLENGTH)
+            if (text !~ pat) next
+            if (skip != "" && $0 == skip) next
+            printf "%s:%d:%s\n", FILENAME, FNR, $0
+          }'
+  done
+}
+
+for spec in "$PATTERN" "$PATTERN_THING## thing" "$PATTERN_KIND## kind"; do
+  pattern="${spec%%## *}"
+  skip=""
+  [[ "$spec" == *"## "* ]] && skip="## ${spec##*## }"
   while IFS= read -r hit; do
     [[ -z "$hit" ]] && continue
-    [[ "$hit" == *":## thing" ]] && continue
     finding "${hit%%:*}" "$(printf '%s' "$hit" | cut -d: -f2,3-)"
-  done < <(grep -rnE "$PATTERN_THING" "$target" 2>/dev/null)
+  done < <(scan "$pattern" "$skip")
 done
 
 if (( FINDINGS == 0 )); then
@@ -103,5 +130,5 @@ if (( FINDINGS == 0 )); then
 fi
 
 echo "Vocabulary gate: $FINDINGS finding(s)" >&2
-echo "Blocking gate: fix each finding above. A 'layer' sense takes the reserved term (docs/adr/container_execution_model.md); a 'thing' takes the artifact the sentence means (docs/reference/terminology.md)." >&2
+echo "Blocking gate: fix each finding above. A 'layer' sense takes the reserved term (docs/adr/container_execution_model.md); a banned noun takes the artifact or the class the sentence means (docs/reference/terminology.md)." >&2
 exit 1

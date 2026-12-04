@@ -19,7 +19,7 @@ Two rules govern the run.
 
 First, verify the fold, never assume it. `git rebase --autosquash` reports success when it has matched nothing at all, and it matches on the target's subject line, not on the hash you named. Every failure this runbook exists to prevent came from a rebase that exited zero over a fixup still sitting at the top of the branch. Read the change out of the target commit by hand before you report.
 
-Second, a correction that changes what kind of commit it is does not fold. If the correction would change the target's type, or would make it need a handover it does not have, it is its own commit with its own iteration and handover. Folding is for a correction that belongs to the commit it names.
+Second, a correction that changes the commit's type does not fold. If the correction would change the target's type, or would make it need a handover it does not have, it is its own commit with its own iteration and handover. Folding is for a correction that belongs to the commit it names.
 
 Report and stop when the fold needs an interactive rebase with several conflict edits. The cost has moved past an amendment, and the alternative instrument is a port, the `prepare` runbook. What may be amended after a close is in [`iteration_protocol.md`](/opt/sandbox/docs/reference/iteration_protocol.md); this runbook decides only where it lands.
 

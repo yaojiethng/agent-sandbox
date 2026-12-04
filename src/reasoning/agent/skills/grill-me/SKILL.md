@@ -10,7 +10,7 @@ Ground the interview in the problem before questioning the plan. Establish a pro
 
 1. The problem we encountered.
 2. How we are sure it is a problem. State the evidence we observed.
-3. The kind of solution we are trying to achieve.
+3. The property the solution must have.
 
 Take each part from the session when the session already holds it: the goal and problem a plan session recorded, the context it gathered, and the conversation a direct invocation arrives in. Ask only for a part the session lacks. The summary is required of every session, so a caller with no prior context is asked for all three parts before the interview starts.
 
@@ -44,7 +44,7 @@ Options:
 -> **Recommendation:** <the option you recommend, and why>
 ```
 
-Offer the options that differ in kind, each with its benefit and its tradeoff, then recommend one. Do not present a recommendation without the alternatives it beat.
+Offer options that differ in what they change, each with its benefit and its tradeoff, then recommend one. Do not present a recommendation without the alternatives it beat.
 
 Finding _facts_ is your job, never the operator's. When the question needs a fact from the environment (filesystem, tools, etc.), explore the codebase, or use the `dispatch` skill to send a read-only child after a search large enough to run beside the interview; do not ask the operator for anything you could look up yourself. Do not block the whole interview on it: only a question downstream of that fact waits for the child to report.
 
