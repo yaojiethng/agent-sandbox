@@ -1,6 +1,6 @@
 ---
 name: git-discipline
-description: agent-sandbox's git-discipline skill - the history as a commons, the four properties a series holds, the commit message, the commit types, the branch names, the fold rules and the maintenance runbooks.
+description: agent-sandbox's git-discipline skill - the history as a commons. Use when writing a commit message, folding a correction into a delivery commit, naming a branch, or judging what a series of commits must hold.
 ---
 
 # git-discipline

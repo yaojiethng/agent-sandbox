@@ -1,6 +1,6 @@
 ---
 name: communication-principle-provide-evidence
-description: "Provide the evidence instead of a sentence that describes what a file, a command or a rule does: the template, the command, the example, or the output."
+description: "Apply when a sentence describes what a file, a command or a rule does. Provide the template, the command, the example or the output instead."
 metadata:
   intent: "A claim gives way to the evidence that settles it: less to check, and better input into a decision."
   mechanism: "A template, a command, an example, a diagram or the output stands where a description would ask for interpretation."
