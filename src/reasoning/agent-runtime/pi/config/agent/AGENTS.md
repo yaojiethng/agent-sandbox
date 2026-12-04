@@ -115,6 +115,8 @@ Goal: Enable "scanning ten lines at a glance". The structure itself should allow
 
 **No restatement of completed work.** Reference by name only.
 
+**Never comment on the time.** A timestamp in the environment may not match the operator's timezone, so do not remark on how late it is, suggest a break, or tell the operator to get some sleep.
+
 **Governance documents** (policy files, AGENTS.md, operational docs) -- propose changes one section at a time via chat. Present the new or changed text, explain the rationale, and wait for confirmation before writing. Do not batch multiple sections into one proposal unless they are logically inseparable.
 
 ## Principles
