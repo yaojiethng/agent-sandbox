@@ -14,6 +14,7 @@ This document is the index and view of the documentation ecosystem. It states no
 | ADR (`docs/adr/`) | the rationale behind a standing principle: the chosen option, the rejected alternatives, the reasons | durable | sections numbered; decisions `D` | the `decision-records` convention, `.agents/skills/decision-records/SKILL.md` |
 | Concept document (`docs/reference/`) | a conceptual model: abstract state transitions, cross-component interactions, principles no single component owns | durable | sections numbered where the document navigates by number | the `project-documentation` convention, `.agents/skills/project-documentation/SKILL.md` -- What each document type owes |
 | Architecture document (`docs/reference/`) | implementation design and decisions | durable | sections numbered where the document navigates by number | the `project-documentation` convention, `.agents/skills/project-documentation/SKILL.md`; the freeze rule is in [`system_overview.md`](../reference/system_overview.md) |
+| Model source (`tests/model/<subject>/`) | the rule itself, as data a runner executes: the records, the derivations and the laws, each bound to a check | durable | one directory per subject; laws as `L` ids, findings by id | the `testing` convention, `.agents/skills/testing/references/test-homes.md` -- `tests/model/` |
 | `readme.md` | entry point for humans and agents: system invariants, architecture layer model, documentation guide path | durable | no item numbers | -- |
 | `AGENTS.md` | provider notes, collaboration protocol, role, read discipline, output format rules | durable | no item numbers | -- |
 | Roadmap (`devlog/roadmap.md`) | active planning; future and TODO items land here | durable | identity `M` and `T` codes; no renumbering | the project's `task-list` convention |
@@ -27,7 +28,7 @@ The policy set is every `docs/**/*_policy.md` file, in any folder. The other fol
 
 ## Folder taxonomy
 
-A document lives in exactly one `docs/` folder or in `devlog/`. The folders, the mode each one serves and what each holds are the `project-documentation` convention's, at `.agents/skills/project-documentation/references/organization.md`; the placement rule (each document in exactly one category) is in the same convention, `.agents/skills/project-documentation/SKILL.md`.
+A document lives in exactly one `docs/` folder or in `devlog/`. A model source is the one maintained record outside those two places: it lives at `tests/model/<subject>/`, beside the runner that checks it, because code and tests bind to it rather than read it. The folders, the mode each one serves and what each holds are the `project-documentation` convention's, at `.agents/skills/project-documentation/references/organization.md`; the placement rule (each document in exactly one category) is in the same convention, `.agents/skills/project-documentation/SKILL.md`.
 
 `reference/` reaches every session because the image mounts it; `adr/`, `development/` and `devlog/` are this project's, so a session in a provisioned project reads that project's own. `## Reach` states the axis and `scripts/check_reach.sh` holds it to the manifest.
 
@@ -35,7 +36,7 @@ The `devlog/` records sit outside the four modes, and `.agents/skills/work-log/S
 
 ## Durability
 
-A document is durable when it is kept and maintained as a reference after the session that produced it. Maintained documents are durable. A discussion record is reference-durable: its life is the roadmap row that owns it, and `.agents/skills/work-log/SKILL.md` determines when that life begins and ends. This document classifies durability and states no rule about a record's life. A handover decays; a tmp file or chat record is never kept. The durable source of truth of the approaches considered and the knowledge tests is the ADR. Rules that depend on the durable/transient line link here for the classification.
+A document is durable when it is kept and maintained as a reference after the session that produced it. Maintained documents are durable. A discussion record is reference-durable: its life is the roadmap row that owns it, and `.agents/skills/work-log/SKILL.md` determines when that life begins and ends. This document classifies durability and states no rule about a record's life. A handover decays; a tmp file or chat record is never kept. The durable source of truth of a rule is its model source, where one exists, and the durable source of the approaches considered and the knowledge tests is the ADR. Rules that depend on the durable/transient line link here for the classification.
 
 ## Reach
 
@@ -92,6 +93,7 @@ Documents promote along a path, and each step is an obligation whose source of t
 
 - **Discussion to ADR.** A discussion doc settles into an ADR when the change stabilizes a principle whose consequences reach beyond the change, and the record lives until its row closes. Rule: the `decision-records` convention, `.agents/skills/decision-records/SKILL.md` -- When one begins, and A discussion record lives until its task does.
 - **Concept to ADR.** The concept document is the parent; the ADR is the explainer that records why the model was chosen. Rule: the `decision-records` convention, `.agents/skills/decision-records/SKILL.md` -- The record set.
+- **Model to ADR.** The model source states the rule a runner executes; the ADR records why that rule beat its alternatives and what it replaced, never what the model says. Rule: the `decision-records` convention, `.agents/skills/decision-records/SKILL.md` -- The record set.
 - **Concept to architecture.** The concept states the model; the architecture document carries the implementation design. What a concept document describes is in the `project-documentation` convention, `.agents/skills/project-documentation/SKILL.md` -- What each document type owes.
 
 ## Boundary
@@ -106,6 +108,7 @@ Everything under a project's `.agents/` is project-scoped: that project's sessio
 |---|---|
 | "I am new here -- what documents exist and which do I need?" | this document |
 | "What is a concept document against an ADR or a discussion?" | Promotion topology |
+| "Where does a model live, and what does it owe?" | the `testing` convention, `.agents/skills/testing/references/test-homes.md` -- `tests/model/`; the model source's row in The record table names its durability |
 | "Where does this file go?" | Folder taxonomy (this document); the placement rule is in the `project-documentation` convention, `.agents/skills/project-documentation/SKILL.md` -- Folder tree |
 | "What modality is this sentence, and where is its source of truth?" | [`agent_workflow.md`](agent_workflow.md#instruction-modality) |
 | "How do I write the prose?" | the `communication-principle-*` corpus, indexed in the provider `AGENTS.md` |

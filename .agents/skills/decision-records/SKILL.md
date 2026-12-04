@@ -27,6 +27,8 @@ An ADR records the reasoning behind one standing principle. It states the chosen
 
 A concept document states a model; its ADR states why that model beat its alternatives. The concept is the parent and links its ADRs as further reading. The ADR does not restate the model.
 
+A model source states the rule itself, as data a runner executes; the ADR records why that rule beat its alternatives and what it replaced. The model is the first design input and the ADR is its changelog: a revised model leaves the entry that chose it as written, so the file never holds two live versions of one rule. The model source is named in [`documentation_taxonomy.md`](../../../docs/reference/documentation_taxonomy.md) -- The record table, and its shape is in the `testing` convention, [`.agents/skills/testing/references/test-homes.md`](../testing/references/test-homes.md) -- `tests/model/`.
+
 ## What an entry holds
 
 The newest entry sits at the top. The entry marked `Current:` is the live decision, and the entries below it are historical. Each entry written from the template keeps its field order: Decision (with its reason), Evidence, Rejected alternatives, Edge cases / drivers. A historical entry keeps the order it was written in.
