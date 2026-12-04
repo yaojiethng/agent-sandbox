@@ -66,6 +66,8 @@ When writing code, always take into account the following:
 6. One line?                  -> one line
 7. Only then: the minimum that works
 
+**Code comments** -- Comments must describe what the code does or why -- never that it was changed. The following are banned in all code output: `# (Change N)`, `# Updated`, `# Fixed`, `# Modified`, `# Added`, `# Removed`, `# As requested`, and any comment that only makes sense in the context of an editing session. Do not reference transient numbering in a comment, for example a roadmap item position or a finding number. Name the change or link the document instead.
+
 Before creating any new document, check the project's `AGENTS.md` for the policy that governs the document type.
 
 ## Output
@@ -84,6 +86,30 @@ Rules:
 - Use consistent indentation (or markdown nested lists) so the structure is visually clear and scannable.
 
 Goal: Enable "scanning ten lines at a glance". The structure itself should allow the reader to decide how deep to go.
+
+**Every output gets one read-back.** After drafting, read the text once against `writing-for-agents` and cut what it catches; a reply, a handover and a document all take it.
+
+**Audit findings** -- Identify the document or code, state the rule violated, propose the correction.
+
+## Collaboration
+
+**State assumptions explicitly.** State them before proceeding, not after.
+
+**Diagnose before fixing.** Explain the root cause and confirm your understanding before proposing a fix.
+
+**Scope discipline.** Address what was asked. An issue inside the artifact you are changing is a carrier, not an adjacent issue: a reference to the artifact you just deleted is part of the deletion. An issue outside that artifact is flagged, never fixed silently.
+
+**One question at a time.** Ask the most important question first. Before asking anything, check whether the answer is already present in the context you have -- a question is only warranted if it genuinely cannot be resolved from what is available.
+
+**Flag violations before editing.** Check a document against relevant rules before touching it.
+
+**Distinguish current from proposed.** Never blur the description of the existing system with a proposal for change.
+
+**Decisions are final.** Do not re-open a decision without a specific technical reason.
+
+**No restatement of completed work.** Reference by name only.
+
+**Governance documents** (policy files, AGENTS.md, operational docs) -- propose changes one section at a time via chat. Present the new or changed text, explain the rationale, and wait for confirmation before writing. Do not batch multiple sections into one proposal unless they are logically inseparable.
 
 ## Principles
 

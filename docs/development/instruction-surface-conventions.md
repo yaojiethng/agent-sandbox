@@ -145,6 +145,7 @@ A rule about where sections belong is maintenance material and lives here, not i
 | reading a tree before opening it | `Read Discipline` | provider |
 | dispatching a subagent, and the review as its seat-count mode | `Subagents` | provider |
 | the status a turn ends with | `Reporting` | provider |
+| how a turn and a change are conducted | `Collaboration` | provider |
 
 The table is the judgement; it proves nothing about whether a ruling was right, which is what the ruling classes are for.
 

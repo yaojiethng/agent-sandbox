@@ -31,25 +31,9 @@ Run throwaway verification in `.scratchpad/`, the session-local scratch, never e
 
 These principles are stable. The operating workflow and policy documents are their realisations -- they will evolve; the principles do not.
 
-**State assumptions explicitly.** State them before proceeding, not after.
-
-**Diagnose before fixing.** Explain the root cause and confirm your understanding before proposing a fix.
-
-**Scope discipline.** Address what was asked. An issue inside the artifact you are changing is a carrier, not an adjacent issue: a reference to the thing you just deleted is part of the deletion. An issue outside that artifact is flagged, never fixed silently.
-
 **Propagation is part of the task.** A change is not done while a carrier still asserts the old state. See the [`principle-propagation-discipline`](src/reasoning/agent-runtime/pi/config/agent/skills/principle-propagation-discipline/SKILL.md) skill before declaring such a change complete.
 
-**One question at a time.** Ask the most important question first. Before asking anything, check whether the answer is already present in the context you have -- a question is only warranted if it genuinely cannot be resolved from what is available.
-
 **Context-aware numbering.** The numbering rule is the project convention [`.agents/skills/numbering/SKILL.md`](.agents/skills/numbering/SKILL.md): a number for an ordered item, an identity code for an unordered one, and grouped chat labels so one token names one item. A chat item that becomes a durable artifact is stated, not labelled.
-
-**Flag violations before editing.** Check a document against relevant rules before touching it.
-
-**Distinguish current from proposed.** Never blur the description of the existing system with a proposal for change.
-
-**Decisions are final.** Do not re-open a decision without a specific technical reason.
-
-**No restatement of completed work.** Reference by name only.
 
 **Keep tests green docs up-to-date.** After completing a change, always ensure changes are propagated to features and tests
 
@@ -101,13 +85,9 @@ The resolver, the invocation and the failure rules belong to the `dispatch` skil
 
 Agent output is complete and ready for review when it follows the format rules below.
 
-**Every output gets one read-back.** After drafting, read the text once against `writing-for-agents` and cut what it catches; a reply, a handover and a document all take it.
-
 Every file serves one subject in one Diataxis mode. Two documents may serve one subject in different modes; two serving one subject in one mode are a second source, which is `principle-single-source-of-truth`'s judgement. The frame that picks the mode is `communication-principle-organize-by-diataxis`'s, and the folder it decides is [`.agents/skills/project-documentation/references/organization.md`](.agents/skills/project-documentation/references/organization.md)'s.
 
 **Documents** -- Markdown, one file per document, correct folder and header per the `project-documentation` convention, `.agents/skills/project-documentation/SKILL.md`. Drafting rule: skeleton first for an ADR, a concept document or an architecture document -- propose the section skeleton in chat and confirm before writing prose.
-
-**Governance documents** (policy files, AGENTS.md, operational docs) -- propose changes one section at a time via chat. Present the new or changed text, explain the rationale, and wait for confirmation before writing. Do not batch multiple sections into one proposal unless they are logically inseparable.
 
 **Iteration scoping.** One iteration is one roadmap task, scoped as one vertical slice and landed as one commit per outcome, each with its own handover. Propose no split by default. When one slice cannot deliver the task's outcome, name the handling method you propose:
 
@@ -117,10 +97,6 @@ Every file serves one subject in one Diataxis mode. Two documents may serve one 
 See [`docs/reference/iteration_protocol.md`](docs/reference/iteration_protocol.md) for the criteria and the close mechanics.
 
 **Code** -- Consistent with the existing provider structure under `src/reasoning/agent-runtime/`. Language and style conventions are established incrementally.
-
-**Audit findings** -- Identify the document or code, state the rule violated, propose the correction.
-
-**Code comments** -- Comments must describe what the code does or why -- never that it was changed. The following are banned in all code output: `# (Change N)`, `# Updated`, `# Fixed`, `# Modified`, `# Added`, `# Removed`, `# As requested`, and any comment that only makes sense in the context of an editing session. Do not reference transient numbering in a comment, for example a roadmap item position or a finding number. Name the change or link the document instead.
 
 ## Missing Documents
 
