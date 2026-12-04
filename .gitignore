@@ -58,6 +58,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
+# === Mutation runs ===
+*.mutation-bak
+
 # === OS & IDE Specific ===
 .DS_Store
 Thumbs.db

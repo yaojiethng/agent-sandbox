@@ -61,6 +61,19 @@ MUTATIONS_STRICT="${MUTATIONS_STRICT:-0}"
 MUTATIONS_REQUIRED_SUBJECTS="${MUTATIONS_REQUIRED_SUBJECTS:-}"
 SECONDS=0
 
+# A killed run must not leave a mutant in the tree. `timeout`, a Ctrl-C or a
+# closed terminal ends the script between the apply and the restore, and the
+# mutated subject then looks like an ordinary edit to the next `git add`. The
+# backup is restored on any exit, and the subject is tracked only while a
+# mutation is in flight.
+MUTANT_SUBJECT=""
+restore_mutant() {
+  [[ -n "$MUTANT_SUBJECT" && -f "$MUTANT_SUBJECT.mutation-bak" ]] || return 0
+  cp "$MUTANT_SUBJECT.mutation-bak" "$MUTANT_SUBJECT"
+  rm -f "$MUTANT_SUBJECT.mutation-bak"
+}
+trap restore_mutant EXIT INT TERM
+
 # The subject-to-tests lookup. The test-file naming rule in the `testing`
 # skill ("the file is named for its subject") is the source: each test file
 # is named for the subject it covers. Where a subject has more than one suite, list them all.
@@ -253,8 +266,13 @@ run_row() {
     return 0
   fi
 
+  # The marker is set here, in the parent: run_mutation runs in the command
+  # substitution below, so a kill inside it would leave the parent’s trap
+  # with nothing to restore.
   local out verdict
+  MUTANT_SUBJECT="$MUTATIONS_ROOT/$subject"
   out="$(run_mutation "$row")"
+  MUTANT_SUBJECT=""
   verdict="${out##*$'\n'}"
   printf '%s\n' "${out%$'\n'*}"
   case "$verdict" in
