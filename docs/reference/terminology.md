@@ -12,6 +12,8 @@ These are reserved technical terms: use them with exactly the meanings defined b
 
 The bare noun is never left unqualified. A size of text is a [language unit](#language-unit): give the full term at its first mention in a document and `unit` after it. Every other sense carries its own qualifier, a `work unit`, a `test unit`, a `unit of a pass`, a `unit of measure`, and `unit test`, `unit suite` and `test unit` are compounds that stand as they are. It is not a synonym for a record entity: where the sentence means the [iteration](#iteration), the delivery commit, the branch, the handover, the roadmap row or the numbered item, name that. `harness unit` and `operator unit` are the session and the iteration.
 
+Two compounds are reserved, and only these two: `capability layer` and `reasoning layer`. The word `layer` alone is ordinary, so qualify it by what stacks; the execution extent and the environment ownership of a session are the [sub-domain](#sub-domain) and the [plane](#plane), not a stack position. `scripts/check_vocabulary.sh` fails the qualifiers that stand for those harness concepts.
+
 ## thing
 
 Banned as a noun. It names no referent, so nothing in the text can be checked against it: write the artifact, the file, the value, the clause, the field, the row, the command or the output instead. `scripts/check_vocabulary.sh` holds the ban over the shipping instruction surfaces, and the gate skips the heading that states the word; a record keeps it.
@@ -454,23 +456,46 @@ Every attribution names its provenance. An attribution with none is a guess, and
 
 ---
 
-## layer
+## capability layer
 
-The container architecture of a session: the capability layer and the reasoning layer. Reserved to this sense, and not used for execution extent or environment ownership.
+The container that owns the sandbox: it controls what working content the agent can reach, and it is isolated per project.
 
 ### Identity
 
-- capability layer; reasoning layer
+- the sandbox volume, the seed pipeline and the diff pipeline
 
 ### Scope
 
-- a session runs one capability layer and one reasoning layer; the separation is `docs/adr/agent_sandbox_two_container_separation.md`.
+- the execution and delivery half of a session; `docs/adr/agent_sandbox_two_container_separation.md` states the split and `docs/reference/two_layer_model.md` the conceptual model.
 
 ### Relationships
 
-- Execution extent is a [sub-domain](#sub-domain); environment ownership is a [plane](#plane).
+- Paired with the [reasoning layer](#reasoning-layer), which attaches to it with `--volumes-from`.
+- Varies by project: its tool surface and sandbox contents are what the project requires.
 
-**Last updated:** 2026-10-15
+**Last updated:** 2026-12-04
+
+---
+
+## reasoning layer
+
+The container that runs the agent: the model, the conversation, the injected context and the operator interface.
+
+### Identity
+
+- the agent runtime, one per provider
+
+### Scope
+
+- the interface and decision half of a session.
+
+### Relationships
+
+- Paired with the [capability layer](#capability-layer), which starts first and owns the sandbox.
+- Varies by operator: model, interface, cost and deployment context; swappable without changing how project content is reached.
+- Isolated from the host, and not per project.
+
+**Last updated:** 2026-12-04
 
 ---
 
@@ -532,7 +557,7 @@ An ownership slice within a [sub-domain](#sub-domain): host substrate, session g
 
 - Planes resolve bottom-up within a sub-domain; the session guarantee is the invariant boundary of single-agent execution.
 - A plane has one owner at every point of a move: the plane's owner is named, and the target ownership is the work, not a present state.
-- Not a [layer](#layer), which names the container architecture.
+- Not a [capability layer](#capability-layer) or a [reasoning layer](#reasoning-layer).
 
 **Last updated:** 2026-11-12
 
@@ -559,7 +584,7 @@ A language unit is a size of text, taken as the span a judgement reads. Two fami
 - The borrowing, and what this repository keeps, rewrites, adds and drops: `.agents/registry/citations/halliday-rank-scale.json`.
 - The grammatical units are what ASD-STE100 Issue 9 sections its rules by: Section 1 Words, 2 Multi-word nouns, 3 Verbs and 4 Sentences. The text units are its writing types: Section 5 Procedural, 6 Descriptive with the paragraph rules 6.4 to 6.6, and 7 Safety.
 - `phrase` is the language unit neither the corpus nor STE holds a rule at.
-- Not a [layer](#layer) or a [plane](#plane), which name the container architecture.
+- Not a [capability layer](#capability-layer), a [reasoning layer](#reasoning-layer) or a [plane](#plane).
 - Not grain, which is how finely a unit is divided: an iteration has a grain, a section has a grain, and a language unit is the unit divided.
 
 **Last updated:** 2026-11-19

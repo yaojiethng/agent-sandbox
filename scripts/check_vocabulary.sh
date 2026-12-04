@@ -9,9 +9,10 @@
 # record). The entry's own heading is the one line that states the word, and the
 # gate skips that line.
 #
-# `layer` is reserved for the container architecture: the capability layer and
-# the reasoning layer. The other senses are replaced, per the reserved-terms
-# table in docs/adr/coding_agent_project_bindings.md and the model in
+# The two container layers name themselves: `capability layer` and
+# `reasoning layer`. The pattern fails the qualifiers that stand for the other
+# senses, per the reserved-terms table in
+# docs/adr/coding_agent_project_bindings.md and the model in
 # docs/adr/container_execution_model.md: instruction roots use "surface",
 # `AGENTS.md` scope names the file, record dependency uses "class" or "record",
 # agent nesting uses "levels", and Docker build keeps Docker's own term.

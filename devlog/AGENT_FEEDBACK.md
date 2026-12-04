@@ -69,8 +69,8 @@ The tell: a gate whose stop is a clause loses to an operating mode that says not
 
 ```text
 state: open
-scoped: the communication principles, and any convention or skill drafted from the session's own reasoning
-legacy: none
+scoped: the communication principles, any convention or skill drafted from the session's own reasoning, and a decision record whose template mandates its fields
+legacy: the deletion-only revision fixed the 2026-11-14 shape; it does not reach a record whose fields the template mandates, where deleting a field is not the available move
 mitigation: draft the claim in the deciding register, then revise by deletion only: an opener carries one claim and no evidence, and never states its own shape
 ```
 
@@ -79,6 +79,8 @@ Writing the `git-discipline` opener, the working version was: *Dense, self-carry
 The published shape is a ladder: a maxim, its support, a restatement. The trace sentence is the conclusion alone, with the roles compressed into a parenthetical and a cost set against a loss, so it argues instead of asserting. A ladder is what exposition is taught to look like, so `cut-what-carries-nothing` passes it: each rung reads as content, and the deletion that removes the shape removes two thirds of the text.
 
 The tell is register, not length. Reasoning is written to decide something for a reader who holds the context; prose is written to present it to one who does not, and presenting adds the introduction and the summary. The fix that works is to keep the deciding sentence as the artifact and revise by deletion, never by addition.
+
+**Recurrence, 2026-12-04.** A one-line narrowing of one word's scope landed with a twenty-line ADR entry: four mandated fields filled, one rejection invented, and one edge case restating the entry's own decision. The deletion-only fix does not reach a template that mandates its fields, so the field set read as a floor to satisfy rather than a ceiling to stay under. The test that would have caught it: what breaks if this field is absent. For a rejection, the answer is nothing unless the session actually rejected it.
 
 ---
 

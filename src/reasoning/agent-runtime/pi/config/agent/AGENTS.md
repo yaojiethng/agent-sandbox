@@ -2,7 +2,7 @@
 
 pi loads this file at every session start, before the project's `AGENTS.md`, through its CWD-walk discovery mechanism. It describes pi-specific behavior that applies regardless of the project being worked on.
 
-Project-specific context lives in `sandbox/AGENTS.md` (loaded second, concatenated after this file). See that file for project conventions, commands, and architecture.
+The project's `AGENTS.md` loads after this one and narrows these rules for one tree. It holds that tree's conventions, commands and architecture.
 
 ## Container Resources
 
@@ -90,6 +90,12 @@ Goal: Enable "scanning ten lines at a glance". The structure itself should allow
 **Every output gets one read-back.** After drafting, read the text once against `writing-for-agents` and cut what it catches; a reply, a handover and a document all take it.
 
 **Audit findings** -- Identify the document or code, state the rule violated, propose the correction.
+
+## Vocabulary
+
+- **`thing` and `kind` are banned as nouns.**
+- **`layer` takes a qualifier.** A `presentation layer`, a `data layer`, a `network layer`; never bare.
+- **`unit` takes a qualifier.** A `work unit`, a `test unit`, a `time unit`, a `unit of measure`; never bare.
 
 ## Collaboration
 

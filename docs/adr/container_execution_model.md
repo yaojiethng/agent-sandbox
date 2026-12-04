@@ -1,6 +1,6 @@
 # Container Execution Model
 
-**Current:** 2026-11-12
+**Current:** 2026-12-04
 
 ## Requirements
 
@@ -8,9 +8,21 @@
 |---|---|---|
 | R1 | One diff source of truth | the diff pipeline reads exactly one filesystem, whatever the environment |
 | R2 | One owner per plane | each ownership slice has exactly one owner, named in the model |
-| R3 | Reserved vocabulary | `layer` names the container architecture and nothing else |
+| R3 | Reserved vocabulary | the two container names are reserved, `capability layer` and `reasoning layer`; `layer` alone is ordinary (narrowed 2026-12-04) |
 | R4 | Stabilization order | a plane stabilizes before the next, within a sub-domain; a sub-domain stabilizes before the next |
 | R5 | A bidirectional declaration | what a project declares to the harness, and what the harness may write into a project, are both stated |
+
+## 2026-12-04 -- The word stays ordinary; the two container names are reserved
+
+**Decision:** R3 narrows to the two names the containers write: `capability layer` and `reasoning layer` are reserved, and `layer` alone is ordinary, qualified by what stacks. Every other sense keeps its replacement, and `scripts/check_vocabulary.sh` fails the qualifiers that stand for them.
+
+**Rationale:** R3 claimed the word for this project, and the claim is false for a session on any other project, where a `presentation layer` and a `data layer` are ordinary English. An always-loaded rule that is false for its reader teaches that reader to discount the section it sits in. Reserving the two compounds keeps what R3 protected -- no other sense takes either name -- and stating the rule generally frees a shipped file from a repository-only reference.
+
+**Rejected alternatives:**
+
+- *Reserve the word in the general rule, and relax it per project.* Rejected on intent. The always-loaded layer would state a rule its project layer contradicts, and that pair is safe only when the general rule is true.
+
+**Edge case:** the 2026-10-15 entry keeps its sentence as written; this entry supersedes its meaning and does not rewrite it.
 
 ## 2026-11-12 -- One owner at a time, and the declaration crosses in both directions
 

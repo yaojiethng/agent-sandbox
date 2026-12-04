@@ -85,6 +85,8 @@ The resolver, the invocation and the failure rules belong to the `dispatch` skil
 
 Agent output is complete and ready for review when it follows the format rules below.
 
+**Words.** `layer` qualifies here only as a `capability layer` or a `reasoning layer`.
+
 Every file serves one subject in one Diataxis mode. Two documents may serve one subject in different modes; two serving one subject in one mode are a second source, which is `principle-single-source-of-truth`'s judgement. The frame that picks the mode is `communication-principle-organize-by-diataxis`'s, and the folder it decides is [`.agents/skills/project-documentation/references/organization.md`](.agents/skills/project-documentation/references/organization.md)'s.
 
 **Documents** -- Markdown, one file per document, correct folder and header per the `project-documentation` convention, `.agents/skills/project-documentation/SKILL.md`. Drafting rule: skeleton first for an ADR, a concept document or an architecture document -- propose the section skeleton in chat and confirm before writing prose.
