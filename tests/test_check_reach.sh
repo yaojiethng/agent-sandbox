@@ -23,9 +23,18 @@ test_setup
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 GATE="$REPO_ROOT/scripts/check_reach.sh"
 
-FIXTURE_ROOT_DIR="$FIXTURE_DIR/fixture"
-MANIFEST="$FIXTURE_ROOT_DIR/src/build/container-interface.json"
-TAXONOMY="$FIXTURE_ROOT_DIR/docs/reference/documentation_taxonomy.md"
+# fresh_fixture  --  derive this case's paths from the per-test FIXTURE_DIR and
+# clear the globals a case may set. run_test allocates FIXTURE_DIR fresh for every
+# case, so a case inherits nothing from the case that ran before it: neither a file
+# it wrote nor a variable it set.
+fresh_fixture() {
+  FIXTURE_ROOT_DIR="$FIXTURE_DIR/fixture"
+  MANIFEST="$FIXTURE_ROOT_DIR/src/build/container-interface.json"
+  TAXONOMY="$FIXTURE_ROOT_DIR/docs/reference/documentation_taxonomy.md"
+  FOLDER=""
+  EXTRA_SOURCE=""
+  SETUP_FOLDER=""
+}
 
 # write_manifest DESTINATION...  --  one image row per destination, each sourced
 # from `src/libs/`, plus an optional extra source named by EXTRA_SOURCE.
@@ -69,6 +78,7 @@ run_gate() {
 }
 
 test_clean() {
+  fresh_fixture
   mkdir -p "$FIXTURE_ROOT_DIR/src/libs" "$FIXTURE_ROOT_DIR/devlog"
   FOLDER="devlog/"
   write_manifest "/opt/sandbox/lib/"
@@ -77,6 +87,7 @@ test_clean() {
 }
 
 test_unmounted_destination_is_named() {
+  fresh_fixture
   mkdir -p "$FIXTURE_ROOT_DIR/src/libs" "$FIXTURE_ROOT_DIR/devlog"
   FOLDER="devlog/"
   write_manifest "/opt/sandbox/lib/" "/opt/elsewhere/data/"
@@ -87,6 +98,7 @@ test_unmounted_destination_is_named() {
 }
 
 test_empty_mount_is_named() {
+  fresh_fixture
   mkdir -p "$FIXTURE_ROOT_DIR/src/libs" "$FIXTURE_ROOT_DIR/devlog"
   FOLDER="devlog/"
   write_manifest "/opt/sandbox/lib/"
@@ -97,6 +109,7 @@ test_empty_mount_is_named() {
 }
 
 test_shipped_repository_folder_is_named() {
+  fresh_fixture
   mkdir -p "$FIXTURE_ROOT_DIR/src/libs" "$FIXTURE_ROOT_DIR/devlog"
   FOLDER="devlog/"
   EXTRA_SOURCE="devlog/"
@@ -105,10 +118,10 @@ test_shipped_repository_folder_is_named() {
   assert_run 1 "$GATE --manifest $MANIFEST --taxonomy $TAXONOMY --root $FIXTURE_ROOT_DIR" \
     "a repository-only folder the manifest ships fails the gate"
   assert_contains "$RUN_OUT" "devlog/" "the finding names the folder"
-  unset EXTRA_SOURCE
 }
 
 test_missing_delivered_folder_is_named() {
+  fresh_fixture
   mkdir -p "$FIXTURE_ROOT_DIR/src/libs"
   FOLDER="workflow/absent/"
   EXTRA_SOURCE="workflow/"
@@ -118,10 +131,10 @@ test_missing_delivered_folder_is_named() {
   assert_run 1 "$GATE --manifest $MANIFEST --taxonomy $TAXONOMY --root $FIXTURE_ROOT_DIR" \
     "a delivered folder the tree lacks fails the gate"
   assert_contains "$RUN_OUT" "workflow/absent/" "the finding names the folder"
-  unset EXTRA_SOURCE
 }
 
 test_section_boundary() {
+  fresh_fixture
   mkdir -p "$FIXTURE_ROOT_DIR/src/libs" "$FIXTURE_ROOT_DIR/devlog"
   FOLDER="devlog/"
   write_manifest "/opt/sandbox/lib/"
@@ -132,6 +145,7 @@ test_section_boundary() {
 }
 
 test_setup_route_is_named() {
+  fresh_fixture
   local setup="workflow/coding-agent/skills/initialize/assets/conventions/"
   mkdir -p "$FIXTURE_ROOT_DIR/src/libs" "$FIXTURE_ROOT_DIR/devlog" "$FIXTURE_ROOT_DIR/$setup"
   FOLDER="devlog/"
@@ -140,10 +154,10 @@ test_setup_route_is_named() {
   assert_run 1 "$GATE --manifest $MANIFEST --taxonomy $TAXONOMY --root $FIXTURE_ROOT_DIR" \
     "a project-setup corpus no route states fails the gate"
   assert_contains "$RUN_OUT" "$setup" "the finding names the project-setup folder"
-  rm -rf "$FIXTURE_ROOT_DIR/workflow"
 }
 
 test_stated_setup_route_is_clean() {
+  fresh_fixture
   mkdir -p "$FIXTURE_ROOT_DIR/src/libs" "$FIXTURE_ROOT_DIR/devlog" \
     "$FIXTURE_ROOT_DIR/workflow/coding-agent/skills/initialize/assets/conventions"
   FOLDER="devlog/"
@@ -151,8 +165,6 @@ test_stated_setup_route_is_clean() {
   write_manifest "/opt/sandbox/lib/"
   write_taxonomy "/opt/sandbox/"
   run_gate
-  unset SETUP_FOLDER
-  rm -rf "$FIXTURE_ROOT_DIR/workflow"
 }
 
 # --- the model's bindings --------------------------------------------------
@@ -191,7 +203,6 @@ model_fixture() {
   MODEL_DIR="$FIXTURE_DIR/model"
   MODEL_CATALOG_FILE="$FIXTURE_DIR/catalog.jsonl"
   mkdir -p "$MODEL_DIR" "$FIXTURE_ROOT_DIR/src/libs" "$FIXTURE_ROOT_DIR/devlog"
-  rm -rf "$FIXTURE_ROOT_DIR/workflow"
   printf '%s\n' "$MODEL_CATALOG" > "$MODEL_CATALOG_FILE"
   {
     printf '# Fixture kinds\n\n'
@@ -210,6 +221,7 @@ run_model_gate() {
 }
 
 test_a_bound_model_is_clean() {
+  fresh_fixture
   model_fixture "$MODEL_ROWS"
   {
     printf '\n<!-- BEGIN GENERATED: reach-kinds -->\n'
@@ -222,30 +234,35 @@ test_a_bound_model_is_clean() {
 }
 
 test_a_kind_with_no_row_is_named() {
+  fresh_fixture
   model_fixture "$(printf '%s\n' "$MODEL_ROWS" | grep -v '`route`')"
   run_model_gate 1 "a kind the gate emits and the source omits fails the gate"
   assert_contains "$RUN_OUT" "the gate emits \`route\` and no row declares it" "the finding names the omitted kind"
 }
 
 test_a_row_the_gate_never_emits_is_named() {
+  fresh_fixture
   model_fixture "$(printf '%s\n' "$MODEL_ROWS"; printf '| `invented-kind` | a rule | a fixture | `925` |\n')"
   run_model_gate 1 "a declared kind the gate never emits fails the gate"
   assert_contains "$RUN_OUT" "declares \`invented-kind\`, which the gate never emits" "the finding names the invented kind"
 }
 
 test_a_kind_row_with_no_catalog_row_is_named() {
+  fresh_fixture
   model_fixture "$(printf '%s\n' "$MODEL_ROWS" | sed 's/`925`/`999`/')"
   run_model_gate 1 "a mutation id the catalog lacks fails the gate"
   assert_contains "$RUN_OUT" "names mutation 999" "the finding names the absent id"
 }
 
 test_an_empty_kind_cell_is_named() {
+  fresh_fixture
   model_fixture "$(printf '%s\n' "$MODEL_ROWS" | sed 's/`925`/`none`/')"
   run_model_gate 1 "a kind with no mutation id fails the gate"
   assert_contains "$RUN_OUT" "names no mutation id" "the finding names the empty binding"
 }
 
 test_a_drifted_render_is_named() {
+  fresh_fixture
   model_fixture "$MODEL_ROWS"
   {
     printf '\n<!-- BEGIN GENERATED: reach-kinds -->\n'
@@ -258,6 +275,7 @@ test_a_drifted_render_is_named() {
 }
 
 test_every_file_has_a_context() {
+  fresh_fixture
   mkdir -p "$FIXTURE_ROOT_DIR/src/libs" "$FIXTURE_ROOT_DIR/devlog"
   FOLDER="devlog/"
   write_manifest "/opt/sandbox/lib/"
@@ -272,6 +290,7 @@ test_every_file_has_a_context() {
 }
 
 test_the_command_line_reports_a_rule_the_markdown_gate_reports() {
+  fresh_fixture
   local setup="workflow/coding-agent/skills/initialize/assets/conventions/"
   mkdir -p "$FIXTURE_ROOT_DIR/src/libs" "$FIXTURE_ROOT_DIR/devlog" "$FIXTURE_ROOT_DIR/$setup/numbering"
   FOLDER="devlog/"
@@ -282,11 +301,10 @@ test_the_command_line_reports_a_rule_the_markdown_gate_reports() {
   assert_run 1 "$GATE --manifest $MANIFEST --taxonomy $TAXONOMY --root $FIXTURE_ROOT_DIR" \
     "a shipped document naming an unseeded convention fails the command line"
   assert_contains "$RUN_OUT" "unseeded-convention" "the command reports the rule the Markdown gate reports"
-  unset SETUP_FOLDER
-  rm -f "$FIXTURE_ROOT_DIR/src/libs/notes.md"
 }
 
 test_a_fragment_only_link_is_checked() {
+  fresh_fixture
   mkdir -p "$FIXTURE_ROOT_DIR/src/libs"
   FOLDER="devlog/"
   write_manifest "/opt/sandbox/lib/"
@@ -295,9 +313,37 @@ test_a_fragment_only_link_is_checked() {
   assert_run 1 "$GATE --manifest $MANIFEST --taxonomy $TAXONOMY --root $FIXTURE_ROOT_DIR" \
     "a fragment with no path is checked against the citing file"
   assert_contains "$RUN_OUT" "missing-fragment" "the finding names the absent heading"
-  rm -f "$FIXTURE_ROOT_DIR/src/libs/notes.md"
 }
 
+# The root is allocated per case, so a case that writes into it leaves the next
+# case nothing. These two run in order: the first leaves a file the gate fails on
+# behind, and the second proves the file did not reach it.
+test_a_case_may_leave_a_file_behind() {
+  fresh_fixture
+  mkdir -p "$FIXTURE_ROOT_DIR/src/libs" "$FIXTURE_ROOT_DIR/devlog"
+  FOLDER="devlog/"
+  write_manifest "/opt/sandbox/lib/"
+  write_taxonomy "/opt/sandbox/"
+  printf "%s\n" "# Notes" "[x](absent.md)" > "$FIXTURE_ROOT_DIR/src/libs/notes.md"
+  assert_run 1 "$GATE --manifest $MANIFEST --taxonomy $TAXONOMY --root $FIXTURE_ROOT_DIR" \
+    "a file left behind in the case";
+  assert_contains "$RUN_OUT" "missing-target" "the finding names the absent target";
+}
+
+test_the_next_case_starts_with_an_empty_root() {
+  fresh_fixture
+  if [[ -e "$FIXTURE_ROOT_DIR/src/libs/notes.md" ]]; then
+    fail "the previous case’s file survived into this case"
+  fi
+  mkdir -p "$FIXTURE_ROOT_DIR/src/libs" "$FIXTURE_ROOT_DIR/devlog"
+  FOLDER="devlog/"
+  write_manifest "/opt/sandbox/lib/"
+  write_taxonomy "/opt/sandbox/"
+  run_gate
+}
+
+run_test test_a_case_may_leave_a_file_behind
+run_test test_the_next_case_starts_with_an_empty_root
 run_test test_clean
 run_test test_a_fragment_only_link_is_checked
 run_test test_unmounted_destination_is_named

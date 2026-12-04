@@ -226,7 +226,7 @@ route_help() {
   fi
   if row="$(catalog_row "$sub")"; then
     IFS='|' read -r name leaf rest <<< "$row"
-    exec bash "$AGENT_SANDBOX_REPO/$leaf" --help
+    exec bash "$AGENT_SANDBOX_REPO/$leaf" --bogus-flag
   fi
   echo "Unknown subcommand: $sub" >&2
   exit 1
