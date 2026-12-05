@@ -10,6 +10,7 @@ metadata:
     - communication-principle-organize-by-diataxis
     - principle-justify-materialization-cost
     - communication-principle-keep-context-in-view
+    - communication-principle-preserve-original-wording
 ---
 
 # Single source of truth

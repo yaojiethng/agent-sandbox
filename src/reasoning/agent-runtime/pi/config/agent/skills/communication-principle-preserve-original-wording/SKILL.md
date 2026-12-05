@@ -5,7 +5,10 @@ metadata:
   intent: "Alignment holds only while the wording both parties settled on stands: a reword changes the meaning, and neither side learns that it did."
   mechanism: "A diff against the author's text: the smallest edit that fixes the mistake, and a proposal, with evidence, for the disagreement."
   leitwort: fidelity
-  neighbours: []
+  neighbours:
+    - principle-single-source-of-truth
+    - communication-principle-make-your-referents-reachable
+    - communication-principle-eliminate-metadiscourse
 ---
 
 # Preserve the original wording
@@ -42,4 +45,7 @@ A term that names another concept, a condition that does not match the case it c
 
 **The test.** The test measures fidelity: read the edit word by word against the author's text. The same words stand in the same order and the same structure, apart from the minor mistakes fixed. Where the wording differs, the author's phrasing goes back. If the edit reads more formal, more generic or more like generated text than the original, the author's phrasing goes back. A change to a quantifier, a modal, a negation, a connector, a term, an actor, a condition or an exception is a disagreement.
 
-**What it does not cover.** Where the text sits: [`principle-single-source-of-truth`](../principle-single-source-of-truth/SKILL.md). Whether a session-private referent survives: [`communication-principle-make-your-referents-reachable`](../communication-principle-make-your-referents-reachable/SKILL.md).
+**What it does not cover.**
+
+- **A statement that stands in two places.** Whether the copy or the original holds the wording: [`principle-single-source-of-truth`](../principle-single-source-of-truth/SKILL.md) decides which statement owns it.
+- **A clause that answers a sentence the file no longer contains.** Keeping the author's words keeps the rebuttal: [`communication-principle-make-your-referents-reachable`](../communication-principle-make-your-referents-reachable/SKILL.md) names the rule as it now reads and puts the comparison in the record, and fidelity governs the wording that remains.
