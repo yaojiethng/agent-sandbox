@@ -10,6 +10,11 @@ metadata:
     - communication-principle-keep-context-in-view
     - communication-principle-make-your-referents-reachable
     - communication-principle-preserve-original-wording
+    - communication-principle-maximize-conceptual-leverage
+    - communication-principle-organize-by-diataxis
+    - communication-principle-provide-evidence
+    - communication-principle-single-train-of-thought
+    - communication-principle-structure-instructions-imperatively
 ---
 
 # Eliminate metadiscourse
@@ -39,5 +44,5 @@ A sentence whose subject is the text itself says what the text already says, so 
 - **A language unit in the wrong mode.** The deletion looks right and loses what a move preserves: [`communication-principle-organize-by-diataxis`](../communication-principle-organize-by-diataxis/SKILL.md) files the unit under its mode.
 - **A point that arrives away from where the reader needs it.** The deletion removes the link that would close the distance: [`communication-principle-keep-context-in-view`](../communication-principle-keep-context-in-view/SKILL.md) puts the point beside what needs it.
 - **A statement in two places.** The deletion can remove the authoritative copy: [`principle-single-source-of-truth`](../principle-single-source-of-truth/SKILL.md) decides which one owns the statement.
-- **A session record that names its own session.** The session is the record's subject, so naming it says what the reader came for: [`communication-principle-make-your-referents-reachable`](../communication-principle-make-your-referents-reachable/SKILL.md) `**Where the session is the subject.**` holds that precedence.
+- **A session record that names its own session.** The deletion removes what tells the reader whose record this is: [`communication-principle-make-your-referents-reachable`](../communication-principle-make-your-referents-reachable/SKILL.md) holds that a session record narrates one session.
 - **Metadiscourse in the author's text.** Keeping to the operator's original wording helps minimise introduced metadiscourse; where the author's text already carries it, [`communication-principle-preserve-original-wording`](../communication-principle-preserve-original-wording/SKILL.md) raises it as a disagreement instead.

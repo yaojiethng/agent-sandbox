@@ -47,5 +47,5 @@ A term that names another concept, a condition that does not match the case it c
 
 **What it does not cover.**
 
-- **A statement that stands in two places.** Whether the copy or the original holds the wording: [`principle-single-source-of-truth`](../principle-single-source-of-truth/SKILL.md) decides which statement owns it.
-- **A clause that answers a sentence the file no longer contains.** Keeping the author's words keeps the rebuttal: [`communication-principle-make-your-referents-reachable`](../communication-principle-make-your-referents-reachable/SKILL.md) names the rule as it now reads and puts the comparison in the record, and fidelity governs the wording that remains.
+- **Where the text sits.** [`principle-single-source-of-truth`](../principle-single-source-of-truth/SKILL.md) decides which statement owns the wording.
+- **Whether a session-private referent survives.** [`communication-principle-make-your-referents-reachable`](../communication-principle-make-your-referents-reachable/SKILL.md) anchors it, and names the rule as it now reads where the clause answers a sentence the file no longer contains.
