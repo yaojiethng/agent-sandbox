@@ -11,6 +11,7 @@ metadata:
     - principle-justify-materialization-cost
     - communication-principle-keep-context-in-view
     - communication-principle-preserve-original-wording
+    - principle-vacuous
 ---
 
 # Single source of truth
@@ -38,3 +39,9 @@ When one is stated twice anyway, the statements collide: the reader cannot tell 
 - **A second file copies or derives the content without being responsible for it.** If it asserts what the responsible document asserts, at the same time and in the same form, it is a second statement, and that is the collision. If it asserts something else, an as-of time or a named transformation, it is a materialized view, and [`principle-justify-materialization-cost`](../principle-justify-materialization-cost/SKILL.md) decides whether it is justified.
 
 Only the operator splits content across documents, deletes a copy, or widens what a document is responsible for. The agent adds the pointer, names the content, the document that states it, and the document that would end up with the copy, then stops.
+
+**What it does not cover.**
+
+- **Wording the author settled on, restated in the editor's words.** [`communication-principle-preserve-original-wording`](../communication-principle-preserve-original-wording/SKILL.md) raises the change as a disagreement.
+- **A copy that is a materialized view.** [`principle-justify-materialization-cost`](../principle-justify-materialization-cost/SKILL.md) decides whether it earns the copy and what catches its drift.
+- **One proposition carried twice, where the claim says nothing.** [`principle-vacuous`](../principle-vacuous/SKILL.md) names the check it carries, or cuts it.

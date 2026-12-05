@@ -11,6 +11,8 @@ metadata:
     - communication-principle-order-for-incremental-parsing
     - communication-principle-single-train-of-thought
     - communication-principle-preserve-original-wording
+    - communication-principle-structure-instructions-imperatively
+    - communication-principle-provide-evidence
     - communication-principle-eliminate-metadiscourse
 ---
 
@@ -56,7 +58,14 @@ Weak: "See `make-your-referents-reachable` if context is missing." Too vague: "c
 
 **Fires on.** A name the writer took from outside the text: a label the chat defined, a term in the context window, an earlier version's wording, a path, or a pointer whose target the reader's copy may not carry.
 
-**What it does not cover.** A sentence that names only what not to do, leaving the permitted act unsaid: [`communication-principle-structure-instructions-imperatively`](../communication-principle-structure-instructions-imperatively/SKILL.md). Where a referent sits relative to what needs it: [`communication-principle-keep-context-in-view`](../communication-principle-keep-context-in-view/SKILL.md). The order phrases arrive in: [`communication-principle-order-for-incremental-parsing`](../communication-principle-order-for-incremental-parsing/SKILL.md). Whether the sentence earns its place at all: [`communication-principle-eliminate-metadiscourse`](../communication-principle-eliminate-metadiscourse/SKILL.md). Which artifact carries the evidence: [`communication-principle-provide-evidence`](../communication-principle-provide-evidence/SKILL.md). Whether the wording is the author's own, and the current reading is a change to it: [`communication-principle-preserve-original-wording`](../communication-principle-preserve-original-wording/SKILL.md) raises it as a disagreement.
+**What it does not cover.**
+
+- **A sentence that names only what not to do, leaving the permitted act unsaid.** [`communication-principle-structure-instructions-imperatively`](../communication-principle-structure-instructions-imperatively/SKILL.md) names the act it replaces.
+- **Where a referent sits relative to what needs it.** [`communication-principle-keep-context-in-view`](../communication-principle-keep-context-in-view/SKILL.md) puts it beside what needs it.
+- **The order phrases arrive in.** [`communication-principle-order-for-incremental-parsing`](../communication-principle-order-for-incremental-parsing/SKILL.md) orders them for incremental parsing.
+- **Whether the sentence earns its place at all.** [`communication-principle-eliminate-metadiscourse`](../communication-principle-eliminate-metadiscourse/SKILL.md) deletes it whole.
+- **Which artifact carries the evidence.** [`communication-principle-provide-evidence`](../communication-principle-provide-evidence/SKILL.md) hands over the template, the command or the output.
+- **Whether the wording is the author's own, and the current reading is a change to it.** [`communication-principle-preserve-original-wording`](../communication-principle-preserve-original-wording/SKILL.md) raises it as a disagreement.
 
 **The family.** This is one of the `context disclosure` principles. It shares the `correct disclosure` term with `define-terminology-before-use` and `provide-evidence`, and its remedy is the anchor.
 

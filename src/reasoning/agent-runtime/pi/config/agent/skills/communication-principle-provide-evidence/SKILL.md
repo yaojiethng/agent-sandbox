@@ -8,6 +8,8 @@ metadata:
   neighbours:
     - principle-vacuous
     - principle-say-what-done-looks-like
+    - communication-principle-make-your-referents-reachable
+    - communication-principle-eliminate-metadiscourse
 ---
 
 # Provide evidence
@@ -37,6 +39,10 @@ Provide the evidence in place of the description: the template, the command, the
 - When you write a caveat, put it beside the rule it qualifies.
 - When a step sends the reader back to an earlier place, restate that place at the reference.
 
-**What it does not cover.** Whether the reader can reach the evidence: [`communication-principle-make-your-referents-reachable`](../communication-principle-make-your-referents-reachable/SKILL.md). Whether the description should exist at all: [`communication-principle-eliminate-metadiscourse`](../communication-principle-eliminate-metadiscourse/SKILL.md). Whether the stopping point was stated before the work started: [`principle-say-what-done-looks-like`](../principle-say-what-done-looks-like/SKILL.md).
+**What it does not cover.**
+
+- **Whether the reader can reach the evidence.** [`communication-principle-make-your-referents-reachable`](../communication-principle-make-your-referents-reachable/SKILL.md) anchors it where the reader reads.
+- **Whether the description should exist at all.** [`communication-principle-eliminate-metadiscourse`](../communication-principle-eliminate-metadiscourse/SKILL.md) deletes it.
+- **Whether the stopping point was stated before the work started.** [`principle-say-what-done-looks-like`](../principle-say-what-done-looks-like/SKILL.md) states the criterion the evidence is read against.
 
 **The test.** Must the reader interpret, or can they copy? Where a rule applies, is there output that shows it was followed? Can it be restated as an instruction, a fact or a number? Could it sit unchanged in another project's documentation? A no to either: cut it. How would an English teacher make this rule actionable: does it name a case in the document, or an act of writing?

@@ -6,6 +6,7 @@ metadata:
   mechanism: "The instruction's wording: the intent and the boundary are stated, and the method is left to the doer."
   leitwort: subsidiarity
   neighbours:
+    - principle-say-what-done-looks-like
     - communication-principle-structure-instructions-imperatively
 ---
 

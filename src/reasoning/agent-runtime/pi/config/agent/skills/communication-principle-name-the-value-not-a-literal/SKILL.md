@@ -4,7 +4,8 @@ description: "Apply when writing or revising a snippet, command, or instruction 
 metadata:
   intent: "The reader can access a value the text presents, not the text assuming that the reader can."
   mechanism: "Referents and labelling: how do I point at what you are talking about? A reference to the record that holds the value, so the reader can reach it."
-  neighbours: []
+  neighbours:
+    - principle-vacuous
 ---
 
 # Name the value, not a literal

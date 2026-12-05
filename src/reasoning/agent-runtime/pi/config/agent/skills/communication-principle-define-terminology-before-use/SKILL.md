@@ -5,6 +5,7 @@ metadata:
   intent: "To establish the domain model and align shared understanding; to define important terms before the work relies on it."
   mechanism: "Prose structure. The definition is critical reference material that needs to be established before anything else builds on it, in a manner where the reader of the work will always be able to access the definition."
   neighbours:
+    - principle-vacuous
     - communication-principle-make-your-referents-reachable
     - communication-principle-order-for-incremental-parsing
     - communication-principle-single-train-of-thought

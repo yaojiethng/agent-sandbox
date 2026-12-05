@@ -8,6 +8,9 @@ metadata:
   neighbours:
     - communication-principle-provide-evidence
     - communication-principle-dont-forecast-undone-work
+    - communication-principle-define-terminology-before-use
+    - principle-single-source-of-truth
+    - communication-principle-name-the-value-not-a-literal
 ---
 
 # Name the check a statement carries
@@ -39,4 +42,8 @@ A statement is vacuous when no observation separates its holding from its not ho
 
 **Where it comes from.** Operationalism, P. W. Bridgman's rule that a concept is a set of operations, and falsifiability, Karl Popper's criterion that a claim carries content only where an observation could refute it. Both are cited here unverified at source.
 
-**What it does not cover.** One word carrying two meanings, where a contradiction is only apparent: [`communication-principle-define-terminology-before-use`](../communication-principle-define-terminology-before-use/SKILL.md). The same proposition carried twice: [`principle-single-source-of-truth`](../principle-single-source-of-truth/SKILL.md). A literal the reader must fill in: [`communication-principle-name-the-value-not-a-literal`](../communication-principle-name-the-value-not-a-literal/SKILL.md).
+**What it does not cover.**
+
+- **One word carrying two meanings, where a contradiction is only apparent.** [`communication-principle-define-terminology-before-use`](../communication-principle-define-terminology-before-use/SKILL.md) settles the term.
+- **The same proposition carried twice.** [`principle-single-source-of-truth`](../principle-single-source-of-truth/SKILL.md) decides which copy owns the statement.
+- **A literal the reader must fill in.** [`communication-principle-name-the-value-not-a-literal`](../communication-principle-name-the-value-not-a-literal/SKILL.md) names the value.

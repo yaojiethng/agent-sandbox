@@ -9,6 +9,8 @@ metadata:
     - communication-principle-make-your-referents-reachable
     - communication-principle-order-for-incremental-parsing
     - communication-principle-keep-context-in-view
+    - communication-principle-eliminate-metadiscourse
+    - communication-principle-maximize-conceptual-leverage
 ---
 
 # Keep to a single train of thought
@@ -29,7 +31,10 @@ Carry one line of reasoning through the document, and let each sentence advance 
 
 **Fires on.** A second line of reasoning placed beside the first, in a parenthesis or a caveat, or a detour that returns.
 
-**What it does not cover.** A sentence that carries nothing: [`communication-principle-eliminate-metadiscourse`](../communication-principle-eliminate-metadiscourse/SKILL.md). A word that loses a distinction: [`communication-principle-maximize-conceptual-leverage`](../communication-principle-maximize-conceptual-leverage/SKILL.md).
+**What it does not cover.**
+
+- **A sentence that carries nothing.** [`communication-principle-eliminate-metadiscourse`](../communication-principle-eliminate-metadiscourse/SKILL.md) deletes it whole.
+- **A word that loses a distinction.** [`communication-principle-maximize-conceptual-leverage`](../communication-principle-maximize-conceptual-leverage/SKILL.md) replaces it with the leitwort.
 
 **The family.** This is a neighbour of the `context disclosure` family, not a member. Its remedy, one line of reasoning, is a different axis.
 

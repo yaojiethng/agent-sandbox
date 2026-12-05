@@ -7,6 +7,7 @@ metadata:
   leitwort: diataxis
   neighbours:
     - principle-single-source-of-truth
+    - communication-principle-eliminate-metadiscourse
 ---
 
 # Organize documentation by mode
@@ -30,6 +31,9 @@ The questions run on the language unit, not on the file. A language unit that an
 
 **The language unit.** A meaning unit (Graneheim and Lundman, 2004) may be a sentence, a paragraph, a section or a document. Language units compose into larger ones, and the same test applies at each grain.
 
-**What it does not cover.** Which copy of a subject owns it: [`principle-single-source-of-truth`](../principle-single-source-of-truth/SKILL.md). Whether a language unit that serves its mode still carries prose about itself: [`communication-principle-eliminate-metadiscourse`](../communication-principle-eliminate-metadiscourse/SKILL.md).
+**What it does not cover.**
+
+- **Which copy of a subject owns it.** [`principle-single-source-of-truth`](../principle-single-source-of-truth/SKILL.md) decides which copy owns the statement.
+- **Whether a language unit that serves its mode still carries prose about itself.** [`communication-principle-eliminate-metadiscourse`](../communication-principle-eliminate-metadiscourse/SKILL.md) deletes it.
 
 **The test.** Name the language unit's central meaning and the need it serves. Name the mode that answers the need, then check that every part serves that one meaning. A part that serves another is its own language unit, and it belongs where its mode lives. Apply the test to one language unit at a time.

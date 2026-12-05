@@ -8,6 +8,8 @@ metadata:
   neighbours:
     - communication-principle-order-for-incremental-parsing
     - communication-principle-state-intent-delegate-method
+    - communication-principle-eliminate-metadiscourse
+    - communication-principle-make-your-referents-reachable
 ---
 
 # Structure instructions imperatively
@@ -41,6 +43,9 @@ A ban that survives sits beside the action it protects.
 
 **Where another rule wins.** A condition the reader must know first opens the sentence as a descriptive statement, and the command follows the comma: "When the light comes on, set the switch to NORMAL" (Rule 5.4). Give the step its bare imperative, and keep `must` for a safety instruction or an important condition, "unless the instruction is very important for safety ... or when you give an important condition" (Rule 5.3).
 
-**What it does not cover.** Whether a brief states the method where it owes the intent: [`communication-principle-state-intent-delegate-method`](../communication-principle-state-intent-delegate-method/SKILL.md). A sentence about the text rather than about its subject: [`communication-principle-eliminate-metadiscourse`](../communication-principle-eliminate-metadiscourse/SKILL.md).
+**What it does not cover.**
+
+- **Whether a brief states the method where it owes the intent.** [`communication-principle-state-intent-delegate-method`](../communication-principle-state-intent-delegate-method/SKILL.md) decides how much method the brief states.
+- **A sentence about the text rather than about its subject.** [`communication-principle-eliminate-metadiscourse`](../communication-principle-eliminate-metadiscourse/SKILL.md) deletes it.
 
 **Where it comes from.** ASD-STE100 Issue 9, Part 1 Rules 5.3, 5.4 and 5.5 and Section 6, from the free copy ASD publishes, and the Google developer documentation style guide's Procedures page. What each source carries and what this repository drops is recorded in `.agents/registry/citations/asd-ste100.json` and `.agents/registry/citations/google-developer-style.json`.
