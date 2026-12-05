@@ -30,6 +30,7 @@ metadata:
 - **Clause order and reanalysis:** `order-for-incremental-parsing` attaches each phrase to the structure already built, within one sentence, including the pinning of "only" and "not".
 - **Undefined terms:** `define-terminology-before-use` introduces a term's meaning before its first use.
 - **A second subject in a section:** `single-train-of-thought` keeps one line of reasoning.
+- **A caveat whose statement belongs to another document:** a copy beside the rule here makes two statements of one caveat, so `principle-single-source-of-truth` keeps it where it belongs and this document points there.
 - **Unreachable or external references:** `make-your-referents-reachable` anchors a referent the reader cannot get at.
 - **A second copy:** `single-source-of-truth` keeps one authoritative statement.
 - **A wind-up before the point:** `eliminate-metadiscourse` cuts the prose about the text.

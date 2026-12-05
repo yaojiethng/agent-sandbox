@@ -4,7 +4,8 @@ description: "Apply when routing bulk work, planning a multi-file pass, or befor
 metadata:
   intent: "A capacity claim is a reading or an inference, and the reading comes from the window itself."
   mechanism: "The claim about room left: measure the window, route bulk out, and name the work unit each pass counts."
-  neighbours: []
+  neighbours:
+    - communication-principle-make-your-referents-reachable
 ---
 
 # Guard the context window

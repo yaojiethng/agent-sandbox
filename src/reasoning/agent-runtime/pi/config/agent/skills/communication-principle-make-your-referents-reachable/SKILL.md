@@ -14,6 +14,8 @@ metadata:
     - communication-principle-structure-instructions-imperatively
     - communication-principle-provide-evidence
     - communication-principle-eliminate-metadiscourse
+    - principle-single-source-of-truth
+    - principle-guard-the-context-window
 ---
 
 # Make your referents reachable
@@ -21,6 +23,8 @@ metadata:
 An anchored referent keeps the reader in the text; an unreachable one sends them out of it. Every reach outside the text is a debt the sentence settles where it was incurred: state what you found, or name where the reader can find it.
 
 **The two words.** The *referent* is what the sentence names. The *prerequisite* is what the reader needs in order to follow it. One relation: a referent is reachable when the reader can get at it from where they read.
+
+**Before the anchor.** Which paths through the text need the material decides whether a link is the answer. Where every path needs it, state it beside the part that needs it: [`communication-principle-keep-context-in-view`](../communication-principle-keep-context-in-view/SKILL.md) owns the distance, and [`principle-guard-the-context-window`](../principle-guard-the-context-window/SKILL.md) keeps what every pass reads inline. Where only some paths need it, state it once where it belongs and point at it: [`principle-single-source-of-truth`](../principle-single-source-of-truth/SKILL.md) owns the one statement, and this principle owns the pointer. Where no path needs it, cut it: [`communication-principle-eliminate-metadiscourse`](../communication-principle-eliminate-metadiscourse/SKILL.md) deletes the sentence whole.
 
 **The pattern.** Three anchors, chosen by where the reader reads. State it on the page, link what that reader can open, or name it where they cannot, and say what to do instead.
 

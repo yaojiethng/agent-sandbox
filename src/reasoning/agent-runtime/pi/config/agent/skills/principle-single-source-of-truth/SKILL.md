@@ -12,6 +12,7 @@ metadata:
     - communication-principle-keep-context-in-view
     - communication-principle-preserve-original-wording
     - principle-vacuous
+    - communication-principle-make-your-referents-reachable
 ---
 
 # Single source of truth
