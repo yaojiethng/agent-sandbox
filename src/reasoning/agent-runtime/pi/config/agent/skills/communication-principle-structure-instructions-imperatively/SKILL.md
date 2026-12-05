@@ -1,6 +1,6 @@
 ---
 name: communication-principle-structure-instructions-imperatively
-description: "Apply when writing or revising a procedure, a step or a runbook: a sentence that tells the reader to act carries its verb in the imperative form, a sentence that explains takes the declarative, and a sentence that forbids states the act it replaces."
+description: "Apply when writing or revising a procedure, a step or a runbook: a sentence that tells the reader to act carries its verb in the imperative form, a sentence that explains takes the declarative, and a sentence that forbids names the act it replaces, or the action it protects."
 metadata:
   intent: "The reader does the step at once, because the verb tells them what to do."
   mechanism: "The clause type, chosen by what the sentence does: the imperative form where it tells the reader to act, the declarative where it gives information."
@@ -24,7 +24,14 @@ Write the verb of an instruction in the imperative form, and write a sentence th
 
 **One instruction in each sentence.** ASD-STE100 Issue 9, Part 1 Rule 5.2: "Write only one instruction in each sentence unless two or more actions occur at the same time."
 
-**Where the sentence names only what not to do.** A prohibition alone leaves the reader to invent the act that replaces it, so the rule reads as a test the reader passes without being told what the permitted form looks like. Name the act and write that form: "Do not leave an open item in the handover" becomes "Put the open item in the roadmap as its own row". A prohibition earns its place beside the form it replaces.
+**Where the sentence names only what not to do.** A prohibition alone leaves the reader to invent the act that replaces it, so the rule reads as a test the reader passes without being told what the permitted form looks like. Two shapes are legitimate, and whether a positive form carries the content separates them:
+
+| Shape | Written as |
+|---|---|
+| the substitution | "Put the open item in the roadmap as its own row", replacing "Do not leave an open item in the handover" |
+| the containment ban | "Never commit a credential", with the target beside it: "Read it from the environment at run time" |
+
+A ban that survives sits beside the action it protects.
 
 **Why.** The imperative form gives the reader a clear instruction, and another sentence structure causes ambiguity: "Thus, the reader will not know" whether it is important to do a work step, whether a different person did the work step, or whether a different person must do the work step in the future. One verb form answers all three, so the reader does the step.
 
