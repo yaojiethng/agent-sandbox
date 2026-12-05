@@ -1,6 +1,6 @@
 ---
 name: communication-principle-define-terminology-before-use
-description: "Apply before the work relies on a word whose meaning the reader has to supply: the word can carry two meanings, it arrives from another field, or the repository states no definition for it."
+description: "Apply before the work relies on a word whose meaning the reader has to supply: the word can carry two meanings, it arrives from another field, the repository states no definition for it, or a metaphor or a personified artifact stands in for the name it has."
 metadata:
   intent: "To establish the domain model and align shared understanding; to define important terms before the work relies on it."
   mechanism: "Prose structure. The definition is critical reference material that needs to be established before anything else builds on it, in a manner where the reader of the work will always be able to access the definition."
@@ -20,7 +20,7 @@ Each concept has one term, and each term one concept. State the term where the c
 **The pattern.** It fails two ways, and neither one announces itself.
 
 - **One word, two concepts.** `unit` is the size of text, the work item and the test. Say which one the work means, and give the others their own term: `language unit`, `work unit`, `test unit`.
-- **One concept, two words.** `norm` in one section and `rule` in the next. Choose one, define it once, and use it wherever the concept appears.
+- **One concept, two words.** `norm` in one section and `rule` in the next. Choose one, define it once, and use it wherever the concept appears. A metaphor for a concept that already has a name (`rides along`, `a dial worth turning`) gives that name. A personified artifact is a second name for the part that acts: `the plan holds it` names the plan where the actor belongs, so name the actor, or give the plan the verb it can do -- `the plan lists it`.
 
 A term with no concept, and a concept with no term, are the ends of the same problem: cut the first, and find the word for the second.
 
