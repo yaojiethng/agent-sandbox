@@ -39,9 +39,12 @@ import {
   seeded_conventions,
   unseeded_conventions,
 } from "./resolution.mjs";
-import { check_closure } from "./closure.mjs";
+import { check_routes } from "./agreement.mjs";
 import { check_partition } from "./partition.mjs";
-import { check_agreement } from "./agreement.mjs";
+import { snapshot } from "./snapshot.mjs";
+import { tree as fs_tree } from "./tree.mjs";
+import { changes as git_changes, tree_at } from "./git_tree.mjs";
+import { reach_closure } from "./change_closure.mjs";
 
 export {
   check_file,
@@ -205,7 +208,25 @@ function main(argv) {
     return at >= 0 && argv[at + 1] ? argv[at + 1] : fallback;
   };
   const root = resolve(value_of("--root", process.cwd()));
-  const routes = check_closure(root, {
+  const scope = value_of("--scope", "tree");
+  const base = value_of("--base", "HEAD");
+
+  // The scope decides what the reference walk reads: the whole tree, or the
+  // closure of the change set from `base` to the working tree. The closure is
+  // computed from two snapshots loading through the same edges any other caller
+  // uses, so a change that touches neither end of a link cannot fail it.
+  let only = null;
+  let closure_size = 0;
+  if (scope === "change") {
+    const before = snapshot(tree_at(root, base));
+    const after = snapshot(fs_tree(root));
+    const changed = git_changes(root, base);
+    const set = new Set(reach_closure(before, after, changed));
+    only = set;
+    closure_size = set.size;
+  }
+
+  const routes = check_routes(root, {
     manifest: value_of("--manifest", ""),
     taxonomy: value_of("--taxonomy", ""),
   });
@@ -215,9 +236,11 @@ function main(argv) {
     if (!recordTrees.some((tree) => file.startsWith(tree))) return false;
     return !/^status:\s*Active\s*$/m.test(read_file(resolve(root, file)));
   };
-  const links = check_root(root, markdown_files(root), skip);
+  const corpus = only ? [...only] : markdown_files(root);
+  const links = check_root(root, corpus, skip);
   const sets = mention_sets(root);
-  for (const file of mention_files(root)) {
+  const mention_corpus = only ? [...only].filter((path) => path.endsWith(".md")) : mention_files(root);
+  for (const file of mention_corpus) {
     if (skip(file)) continue;
     let text = "";
     try {
@@ -225,7 +248,7 @@ function main(argv) {
     } catch {
       continue;
     }
-    links.push(...check_mentions(root, file, text, sets));
+    if (!only || mention_files(root).includes(file)) links.push(...check_mentions(root, file, text, sets));
   }
   const model = check_model(root, {
     model: value_of("--model", ""),
@@ -245,7 +268,9 @@ function main(argv) {
           model.kinds +
           " kind(s), " +
           placements.length +
-          " placement(s) and the reference walk\n"
+          " placement(s)" +
+          (only ? ", " + closure_size + " file(s) in the change closure" : "") +
+          " and the reference walk\n"
       : "reach: " + findings.length + " finding(s)\n",
   );
   return findings.length === 0 ? 0 : 1;

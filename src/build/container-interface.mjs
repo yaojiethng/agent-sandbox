@@ -151,9 +151,19 @@ function read_lines(file) {
 
 // load_manifest ROOT -- the parsed manifest, or undefined when it is absent or
 // does not parse. The caller turns undefined into a finding.
+// load_manifest_text TEXT -- the manifest parsed from its text, so a caller that
+// already holds the bytes (a snapshot, a fixture) calls the same parse.
+export function load_manifest_text(text) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
 export function load_manifest(root) {
   try {
-    return JSON.parse(readFileSync(join(root, MANIFEST_REL), "utf8"));
+    return load_manifest_text(readFileSync(join(root, MANIFEST_REL), "utf8"));
   } catch {
     return undefined;
   }
