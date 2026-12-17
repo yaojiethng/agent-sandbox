@@ -28,16 +28,22 @@ import { resolve } from "node:path";
 import {
   check_file,
   check_file_rules,
+  check_file_world,
   check_mentions,
   check_placement_sources,
   check_root,
+  check_root_world,
   markdown_files,
   mention_files,
+  mention_files_world,
   mention_sets,
+  mention_sets_world,
   parse_links,
   placements_of,
   seeded_conventions,
+  seeded_conventions_world,
   unseeded_conventions,
+  world,
 } from "./resolution.mjs";
 import { check_routes } from "./agreement.mjs";
 import { check_partition } from "./partition.mjs";
@@ -49,15 +55,21 @@ import { reach_closure } from "./change_closure.mjs";
 export {
   check_file,
   check_file_rules,
+  check_file_world,
   check_mentions,
   check_placement_sources,
   check_root,
+  check_root_world,
   markdown_files,
   mention_files,
+  mention_files_world,
   mention_sets,
+  mention_sets_world,
   parse_links,
   placements_of,
   seeded_conventions,
+  seeded_conventions_world,
+  world,
   unseeded_conventions,
 };
 
@@ -217,14 +229,15 @@ function main(argv) {
   // uses, so a change that touches neither end of a link cannot fail it.
   let only = null;
   let closure_size = 0;
+  const snap = snapshot(fs_tree(root));
   if (scope === "change") {
     const before = snapshot(tree_at(root, base));
-    const after = snapshot(fs_tree(root));
     const changed = git_changes(root, base);
-    const set = new Set(reach_closure(before, after, changed));
+    const set = new Set(reach_closure(before, snap, changed));
     only = set;
     closure_size = set.size;
   }
+  const w = world(snap, root);
 
   const routes = check_routes(root, {
     manifest: value_of("--manifest", ""),
@@ -234,21 +247,17 @@ function main(argv) {
   const skip = (file) => {
     if (recordArchives.some((tree) => file.startsWith(tree))) return true;
     if (!recordTrees.some((tree) => file.startsWith(tree))) return false;
-    return !/^status:\s*Active\s*$/m.test(read_file(resolve(root, file)));
+    return !/^status:\s*Active\s*$/m.test(w.files.get(file) || "");
   };
-  const corpus = only ? [...only] : markdown_files(root);
-  const links = check_root(root, corpus, skip);
-  const sets = mention_sets(root);
-  const mention_corpus = only ? [...only].filter((path) => path.endsWith(".md")) : mention_files(root);
+  const corpus = only ? [...only].filter((path) => path.endsWith(".md")) : [...w.files.keys()];
+  const links = check_root_world(w, corpus, skip);
+  const sets = mention_sets_world(w);
+  const mention_corpus = only ? [...only].filter((path) => path.endsWith(".md")) : mention_files_world(w);
   for (const file of mention_corpus) {
     if (skip(file)) continue;
-    let text = "";
-    try {
-      text = readFileSync(resolve(root, file), "utf8");
-    } catch {
-      continue;
-    }
-    if (!only || mention_files(root).includes(file)) links.push(...check_mentions(root, file, text, sets));
+    const text = w.files.get(file);
+    if (text === undefined) continue;
+    if (!only || mention_files_world(w).includes(file)) links.push(...check_mentions(root, file, text, sets));
   }
   const model = check_model(root, {
     model: value_of("--model", ""),

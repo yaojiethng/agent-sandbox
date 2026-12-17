@@ -23,6 +23,7 @@ export function snapshot(tree) {
   const manifest_text = tree.read(MANIFEST_PATH);
   return {
     paths: tree.paths,
+    dirs: tree.dirs || [],
     files,
     manifest: manifest_text === null ? undefined : load_manifest_text(manifest_text),
   };

@@ -228,7 +228,11 @@ export function resolve_home(manifest, provider, ref) {
 // the `COPY` destinations; the `provision` layer is the entrypoint's copy of
 // the config template into the provider home.
 export function pairs(root) {
-  const manifest = load_manifest(root);
+  return pairs_of(load_manifest(root));
+}
+
+// pairs_of MANIFEST -- the pairs a manifest declares, with no root to read.
+export function pairs_of(manifest) {
   if (!manifest) return [];
   const out = [];
   for (const row of manifest_rows(manifest, "image")) {
@@ -278,7 +282,13 @@ function prefix_of(path) {
 // placement carries an empty source, because it holds every file no other
 // placement claims.
 export function placements(root) {
-  const manifest = load_manifest(root);
+  return placements_of_manifest(load_manifest(root), normalize_dir(root));
+}
+
+// placements_of_manifest MANIFEST TREE -- the placements a manifest declares,
+// with the working-tree path a caller already holds. A snapshot reaches the
+// same placements without reading the manifest from disk.
+export function placements_of_manifest(manifest, tree) {
   if (!manifest) return [];
   const out = [];
   const seen = new Set();
@@ -288,7 +298,7 @@ export function placements(root) {
     seen.add(key);
     out.push(row);
   };
-  for (const row of pairs(root)) {
+  for (const row of pairs_of(manifest)) {
     add({
       via: row.layer,
       provider: row.provider,
@@ -310,7 +320,7 @@ export function placements(root) {
       add({ via: "cell", provider: cell.provider || "", source: prefix_of(String(source)), root: prefix_of(resolved) });
     }
   }
-  add({ via: "worktree", provider: "", source: "", root: normalize_dir(root) });
+  add({ via: "worktree", provider: "", source: "", root: tree });
   return out;
 }
 
@@ -322,7 +332,12 @@ export function placements(root) {
 // cell whose runtime path sits inside the repository belongs to the working
 // tree alone, because that path is the project's rather than the image's.
 export function readers(root) {
-  const tree = normalize_dir(root);
+  return readers_of_manifest(load_manifest(root), normalize_dir(root));
+}
+
+// readers_of_manifest MANIFEST TREE -- the sessions that can open a file, from a
+// manifest and the working-tree path a caller already holds.
+export function readers_of_manifest(manifest, tree) {
   const by = new Map();
   const add = (id, via, provider, row) => {
     if (!by.has(id)) by.set(id, { id, via, provider, roots: [] });
@@ -330,7 +345,7 @@ export function readers(root) {
     if (reader.roots.some((held) => held.root === row.root)) return;
     reader.roots.push({ root: row.root, source: row.source });
   };
-  for (const row of placements(root)) {
+  for (const row of placements_of_manifest(manifest, tree)) {
     if (row.via === "worktree") continue;
     const inside = row.root.startsWith(tree);
     if (inside) {
@@ -343,6 +358,29 @@ export function readers(root) {
   return [...by.values()];
 }
 
+// context_of_file MANIFEST TREE FILE -- the contexts a repository file is read
+// in, from a manifest and the working-tree path a caller already holds. This is
+// the derivation `context_of` delegates to; a snapshot calls this directly.
+export function context_of_file(manifest, tree, file) {
+  const rel = String(file).replace(/^\.\//, "");
+  const all = readers_of_manifest(manifest, tree);
+  const out = [];
+  const seen = new Set();
+  for (const row of placements_of_manifest(manifest, tree)) {
+    if (row.via === "worktree" || row.source === "" || !rel.startsWith(row.source)) continue;
+    const at = row.root + rel.slice(row.source.length);
+    const id = row.root.startsWith(tree) ? "worktree" : `container:${row.provider}`;
+    const reader = all.find((entry) => entry.id === id);
+    if (!reader || seen.has(at)) continue;
+    seen.add(at);
+    out.push({ id, via: reader.via, provider: reader.provider, roots: reader.roots, file: at });
+  }
+  if (out.length > 0) return out;
+  const worktree = all.find((entry) => entry.via === "worktree");
+  if (!worktree) return [];
+  return [{ id: worktree.id, via: worktree.via, provider: worktree.provider, roots: worktree.roots, file: worktree.roots[0].root + rel }];
+}
+
 // context_of ROOT FILE -- the contexts a repository file is read in, as
 // { id, via, provider, roots, file }: one context per place the file lands, so a
 // source with two destinations yields two, and each carries the roots its own
@@ -350,23 +388,7 @@ export function readers(root) {
 // tree, which is the last reader. Two placements that land the file at one path
 // are one reader, so they collapse.
 export function context_of(root, file) {
-  const rel = String(file).replace(/^\.\//, "");
-  const all = readers(root);
-  const out = [];
-  const seen = new Set();
-  for (const row of placements(root)) {
-    if (row.via === "worktree" || row.source === "" || !rel.startsWith(row.source)) continue;
-    const at = row.root + rel.slice(row.source.length);
-    const id = row.root.startsWith(normalize_dir(root)) ? "worktree" : `container:${row.provider}`;
-    const reader = all.find((entry) => entry.id === id);
-    if (!reader || seen.has(at)) continue;
-    seen.add(at);
-    out.push({ id, via: reader.via, provider: reader.provider, roots: reader.roots, file: at });
-  }
-  if (out.length > 0) return out;
-  const tree = all.find((entry) => entry.via === "worktree");
-  if (!tree) return [];
-  return [{ id: tree.id, via: tree.via, provider: tree.provider, roots: tree.roots, file: tree.roots[0].root + rel }];
+  return context_of_file(load_manifest(root), normalize_dir(root), file);
 }
 
 // session_paths MANIFEST -- the paths a session reads whatever surface it is

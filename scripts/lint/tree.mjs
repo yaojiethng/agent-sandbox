@@ -18,6 +18,7 @@ export const IGNORE = new Set([".git", "node_modules", ".scratchpad", ".pi"]);
 export function tree(dir) {
   const root = resolve(dir);
   const paths = [];
+  const dirs = [];
   const walk = (dir) => {
     let entries = [];
     try {
@@ -28,14 +29,18 @@ export function tree(dir) {
     for (const entry of entries) {
       if (IGNORE.has(entry.name)) continue;
       const at = dir === "" ? entry.name : dir + "/" + entry.name;
-      if (entry.isDirectory()) walk(at);
-      else paths.push(at);
+      if (entry.isDirectory()) {
+        dirs.push(at);
+        walk(at);
+      } else paths.push(at);
     }
   };
   walk("");
   paths.sort();
+  dirs.sort();
   return {
     paths,
+    dirs,
     read(path) {
       try {
         return readFileSync(resolve(root, path), "utf8");
@@ -50,8 +55,14 @@ export function tree(dir) {
 // without touching the filesystem, and the core cannot tell the difference.
 export function tree_of(entries) {
   const paths = Object.keys(entries).sort();
+  const dirs = new Set();
+  for (const path of paths) {
+    const parts = path.split("/");
+    for (let i = 1; i < parts.length; i += 1) dirs.add(parts.slice(0, i).join("/"));
+  }
   return {
     paths,
+    dirs: [...dirs].sort(),
     read(path) {
       return Object.prototype.hasOwnProperty.call(entries, path) ? entries[path] : null;
     },
