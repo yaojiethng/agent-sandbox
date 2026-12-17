@@ -13,11 +13,14 @@
 // their projection from `src/build/container-interface.mjs` rather than
 // re-reading the manifest.
 
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { check as check_layout } from "../../src/build/container-interface.mjs";
 import { check as check_surface_table } from "../../src/build/surface_table.mjs";
+import { index as index_of } from "./resolution.mjs";
+import { snapshot } from "./snapshot.mjs";
+import { tree } from "./tree.mjs";
 
 const TAXONOMY_REL = "docs/reference/documentation_taxonomy.md";
 
@@ -39,43 +42,31 @@ function reach_section(taxonomy) {
   return next < 0 ? rest : rest.slice(0, next);
 }
 
-// project_setup_roots ROOT -- the convention corpus each module's `initialize`
-// ships.
-function project_setup_roots(root) {
-  const workflow = resolve(root, "workflow");
-  let modules = [];
-  try {
-    modules = readdirSync(workflow, { withFileTypes: true })
-      .filter((entry) => entry.isDirectory())
-      .map((entry) => entry.name);
-  } catch {
-    return [];
-  }
-  const out = [];
-  for (const entry of modules) {
-    const folder = `workflow/${entry}/skills/initialize/assets/conventions/`;
-    if (existsSync(resolve(root, folder)) && statSync(resolve(root, folder)).isDirectory()) out.push(folder);
-  }
-  return out;
-}
-
 // check_routes ROOT -- the taxonomy's delivery routes and the manifest's mounts
 // and destinations held together, and the project-setup corpus against the
-// routes the taxonomy states.
+// routes the taxonomy states. A caller holding an index calls
+// `check_routes_index` instead; this one builds an index for the root.
 export function check_routes(root, options = {}) {
-  const manifestPath = options.manifest || resolve(root, "src/build/container-interface.json");
-  const taxonomyPath = options.taxonomy || resolve(root, TAXONOMY_REL);
+  const snap = snapshot(tree(root));
+  return check_routes_index(index(snap, root), options);
+}
+
+export function check_routes_index(ix, options = {}) {
   const findings = [];
   const add = (subject, message) => findings.push({ file: subject, line: 0, target: subject, kind: "route", failed: [], detail: subject + ": " + message });
-  let manifest;
-  try {
-    manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-  } catch (error) {
-    throw new Error("agreement: cannot read " + manifestPath + ": " + error.message);
+  let manifest = ix.manifest;
+  if (options.manifest) {
+    try {
+      manifest = JSON.parse(readFileSync(options.manifest, "utf8"));
+    } catch (error) {
+      throw new Error("agreement: cannot read " + options.manifest + ": " + error.message);
+    }
   }
-  const taxonomy = readFileSync(taxonomyPath, "utf8");
+  if (!manifest) throw new Error("agreement: cannot read the manifest: the snapshot carries none");
+  const taxonomy = options.taxonomy ? readFileSync(options.taxonomy, "utf8") : ix.files.get(TAXONOMY_REL);
+  if (taxonomy === undefined) throw new Error("agreement: cannot read " + TAXONOMY_REL + ": the snapshot carries none");
   const section = reach_section(taxonomy);
-  if (section === undefined) throw new Error("agreement: " + taxonomyPath + " has no `## Reach` section");
+  if (section === undefined) throw new Error("agreement: " + TAXONOMY_REL + " has no `## Reach` section");
 
   const imageRows = Array.isArray(manifest.image) ? manifest.image : [];
   const destinations = imageRows.map((row) => row.destination).filter((value) => typeof value === "string" && value.startsWith("/"));
@@ -111,15 +102,25 @@ export function check_routes(root, options = {}) {
     if (shipped) add(folder, "`## Reach` states it is repository-only and the manifest reaches it through " + shipped);
   }
   for (const folder of delivered) {
-    const at = resolve(root, folder);
-    if (!existsSync(at) || !statSync(at).isDirectory()) {
+    if (!ix.present.has(folder.replace(/\/+$/, "/"))) {
       add(folder, "`## Reach` names it as a delivered folder and the tree has no such directory");
     }
   }
-  for (const setup of project_setup_roots(root)) {
+  for (const setup of project_setup_roots_index(ix)) {
     if (!delivered.includes(setup)) add(setup, "the tree carries the project-setup corpus and `## Reach` names no route to it");
   }
   return { findings, mountPoints: mountPoints.length, folders: repositoryOnly.length + delivered.length };
+}
+
+// project_setup_roots_index INDEX -- the convention corpus each module's
+// `initialize` ships, read from the index's directory set.
+function project_setup_roots_index(ix) {
+  const out = [];
+  for (const dir of ix.dirs || []) {
+    const match = /^workflow\/[^/]+\/skills\/initialize\/assets\/conventions$/.exec(dir);
+    if (match) out.push(dir + "/");
+  }
+  return out;
 }
 
 // check_agreement ROOT -- the manifest against the dockerfiles, the compose

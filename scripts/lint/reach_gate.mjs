@@ -34,7 +34,7 @@ import {
   placements_of,
   index,
 } from "./resolution.mjs";
-import { check_routes } from "./agreement.mjs";
+import { check_routes_index } from "./agreement.mjs";
 import { check_partition_index } from "./partition.mjs";
 import { snapshot } from "./snapshot.mjs";
 import { tree as fs_tree } from "./tree.mjs";
@@ -209,7 +209,7 @@ function main(argv) {
   }
   const ix = index(snap, root);
 
-  const routes = check_routes(root, {
+  const routes = check_routes_index(ix, {
     manifest: value_of("--manifest", ""),
     taxonomy: value_of("--taxonomy", ""),
   });
