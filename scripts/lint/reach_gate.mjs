@@ -164,11 +164,14 @@ export function check_model(root, options = {}) {
 }
 
 
-// layout_of ROOT -- the record trees and archives the layout declares. A root
-// that carries no layout exempts nothing, which is the state a fixture is in.
-function layout_of(root) {
+// layout_of TREE -- the record trees and archives the layout declares, read
+// through the tree edge. A root that carries no layout exempts nothing, which is
+// the state a fixture is in.
+function layout_of(t) {
+  const text = t.read("src/build/record-layout.json");
+  if (text === null) return {};
   try {
-    return JSON.parse(readFileSync(resolve(root, "src/build/record-layout.json"), "utf8"));
+    return JSON.parse(text);
   } catch {
     return {};
   }
@@ -199,7 +202,8 @@ function main(argv) {
   // uses, so a change that touches neither end of a link cannot fail it.
   let only = null;
   let closure_size = 0;
-  const snap = snapshot(fs_tree(root));
+  const fsTree = fs_tree(root);
+  const snap = snapshot(fsTree);
   if (scope === "change") {
     const before = snapshot(tree_at(root, base));
     const changed = git_changes(root, base);
@@ -213,7 +217,7 @@ function main(argv) {
     manifest: value_of("--manifest", ""),
     taxonomy: value_of("--taxonomy", ""),
   });
-  const { recordTrees = [], recordArchives = [] } = layout_of(root);
+  const { recordTrees = [], recordArchives = [] } = layout_of(fsTree);
   const skip = (file) => {
     if (recordArchives.some((tree) => file.startsWith(tree))) return true;
     if (!recordTrees.some((tree) => file.startsWith(tree))) return false;
