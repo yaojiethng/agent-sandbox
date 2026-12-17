@@ -23,7 +23,7 @@
 // whose reader cannot open it, which is the defect this gate replaces.
 
 import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { relative, resolve } from "node:path";
 
 import {
   check_file_rules,
@@ -103,9 +103,9 @@ export function render_kinds(rows) {
 
 // catalog_ids PATH -- every id the mutation catalog carries, so a kind's binding
 // names a row that exists.
-function catalog_ids(path) {
+function catalog_ids(read, path) {
   const ids = new Set();
-  for (const line of read_file(path).split("\n")) {
+  for (const line of read(path).split("\n")) {
     if (line.trim() === "") continue;
     try {
       const row = JSON.parse(line);
@@ -117,10 +117,12 @@ function catalog_ids(path) {
   return ids;
 }
 
-// check_model ROOT OPTIONS -- the three bindings as findings of the gate's shape.
-export function check_model(root, options = {}) {
+// check_model READ OPTIONS -- the three bindings as findings of the gate's shape.
+// READ maps a path to its text: the shell supplies the index's texts for in-tree
+// paths and the file for an override path a fixture names.
+export function check_model(root, read, options = {}) {
   const dir = resolve(root, options.model || MODEL_DIR_REL);
-  const source = read_file(resolve(dir, "kinds.md"));
+  const source = read(resolve(dir, "kinds.md"));
   if (source === "") return { findings: [], kinds: 0 };
   const findings = [];
   const add = (subject, message) =>
@@ -138,7 +140,7 @@ export function check_model(root, options = {}) {
   for (const kind of declared) {
     if (!KINDS.includes(kind)) add(where, "declares `" + kind + "`, which the gate never emits");
   }
-  const ids = catalog_ids(resolve(root, options.catalog || CATALOG_REL));
+  const ids = catalog_ids(read, resolve(root, options.catalog || CATALOG_REL));
   for (const row of rows) {
     if (!row.rule || !row.fixture || !row.mutation) {
       add(where, "the row for `" + row.kind + "` leaves a cell empty");
@@ -152,7 +154,7 @@ export function check_model(root, options = {}) {
       add(where, "the row for `" + row.kind + "` names mutation " + row.mutation + ", which " + CATALOG_REL + " does not carry");
     }
   }
-  const taxonomy = read_file(resolve(root, options.taxonomy || TAXONOMY_REL));
+  const taxonomy = read(resolve(root, options.taxonomy || TAXONOMY_REL));
   if (taxonomy === "") {
     add(TAXONOMY_REL, "cannot be read, so the rendered kind table is unstated");
   } else {
@@ -233,11 +235,20 @@ function main(argv) {
     if (text === undefined) continue;
     if (!only || mention_files_index(ix).includes(file)) links.push(...check_mentions(file, text, sets));
   }
-  const model = check_model(root, {
-    model: value_of("--model", ""),
-    catalog: value_of("--catalog", ""),
-    taxonomy: value_of("--taxonomy", ""),
-  });
+  const model = check_model(
+    root,
+    (path) => {
+      const abs = resolve(root, path);
+      const rel = relative(root, abs).replace(/\\/g, "/");
+      if (ix.files.has(rel)) return ix.files.get(rel);
+      return read_file(abs);
+    },
+    {
+      model: value_of("--model", ""),
+      catalog: value_of("--catalog", ""),
+      taxonomy: value_of("--taxonomy", ""),
+    },
+  );
   const placements = placements_of(root);
   const partition = check_partition_index(ix).map((line) => ({ file: line.split(":")[0], line: 0, target: line, kind: "partition", failed: [], detail: line }));
   const findings = [...routes.findings, ...links, ...model.findings, ...partition];
