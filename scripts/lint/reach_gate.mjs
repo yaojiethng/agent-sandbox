@@ -3,13 +3,13 @@
 // root.
 //
 // The model's source is `tests/model/reach/`: `model.md` states the records, the
-// resolution and the laws L1-L4, and `kinds.md` the closed finding set with the
-// fixture and the mutation that bind each kind. This module holds three
+// resolution and the laws L1-L4, and `findings.md` the closed finding set with the
+// fixture and the mutation that bind each finding name. This module holds three
 // bindings of that source, and `check_model` reports a break in each:
 //
-//   1. the kinds the gate emits are the kinds the source declares, both ways;
-//   2. a declared kind names a mutation id the catalog carries;
-//   3. the taxonomy's rendered kind table equals the source's.
+//   1. the finding names the gate emits are the ones the source declares, both ways;
+//   2. a declared finding name names a mutation id the catalog carries;
+//   3. the taxonomy's rendered finding table equals the source's.
 //
 // The rules live in the checkers over the container interface: `resolution.mjs`,
 // `agreement.mjs`, `partition.mjs` and `change_closure.mjs`. This command runs
@@ -43,13 +43,13 @@ import { reach_closure } from "./change_closure.mjs";
 const MODEL_DIR_REL = "tests/model/reach";
 const CATALOG_REL = "tests/mutations/catalog.jsonl";
 const TAXONOMY_REL = "docs/reference/documentation_taxonomy.md";
-const KINDS_BEGIN = "<!-- BEGIN GENERATED: reach-kinds -->";
-const KINDS_END = "<!-- END GENERATED: reach-kinds -->";
+const FINDINGS_BEGIN = "<!-- BEGIN GENERATED: reach-findings -->";
+const FINDINGS_END = "<!-- END GENERATED: reach-findings -->";
 
-// KINDS -- every finding kind the gate emits. `check_model` holds this set equal
-// to the source’s declared set, so a kind added here without a row, or a row
-// added without a kind, is a finding.
-export const KINDS = [
+// FINDING_NAMES -- every finding name the gate emits. `check_model` holds this set equal
+// to the source’s declared set, so a name added here without a row, or a row
+// added without a name, is a finding.
+export const FINDING_NAMES = [
   "absent-skill",
   "missing-fragment",
   "missing-target",
@@ -69,9 +69,9 @@ function block_of(text, begin, end) {
   return text.slice(from, stop).replace(/^\n/, "").replace(/\n+$/, "");
 }
 
-// kind_rows TEXT -- the rows of the generated kind table, as
-// { kind, rule, fixture, mutation }, with the kind unwrapped from its backticks.
-export function kind_rows(text) {
+// finding_rows TEXT -- the rows of the generated finding table, as
+// { name, rule, fixture, mutation }, with the name unwrapped from its backticks.
+export function finding_rows(text) {
   const rows = [];
   for (const line of text.split("\n")) {
     const trimmed = line.trim();
@@ -81,23 +81,23 @@ export function kind_rows(text) {
       .split("|")
       .map((cell) => cell.trim())
       .map((cell) => (/^`[^`]*`$/.test(cell) ? cell.slice(1, -1) : cell));
-    if (cells[0] === "Kind" || cells.length < 4) continue;
-    rows.push({ kind: cells[0], rule: cells[1], fixture: cells[2], mutation: cells[3] });
+    if (cells[0] === "Finding" || cells.length < 4) continue;
+    rows.push({ name: cells[0], rule: cells[1], fixture: cells[2], mutation: cells[3] });
   }
   return rows;
 }
 
-// render_kinds ROWS -- the generated body, so the taxonomy's copy is this
+// render_findings ROWS -- the generated body, so the taxonomy's copy is this
 // function's output rather than a second hand-written table.
-export function render_kinds(rows) {
-  const lines = ["| Kind | Rule | Fixture | Mutation |", "|---|---|---|---|"];
+export function render_findings(rows) {
+  const lines = ["| Finding | Rule | Fixture | Mutation |", "|---|---|---|---|"];
   for (const row of rows) {
-    lines.push("| `" + row.kind + "` | " + row.rule + " | " + row.fixture + " | `" + row.mutation + "` |");
+    lines.push("| `" + row.name + "` | " + row.rule + " | " + row.fixture + " | `" + row.mutation + "` |");
   }
   return lines.join("\n");
 }
 
-// catalog_ids TEXT -- every id the mutation catalog carries, so a kind's
+// catalog_ids TEXT -- every id the mutation catalog carries, so a finding's
 // binding names a row that exists.
 function catalog_ids(text) {
   const ids = new Set();
@@ -115,52 +115,52 @@ function catalog_ids(text) {
 
 // check_model MODEL -- the three bindings as findings of the gate's shape. MODEL
 // is the three texts the bindings read, plus the label each one reports under:
-// { kinds, catalog, taxonomy, labels: { kinds, catalog, taxonomy } }. The caller
+// { names, catalog, taxonomy, labels: { names, catalog, taxonomy } }. The caller
 // decides where a text comes from; the check reads nothing.
 export function check_model(model) {
-  const { kinds: source = "", catalog = "", taxonomy = "" } = model;
+  const { names: source = "", catalog = "", taxonomy = "" } = model;
   const labels = model.labels || {};
-  const where = labels.kinds || MODEL_DIR_REL + "/kinds.md";
+  const where = labels.names || MODEL_DIR_REL + "/findings.md";
   const catalog_label = labels.catalog || CATALOG_REL;
   const taxonomy_label = labels.taxonomy || TAXONOMY_REL;
-  if (source === "") return { findings: [], kinds: 0 };
+  if (source === "") return { findings: [], names: 0 };
   const findings = [];
   const add = (subject, message) =>
-    findings.push({ file: subject, line: 0, target: subject, kind: "model", failed: [], detail: subject + ": " + message });
-  const rows = kind_rows(block_of(source, KINDS_BEGIN, KINDS_END) ?? "");
+    findings.push({ file: subject, line: 0, target: subject, name: "model", failed: [], detail: subject + ": " + message });
+  const rows = finding_rows(block_of(source, FINDINGS_BEGIN, FINDINGS_END) ?? "");
   if (rows.length === 0) {
-    add(where, "declares no kind row inside its generated block");
-    return { findings, kinds: 0 };
+    add(where, "declares no finding row inside its generated block");
+    return { findings, names: 0 };
   }
-  const declared = rows.map((row) => row.kind);
-  for (const kind of KINDS) {
-    if (!declared.includes(kind)) add(where, "the gate emits `" + kind + "` and no row declares it");
+  const declared = rows.map((row) => row.name);
+  for (const name of FINDING_NAMES) {
+    if (!declared.includes(name)) add(where, "the gate emits `" + name + "` and no row declares it");
   }
-  for (const kind of declared) {
-    if (!KINDS.includes(kind)) add(where, "declares `" + kind + "`, which the gate never emits");
+  for (const name of declared) {
+    if (!FINDING_NAMES.includes(name)) add(where, "declares `" + name + "`, which the gate never emits");
   }
   const ids = catalog_ids(catalog);
   for (const row of rows) {
     if (!row.rule || !row.fixture || !row.mutation) {
-      add(where, "the row for `" + row.kind + "` leaves a cell empty");
+      add(where, "the row for `" + row.name + "` leaves a cell empty");
       continue;
     }
     if (!/^\d+$/.test(row.mutation)) {
-      add(where, "the row for `" + row.kind + "` names no mutation id");
+      add(where, "the row for `" + row.name + "` names no mutation id");
       continue;
     }
     if (!ids.has(row.mutation)) {
-      add(where, "the row for `" + row.kind + "` names mutation " + row.mutation + ", which " + catalog_label + " does not carry");
+      add(where, "the row for `" + row.name + "` names mutation " + row.mutation + ", which " + catalog_label + " does not carry");
     }
   }
   if (taxonomy === "") {
-    add(taxonomy_label, "cannot be read, so the rendered kind table is unstated");
+    add(taxonomy_label, "cannot be read, so the rendered finding table is unstated");
   } else {
-    const rendered = block_of(taxonomy, KINDS_BEGIN, KINDS_END);
-    if (rendered === undefined) add(taxonomy_label, "carries no rendered kind table, so the model is stated in one place only");
-    else if (rendered !== render_kinds(rows)) add(taxonomy_label, "the rendered kind table disagrees with " + where);
+    const rendered = block_of(taxonomy, FINDINGS_BEGIN, FINDINGS_END);
+    if (rendered === undefined) add(taxonomy_label, "carries no rendered finding table, so the model is stated in one place only");
+    else if (rendered !== render_findings(rows)) add(taxonomy_label, "the rendered finding table disagrees with " + where);
   }
-  return { findings, kinds: rows.length };
+  return { findings, names: rows.length };
 }
 
 
@@ -244,17 +244,17 @@ function main(argv) {
     return ix.files.has(rel) ? ix.files.get(rel) : edge_text(path);
   };
   const model = check_model({
-    kinds: textAt(resolve(modelPaths.model, "kinds.md")),
+    names: textAt(resolve(modelPaths.model, "findings.md")),
     catalog: textAt(modelPaths.catalog),
     taxonomy: textAt(modelPaths.taxonomy),
     labels: {
-      kinds: MODEL_DIR_REL + "/kinds.md",
+      names: MODEL_DIR_REL + "/findings.md",
       catalog: CATALOG_REL,
       taxonomy: TAXONOMY_REL,
     },
   });
   const placements = placements_of(root);
-  const partition = check_partition_index(ix).map((line) => ({ file: line.split(":")[0], line: 0, target: line, kind: "partition", failed: [], detail: line }));
+  const partition = check_partition_index(ix).map((line) => ({ file: line.split(":")[0], line: 0, target: line, name: "partition", failed: [], detail: line }));
   const findings = [...routes.findings, ...links, ...model.findings, ...partition];
   for (const finding of findings) process.stdout.write(finding.detail + "\n");
   process.stdout.write(
@@ -264,8 +264,8 @@ function main(argv) {
           " mount point(s), " +
           routes.folders +
           " folder(s), " +
-          model.kinds +
-          " kind(s), " +
+          model.names +
+          " finding(s), " +
           placements.length +
           " placement(s)" +
           (only ? ", " + closure_size + " file(s) in the change closure" : "") +

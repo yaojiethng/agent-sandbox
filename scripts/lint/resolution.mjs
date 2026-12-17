@@ -8,8 +8,8 @@
 // there is one derivation of what ships where.
 //
 // The rules here are the reach model's: `tests/model/reach/` states the
-// records, the resolution and the laws, and `kinds.md` the closed finding set.
-// A finding kind named here is a kind the model declares.
+// records, the resolution and the laws, and `findings.md` the closed finding
+// set. A finding name reported here is one the model declares.
 
 import { dirname, resolve } from "node:path";
 
@@ -56,13 +56,13 @@ export function parse_links(text) {
 }
 
 
-function finding(file, link, kind, contexts, failed) {
+function finding(file, link, name, contexts, failed) {
   const detail =
     file +
     ":" +
     link.line +
     ": " +
-    kind +
+    name +
     ": " +
     link.target +
     " in " +
@@ -71,7 +71,7 @@ function finding(file, link, kind, contexts, failed) {
     contexts.length +
     " context(s)" +
     (failed.length > 0 ? " -- " + failed[0].why : "");
-  return { file, line: link.line, target: link.target, kind, failed, detail };
+  return { file, line: link.line, target: link.target, name, failed, detail };
 }
 
 
@@ -91,7 +91,7 @@ export function unseeded_conventions(file, contexts, text, seeded = new Set()) {
           file,
           line: line[0] + 1,
           target: match[0],
-          kind: "unseeded-convention",
+          name: "unseeded-convention",
           failed: [],
           detail:
             file +
@@ -111,8 +111,8 @@ export function unseeded_conventions(file, contexts, text, seeded = new Set()) {
 // check_mentions ROOT FILE TEXT SETS -- every mention finding in one file.
 export function check_mentions(file, text, sets) {
   const findings = [];
-  const add = (line, kind, detail) =>
-    findings.push({ file, line, target: "", kind, failed: [], detail: file + ":" + line + ": " + kind + ": " + detail });
+  const add = (line, name, detail) =>
+    findings.push({ file, line, target: "", name, failed: [], detail: file + ":" + line + ": " + name + ": " + detail });
   const in_zone = (token) => sets.zones.some((zone) => token.startsWith(zone));
   const declared = (token) => sets.roots.some((root_) => token.startsWith(root_) || root_.startsWith(token));
   let in_fence = false;
@@ -197,13 +197,13 @@ function resolve_in_index(ix, context, path) {
   const target = path.startsWith("/") ? path : resolve(dirname(context.file), path);
   const held = context.roots.filter((row) => target.startsWith(row.root));
   if (held.length === 0) {
-    return { kind: "outside-context-root", why: target + " is outside every root the " + context.id + " reader holds" };
+    return { name: "outside-context-root", why: target + " is outside every root the " + context.id + " reader holds" };
   }
   for (const row of held) {
     const repo = row.source + target.slice(row.root.length);
-    if (ix.present.has(repo)) return { kind: "", repo };
+    if (ix.present.has(repo)) return { name: "", repo };
   }
-  return { kind: "missing-target", why: target + " maps to no file in the tree" };
+  return { name: "missing-target", why: target + " maps to no file in the tree" };
 }
 
 // check_file_index INDEX FILE TEXT -- every finding in one file, over the index.
@@ -226,15 +226,15 @@ export function check_file_index(ix, file, text) {
     const failed = [];
     for (const context of contexts) {
       const resolved = resolve_in_index(ix, context, link.path);
-      if (resolved.kind !== "") {
+      if (resolved.name !== "") {
         failed.push(resolved);
         continue;
       }
       if (link.fragment !== "" && !anchors(resolved.repo).includes(link.fragment)) {
-        failed.push({ kind: "missing-fragment", why: resolved.repo + " carries no heading for #" + link.fragment });
+        failed.push({ name: "missing-fragment", why: resolved.repo + " carries no heading for #" + link.fragment });
       }
     }
-    if (failed.length > 0) findings.push(finding(file, link, failed[0].kind, contexts, failed));
+    if (failed.length > 0) findings.push(finding(file, link, failed[0].name, contexts, failed));
   }
   return findings;
 }

@@ -36,5 +36,5 @@ Cut the reach gate into one derivation and four checkers over a loaded index, ru
 
 | Finding | Type | Impact | Triaged to |
 |---|---|---|---|
-| F1 `check_placement_sources_index` is built but unwired: its two kinds are not in the reach model's closed kind set | code | the placement reading stays outside the gate until a kind row names it | not filed |
-| F2 `check_model` goes through `--model`/`--catalog`/`--taxonomy` overrides the tests point outside the root; it reads them through an injected reader | code | the last reader that takes an explicit path | not filed |
+| F1 the placement-source rule is an error in the declaration, not a reference; the reach model's closed finding set does not name it | code | the rule left reach for the layout check, which now holds the folder-exists half | resolved in `cc899c48` |
+| F2 `check_model` and `check_routes_index` took a root plus a reader | code | both take texts now, and the shell resolves them through the index or the tree edge | resolved in `a367e9cd`; texts since `cc899c48` |

@@ -143,7 +143,7 @@ The `kind` field holds one value.
 kind: skill
 ```
 
-<!-- BEGIN GENERATED: reach-kinds -->
+<!-- BEGIN GENERATED: reach-findings -->
 EOF4
   run_gate "$root"
   assert_rc 0 "$GATE_RC" 'an inline span, a fence and a comment carry a name, not a noun'

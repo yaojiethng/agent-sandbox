@@ -4,8 +4,8 @@
 # taxonomy's delivery routes equal the manifest's mounts, and the reach model's
 # source agrees with the code and the rendered table.
 #
-# The model is `tests/model/reach/`: `model.md` states the laws, `kinds.md` the
-# closed finding set with a fixture and a mutation id per kind. The rule, the
+# The model is `tests/model/reach/`: `model.md` states the laws, `findings.md` the
+# closed finding set with a fixture and a mutation id per finding name. The rule, the
 # route comparison, the model bindings and the report live in
 # `scripts/lint/reach_gate.mjs`, so this script is the wrapper and nothing else.
 # The Markdown gate's custom rule runs the same rule set, so an editor and this

@@ -1,6 +1,6 @@
 # The reach model's source
 
-`model.md` states the records, the resolution and the laws; [`kinds.md`](kinds.md) states the closed finding set, with the fixture and the mutation that bind each kind. `docs/reference/documentation_taxonomy.md` `## Reach` renders the kind table, and `scripts/check_reach.sh` holds the render equal to this source rather than to a second copy.
+`model.md` states the records, the resolution and the laws; [`findings.md`](findings.md) states the closed finding set, with the fixture and the mutation that bind each finding name. `docs/reference/documentation_taxonomy.md` `## Reach` renders the finding table, and `scripts/check_reach.sh` holds the render equal to this source rather than to a second copy.
 
 **The records.**
 
@@ -9,7 +9,7 @@
 | `placement` | `via` (`image`, `provision`, `cell`, `worktree`), `provider`, `source`, `root` |
 | `context` | `id`, `via`, `provider`, `roots`, `file` |
 | `reference` | `line`, `target`, `path`, `fragment` |
-| `finding` | `file`, `line`, `target`, `kind`, `failed` |
+| `finding` | `file`, `line`, `target`, `name`, `failed` |
 
 **The two derivations.**
 
@@ -17,6 +17,18 @@
 - `context_of(root, file)` maps a file to the readers that hold it: one context per placement whose source holds the file, and the working-tree reader when no delivery placement does. Two placements that land the file at one path are one reader.
 
 Both live in `src/build/container-interface.mjs`, and the gate holds no second projection.
+
+**The loaded values.**
+
+The rules read three values, and nothing below reads a file or git.
+
+| Value | Fields | Built from |
+|---|---|---|
+| `Tree` | `paths`, `dirs`, `read(path)` | the filesystem (`scripts/lint/tree.mjs`) or a git revision (`scripts/lint/git_tree.mjs`) |
+| `Snapshot` | `paths`, `dirs`, `files`, `manifest` | `snapshot(tree)`: every `.md` text and the manifest, read once |
+| `Index` | `manifest`, `tree`, `files`, `present`, `anchors`, `dirs`, `seeded` | `index(snapshot, root)`: the lookup the rules read |
+
+A `Tree` is the one value every edge produces; a test builds one from a literal map. The edges are the two modules above, and `scripts/lint/index.mjs` memois the `Index` per run root for a per-file caller.
 
 **The resolution.**
 
@@ -38,7 +50,9 @@ resolve(context, target):
 |---|---|---|
 | L1 | `context_of` is total: every file under the scan root is held by one context or more | `tests/test_check_reach.sh` `test_every_file_has_a_context`; `check_file` throws when the derivation returns none, so a break fails closed |
 | L2 | contexts come only from `placements()`, one rule set serves every entry point, and no entry selects rules for itself | `tests/test_check_reach.sh` `test_the_command_line_reports_a_rule_the_markdown_gate_reports`; mutation 924 |
-| L3 | `reachable(f)` holds when `contexts(f)` is not empty and `resolve` is `ok` in every context for every reference | the `kinds.md` rows; mutations 920-923, 925, 250, 251 |
-| L4 | the kind set is closed, and each kind names a fixture and a mutation id | `check_model` in `scripts/lint/reach_gate.mjs`, run by `scripts/check_reach.sh` |
+| L3 | `reachable(f)` holds when `contexts(f)` is not empty and `resolve` is `ok` in every context for every reference | the `findings.md` rows; mutations 920-923, 925, 250, 251 |
+| L4 | the finding set is closed, and each finding name names a fixture and a mutation id | `check_model` in `scripts/lint/reach_gate.mjs`, run by `scripts/check_reach.sh` |
+| L5 | a link whose from-file and target are both untouched by a change still resolves | `tests/test_change_closure.sh` `test_untouched_link_is_outside_the_closure` |
+| L6 | a change's findings are confined to its closure: the changed paths plus the files that reference them in the before-state | `tests/test_change_closure.sh`; `scripts/lint/change_closure.mjs` |
 
 **What the model does not state.** Whether a writer should reach for a link at all, whether a pointer names the situation it fires in, and whether a clause gives the reader's gain or the writer's motive are judgements about a sentence rather than predicates over the tree. They live in `communication-principle-make-your-referents-reachable`, and the ADR records why the quantifier above beat the alternatives.

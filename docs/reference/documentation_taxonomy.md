@@ -61,10 +61,10 @@ Enablement is a property of a module and not a reach value.
 
 A pointer states reach in two values, `every session` and `this project`, because the first three routes reach every session and every reading of them happens inside a provisioned project.
 
-The findings the rule reports, rendered from `tests/model/reach/kinds.md`:
+The findings the rule reports, rendered from `tests/model/reach/findings.md`:
 
-<!-- BEGIN GENERATED: reach-kinds -->
-| Kind | Rule | Fixture | Mutation |
+<!-- BEGIN GENERATED: reach-findings -->
+| Finding | Rule | Fixture | Mutation |
 |---|---|---|---|
 | `outside-context-root` | the target lies outside every root the context's reader holds | `tests/test_linking.sh`: a target outside the image root | `920` |
 | `missing-target` | the target maps to no file in the tree | `tests/test_linking.sh`: a link to `nope.md` | `921` |
@@ -73,7 +73,7 @@ The findings the rule reports, rendered from `tests/model/reach/kinds.md`:
 | `absent-skill` | a backticked token beside the word "skill" names a skill no `*/SKILL.md` provides | `tests/test_references.sh`: a planted absent skill | `250` |
 | `undeclared-root` | an absolute mention inside a manifest zone sits under no root the manifest declares | `tests/test_references.sh`: a planted undeclared root | `251` |
 | `route` | the taxonomy's delivery routes and the manifest's mounts disagree | `tests/test_check_reach.sh`: the route cases | `925` |
-<!-- END GENERATED: reach-kinds -->
+<!-- END GENERATED: reach-findings -->
 
 ## Record lifecycle view
 

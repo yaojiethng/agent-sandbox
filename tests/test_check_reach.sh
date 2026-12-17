@@ -205,12 +205,12 @@ model_fixture() {
   mkdir -p "$MODEL_DIR" "$FIXTURE_ROOT_DIR/src/libs" "$FIXTURE_ROOT_DIR/devlog"
   printf '%s\n' "$MODEL_CATALOG" > "$MODEL_CATALOG_FILE"
   {
-    printf '# Fixture kinds\n\n'
-    printf '<!-- BEGIN GENERATED: reach-kinds -->\n'
-    printf '| Kind | Rule | Fixture | Mutation |\n|---|---|---|---|\n'
+    printf '# Fixture findings\n\n'
+    printf '<!-- BEGIN GENERATED: reach-findings -->\n'
+    printf '| Finding | Rule | Fixture | Mutation |\n|---|---|---|---|\n'
     printf '%s\n' "$rows"
-    printf '<!-- END GENERATED: reach-kinds -->\n'
-  } > "$MODEL_DIR/kinds.md"
+    printf '<!-- END GENERATED: reach-findings -->\n'
+  } > "$MODEL_DIR/findings.md"
   FOLDER="devlog/"
   write_manifest "/opt/sandbox/lib/"
   write_taxonomy "/opt/sandbox/"
@@ -224,40 +224,40 @@ test_a_bound_model_is_clean() {
   fresh_fixture
   model_fixture "$MODEL_ROWS"
   {
-    printf '\n<!-- BEGIN GENERATED: reach-kinds -->\n'
-    printf '| Kind | Rule | Fixture | Mutation |\n|---|---|---|---|\n'
+    printf '\n<!-- BEGIN GENERATED: reach-findings -->\n'
+    printf '| Finding | Rule | Fixture | Mutation |\n|---|---|---|---|\n'
     printf '%s\n' "$MODEL_ROWS"
-    printf '<!-- END GENERATED: reach-kinds -->\n'
+    printf '<!-- END GENERATED: reach-findings -->\n'
   } >> "$TAXONOMY"
   run_model_gate 0 "a source the taxonomy renders and the catalog carries is clean"
-  assert_contains "$RUN_OUT" "7 kind(s)" "the summary counts the bound kinds"
+  assert_contains "$RUN_OUT" "7 finding(s)" "the summary counts the bound finding names"
 }
 
-test_a_kind_with_no_row_is_named() {
+test_a_finding_with_no_row_is_named() {
   fresh_fixture
   model_fixture "$(printf '%s\n' "$MODEL_ROWS" | grep -v '`route`')"
-  run_model_gate 1 "a kind the gate emits and the source omits fails the gate"
-  assert_contains "$RUN_OUT" "the gate emits \`route\` and no row declares it" "the finding names the omitted kind"
+  run_model_gate 1 "a finding the gate emits and the source omits fails the gate"
+  assert_contains "$RUN_OUT" "the gate emits \`route\` and no row declares it" "the finding names the omitted finding name"
 }
 
 test_a_row_the_gate_never_emits_is_named() {
   fresh_fixture
-  model_fixture "$(printf '%s\n' "$MODEL_ROWS"; printf '| `invented-kind` | a rule | a fixture | `925` |\n')"
-  run_model_gate 1 "a declared kind the gate never emits fails the gate"
-  assert_contains "$RUN_OUT" "declares \`invented-kind\`, which the gate never emits" "the finding names the invented kind"
+  model_fixture "$(printf '%s\n' "$MODEL_ROWS"; printf '| `invented-finding` | a rule | a fixture | `925` |\n')"
+  run_model_gate 1 "a declared finding the gate never emits fails the gate"
+  assert_contains "$RUN_OUT" "declares \`invented-finding\`, which the gate never emits" "the finding names the invented finding name"
 }
 
-test_a_kind_row_with_no_catalog_row_is_named() {
+test_a_finding_row_with_no_catalog_row_is_named() {
   fresh_fixture
   model_fixture "$(printf '%s\n' "$MODEL_ROWS" | sed 's/`925`/`999`/')"
   run_model_gate 1 "a mutation id the catalog lacks fails the gate"
   assert_contains "$RUN_OUT" "names mutation 999" "the finding names the absent id"
 }
 
-test_an_empty_kind_cell_is_named() {
+test_an_empty_finding_cell_is_named() {
   fresh_fixture
   model_fixture "$(printf '%s\n' "$MODEL_ROWS" | sed 's/`925`/`none`/')"
-  run_model_gate 1 "a kind with no mutation id fails the gate"
+  run_model_gate 1 "a finding with no mutation id fails the gate"
   assert_contains "$RUN_OUT" "names no mutation id" "the finding names the empty binding"
 }
 
@@ -265,13 +265,13 @@ test_a_drifted_render_is_named() {
   fresh_fixture
   model_fixture "$MODEL_ROWS"
   {
-    printf '\n<!-- BEGIN GENERATED: reach-kinds -->\n'
-    printf '| Kind | Rule | Fixture | Mutation |\n|---|---|---|---|\n'
+    printf '\n<!-- BEGIN GENERATED: reach-findings -->\n'
+    printf '| Finding | Rule | Fixture | Mutation |\n|---|---|---|---|\n'
     printf '%s\n' "$MODEL_ROWS" | sed 's/the routes and the mounts disagree/the routes agree/'
-    printf '<!-- END GENERATED: reach-kinds -->\n'
+    printf '<!-- END GENERATED: reach-findings -->\n'
   } >> "$TAXONOMY"
   run_model_gate 1 "a render that disagrees with the source fails the gate"
-  assert_contains "$RUN_OUT" "the rendered kind table disagrees with" "the finding names the drifted render"
+  assert_contains "$RUN_OUT" "the rendered finding table disagrees with" "the finding names the drifted render"
 }
 
 test_every_file_has_a_context() {
@@ -355,10 +355,10 @@ run_test test_stated_setup_route_is_clean
 run_test test_section_boundary
 run_test test_the_command_line_reports_a_rule_the_markdown_gate_reports
 run_test test_a_bound_model_is_clean
-run_test test_a_kind_with_no_row_is_named
+run_test test_a_finding_with_no_row_is_named
 run_test test_a_row_the_gate_never_emits_is_named
-run_test test_a_kind_row_with_no_catalog_row_is_named
-run_test test_an_empty_kind_cell_is_named
+run_test test_a_finding_row_with_no_catalog_row_is_named
+run_test test_an_empty_finding_cell_is_named
 run_test test_a_drifted_render_is_named
 run_test test_every_file_has_a_context
 

@@ -57,7 +57,7 @@ export function check_routes(root, options = {}) {
 
 export function check_routes_index(ix, texts = {}) {
   const findings = [];
-  const add = (subject, message) => findings.push({ file: subject, line: 0, target: subject, kind: "route", failed: [], detail: subject + ": " + message });
+  const add = (subject, message) => findings.push({ file: subject, line: 0, target: subject, name: "route", failed: [], detail: subject + ": " + message });
   const manifest = texts.manifest === undefined ? ix.manifest : texts.manifest;
   if (!manifest) throw new Error("agreement: cannot read the manifest: the snapshot carries none");
   const taxonomy = texts.taxonomy === undefined ? ix.files.get(TAXONOMY_REL) : texts.taxonomy;
