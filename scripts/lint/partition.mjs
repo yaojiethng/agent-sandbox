@@ -13,11 +13,11 @@
 
 import { layerRootsOf, load_manifest, manifest_rows } from "../../src/build/container-interface.mjs";
 
-// check_partition_world W -- the one-owner rule over the declared surfaces and
-// over the layer roots the manifest maps, read from the world's manifest.
-export function check_partition_world(w) {
+// check_partition_index INDEX -- the one-owner rule over the declared surfaces and
+// over the layer roots the manifest maps, read from the index's manifest.
+export function check_partition_index(ix) {
   const findings = [];
-  const manifest = w.manifest;
+  const manifest = ix.manifest;
   if (!manifest) return findings;
 
   const claimed_sources = new Map();
@@ -59,5 +59,5 @@ export function check_partition_world(w) {
 // check_partition ROOT -- the one-owner rule over a root, for a caller that
 // holds no snapshot.
 export function check_partition(root) {
-  return check_partition_world({ manifest: load_manifest(root) });
+  return check_partition_index({ manifest: load_manifest(root) });
 }

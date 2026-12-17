@@ -397,15 +397,15 @@ function markdown_files_under(root, dir) {
 // ---------------------------------------------------------------------------
 // The snapshot path: the same rules, over a snapshot value rather than a root.
 //
-// `world(snapshot, root)` is the pure value the rules read: the manifest the
+// `index(snapshot, root)` is the pure value the rules read: the manifest the
 // snapshot loaded, the working-tree prefix, the file texts, and the set of
-// paths the snapshot holds. A rule takes the world and a path; nothing below
+// paths the snapshot holds. A rule takes the index and a path; nothing below
 // touches the filesystem.
 
-// world SNAPSHOT ROOT -- the values the snapshot rules read. `present` is the
+// index SNAPSHOT ROOT -- the values the snapshot rules read. `present` is the
 // set of every path the snapshot holds, so a resolver that once stat'ed the
 // tree now tests membership.
-export function world(snapshot, root) {
+export function index(snapshot, root) {
   const prefix = String(root).replace(/\/+$/, "") + "/";
   const paths = new Set(snapshot.paths);
   // A link may name a directory, and the root path's `existsSync` held for one
@@ -438,9 +438,9 @@ export function anchors_of_text(text) {
   return out;
 }
 
-// resolve_in_world W CONTEXT PATH -- the repository file a runtime target maps
-// back to, or a reason it does not map, over the world's path set.
-function resolve_in_world(w, context, path) {
+// resolve_in_index INDEX CONTEXT PATH -- the repository file a runtime target maps
+// back to, or a reason it does not map, over the index's path set.
+function resolve_in_index(ix, context, path) {
   const target = path.startsWith("/") ? path : resolve(dirname(context.file), path);
   const held = context.roots.filter((row) => target.startsWith(row.root));
   if (held.length === 0) {
@@ -448,21 +448,21 @@ function resolve_in_world(w, context, path) {
   }
   for (const row of held) {
     const repo = row.source + target.slice(row.root.length);
-    if (w.present.has(repo)) return { kind: "", repo };
+    if (ix.present.has(repo)) return { kind: "", repo };
   }
   return { kind: "missing-target", why: target + " maps to no file in the tree" };
 }
 
-// check_file_world W FILE TEXT -- every finding in one file, over the world.
-export function check_file_world(w, file, text) {
-  const contexts = context_of_file(w.manifest, w.tree, file);
+// check_file_index INDEX FILE TEXT -- every finding in one file, over the index.
+export function check_file_index(ix, file, text) {
+  const contexts = context_of_file(ix.manifest, ix.tree, file);
   const findings = [];
   if (contexts.length === 0) {
     throw new Error(
       "resolution: `context_of` returned no context for " + file + "; L1 of the model states the derivation is total",
     );
   }
-  const anchors = (path) => w.anchors.get(path) || [];
+  const anchors = (path) => ix.anchors.get(path) || [];
   for (const link of parse_links(text)) {
     if (link.path === "") {
       if (link.fragment !== "" && !anchors(file).includes(link.fragment)) {
@@ -472,7 +472,7 @@ export function check_file_world(w, file, text) {
     }
     const failed = [];
     for (const context of contexts) {
-      const resolved = resolve_in_world(w, context, link.path);
+      const resolved = resolve_in_index(ix, context, link.path);
       if (resolved.kind !== "") {
         failed.push(resolved);
         continue;
@@ -486,26 +486,26 @@ export function check_file_world(w, file, text) {
   return findings;
 }
 
-// seeded_conventions_world W -- the convention-skill corpus each module's
+// seeded_conventions_index INDEX -- the convention-skill corpus each module's
 // `initialize` ships, read from the snapshot's path set rather than from disk.
-export function seeded_conventions_world(w) {
+export function seeded_conventions_index(ix) {
   const names = [];
-  for (const path of [...w.present, ...(w.dirs || [])]) {
+  for (const path of [...ix.present, ...(ix.dirs || [])]) {
     const match = /^workflow\/[^/]+\/skills\/initialize\/assets\/conventions\/([^/]+)$/.exec(path);
     if (match) names.push(match[1]);
   }
   return names.length === 0 ? null : new Set(names);
 }
 
-// mention_sets_world W -- the skill names the snapshot holds and the roots the
+// mention_sets_index INDEX -- the skill names the snapshot holds and the roots the
 // manifest declares with the zones they sit in.
-export function mention_sets_world(w) {
+export function mention_sets_index(ix) {
   const skillNames = new Set();
-  for (const path of w.present) {
+  for (const path of ix.present) {
     const match = /(?:^|\/)([^/]+)\/SKILL\.md$/.exec(path);
     if (match) skillNames.add(match[1]);
   }
-  const rows = (key) => (w.manifest && Array.isArray(w.manifest[key]) ? w.manifest[key] : []);
+  const rows = (key) => (ix.manifest && Array.isArray(ix.manifest[key]) ? ix.manifest[key] : []);
   const homes = rows("env")
     .filter((row) => row.name === "AGENT_HOME" && typeof row.value === "string")
     .map((row) => row.value);
@@ -530,36 +530,36 @@ export function mention_sets_world(w) {
   return { skillNames, roots, zones };
 }
 
-// check_file_world_rules W FILE TEXT SEEDED -- the whole rule set for one file
-// over the world: the link rules and the unseeded-convention rule.
-export function check_file_world_rules(w, file, text, seeded) {
-  const findings = check_file_world(w, file, text);
+// check_file_index_rules INDEX FILE TEXT SEEDED -- the whole rule set for one file
+// over the index: the link rules and the unseeded-convention rule.
+export function check_file_index_rules(ix, file, text, seeded) {
+  const findings = check_file_index(ix, file, text);
   if (seeded === null) return findings;
-  return findings.concat(unseeded_conventions(file, context_of_file(w.manifest, w.tree, file), text, seeded));
+  return findings.concat(unseeded_conventions(file, context_of_file(ix.manifest, ix.tree, file), text, seeded));
 }
 
-// check_root_world W FILES SKIP -- every finding over a corpus, read from the
+// check_root_index INDEX FILES SKIP -- every finding over a corpus, read from the
 // snapshot's texts.
-export function check_root_world(w, files, skip = () => false) {
+export function check_root_index(ix, files, skip = () => false) {
   const out = [];
-  const seeded = seeded_conventions_world(w);
+  const seeded = seeded_conventions_index(ix);
   for (const file of [...files].sort()) {
     if (skip(file)) continue;
-    const text = w.files.get(file);
+    const text = ix.files.get(file);
     if (text === undefined) continue;
-    out.push(...check_file_world_rules(w, file, text, seeded));
+    out.push(...check_file_index_rules(ix, file, text, seeded));
   }
   return out;
 }
 
-// mention_files_world W -- the Markdown files under a cell's declared sources,
+// mention_files_index INDEX -- the Markdown files under a cell's declared sources,
 // read from the snapshot's path set rather than from disk.
-export function mention_files_world(w) {
-  if (!w.manifest) return [];
+export function mention_files_index(ix) {
+  if (!ix.manifest) return [];
   const out = new Set();
-  for (const cell of manifest_rows(w.manifest, "cells")) {
+  for (const cell of manifest_rows(ix.manifest, "cells")) {
     for (const source of cell.sources || []) {
-      for (const path of w.present) {
+      for (const path of ix.present) {
         if (!path.startsWith(source) || !path.endsWith(".md")) continue;
         out.add(path);
       }

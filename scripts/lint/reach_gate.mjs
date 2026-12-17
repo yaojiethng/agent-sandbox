@@ -28,25 +28,25 @@ import { resolve } from "node:path";
 import {
   check_file,
   check_file_rules,
-  check_file_world,
+  check_file_index,
   check_mentions,
   check_placement_sources,
   check_root,
-  check_root_world,
+  check_root_index,
   markdown_files,
   mention_files,
-  mention_files_world,
+  mention_files_index,
   mention_sets,
-  mention_sets_world,
+  mention_sets_index,
   parse_links,
   placements_of,
   seeded_conventions,
-  seeded_conventions_world,
+  seeded_conventions_index,
   unseeded_conventions,
-  world,
+  index,
 } from "./resolution.mjs";
 import { check_routes } from "./agreement.mjs";
-import { check_partition, check_partition_world } from "./partition.mjs";
+import { check_partition, check_partition_index } from "./partition.mjs";
 import { snapshot } from "./snapshot.mjs";
 import { tree as fs_tree } from "./tree.mjs";
 import { changes as git_changes, tree_at } from "./git_tree.mjs";
@@ -55,21 +55,21 @@ import { reach_closure } from "./change_closure.mjs";
 export {
   check_file,
   check_file_rules,
-  check_file_world,
+  check_file_index,
   check_mentions,
   check_placement_sources,
   check_root,
-  check_root_world,
+  check_root_index,
   markdown_files,
   mention_files,
-  mention_files_world,
+  mention_files_index,
   mention_sets,
-  mention_sets_world,
+  mention_sets_index,
   parse_links,
   placements_of,
   seeded_conventions,
-  seeded_conventions_world,
-  world,
+  seeded_conventions_index,
+  index,
   unseeded_conventions,
 };
 
@@ -237,7 +237,7 @@ function main(argv) {
     only = set;
     closure_size = set.size;
   }
-  const w = world(snap, root);
+  const ix = index(snap, root);
 
   const routes = check_routes(root, {
     manifest: value_of("--manifest", ""),
@@ -247,17 +247,17 @@ function main(argv) {
   const skip = (file) => {
     if (recordArchives.some((tree) => file.startsWith(tree))) return true;
     if (!recordTrees.some((tree) => file.startsWith(tree))) return false;
-    return !/^status:\s*Active\s*$/m.test(w.files.get(file) || "");
+    return !/^status:\s*Active\s*$/m.test(ix.files.get(file) || "");
   };
-  const corpus = only ? [...only].filter((path) => path.endsWith(".md")) : [...w.files.keys()];
-  const links = check_root_world(w, corpus, skip);
-  const sets = mention_sets_world(w);
-  const mention_corpus = only ? [...only].filter((path) => path.endsWith(".md")) : mention_files_world(w);
+  const corpus = only ? [...only].filter((path) => path.endsWith(".md")) : [...ix.files.keys()];
+  const links = check_root_index(ix, corpus, skip);
+  const sets = mention_sets_index(ix);
+  const mention_corpus = only ? [...only].filter((path) => path.endsWith(".md")) : mention_files_index(ix);
   for (const file of mention_corpus) {
     if (skip(file)) continue;
-    const text = w.files.get(file);
+    const text = ix.files.get(file);
     if (text === undefined) continue;
-    if (!only || mention_files_world(w).includes(file)) links.push(...check_mentions(root, file, text, sets));
+    if (!only || mention_files_index(ix).includes(file)) links.push(...check_mentions(root, file, text, sets));
   }
   const model = check_model(root, {
     model: value_of("--model", ""),
@@ -265,7 +265,7 @@ function main(argv) {
     taxonomy: value_of("--taxonomy", ""),
   });
   const placements = placements_of(root);
-  const partition = check_partition_world(w).map((line) => ({ file: line.split(":")[0], line: 0, target: line, kind: "partition", failed: [], detail: line }));
+  const partition = check_partition_index(ix).map((line) => ({ file: line.split(":")[0], line: 0, target: line, kind: "partition", failed: [], detail: line }));
   const findings = [...routes.findings, ...links, ...model.findings, ...partition];
   for (const finding of findings) process.stdout.write(finding.detail + "\n");
   process.stdout.write(
