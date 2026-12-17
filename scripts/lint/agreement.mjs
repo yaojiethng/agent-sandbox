@@ -45,25 +45,22 @@ function reach_section(taxonomy) {
 // check_routes ROOT -- the taxonomy's delivery routes and the manifest's mounts
 // and destinations held together, and the project-setup corpus against the
 // routes the taxonomy states. A caller holding an index calls
-// `check_routes_index` instead; this one builds an index for the root.
+// `check_routes_index` instead; this one builds an index for the root. Options
+// name override texts, parsed the same way a caller would.
 export function check_routes(root, options = {}) {
   const snap = snapshot(tree(root));
-  return check_routes_index(index(snap, root), options);
+  const texts = {};
+  if (options.manifest) texts.manifest = JSON.parse(readFileSync(options.manifest, "utf8"));
+  if (options.taxonomy) texts.taxonomy = readFileSync(options.taxonomy, "utf8");
+  return check_routes_index(index(snap, root), texts);
 }
 
-export function check_routes_index(ix, options = {}) {
+export function check_routes_index(ix, texts = {}) {
   const findings = [];
   const add = (subject, message) => findings.push({ file: subject, line: 0, target: subject, kind: "route", failed: [], detail: subject + ": " + message });
-  let manifest = ix.manifest;
-  if (options.manifest) {
-    try {
-      manifest = JSON.parse(readFileSync(options.manifest, "utf8"));
-    } catch (error) {
-      throw new Error("agreement: cannot read " + options.manifest + ": " + error.message);
-    }
-  }
+  const manifest = texts.manifest === undefined ? ix.manifest : texts.manifest;
   if (!manifest) throw new Error("agreement: cannot read the manifest: the snapshot carries none");
-  const taxonomy = options.taxonomy ? readFileSync(options.taxonomy, "utf8") : ix.files.get(TAXONOMY_REL);
+  const taxonomy = texts.taxonomy === undefined ? ix.files.get(TAXONOMY_REL) : texts.taxonomy;
   if (taxonomy === undefined) throw new Error("agreement: cannot read " + TAXONOMY_REL + ": the snapshot carries none");
   const section = reach_section(taxonomy);
   if (section === undefined) throw new Error("agreement: " + TAXONOMY_REL + " has no `## Reach` section");

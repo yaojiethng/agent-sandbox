@@ -22,8 +22,7 @@
 // The quantifier is the whole rule. "Some context reaches it" passes a pointer
 // whose reader cannot open it, which is the defect this gate replaces.
 
-import { readFileSync } from "node:fs";
-import { relative, resolve } from "node:path";
+import { basename, dirname, relative, resolve } from "node:path";
 
 import {
   check_mentions,
@@ -98,11 +97,11 @@ export function render_kinds(rows) {
   return lines.join("\n");
 }
 
-// catalog_ids PATH -- every id the mutation catalog carries, so a kind's binding
-// names a row that exists.
-function catalog_ids(read, path) {
+// catalog_ids TEXT -- every id the mutation catalog carries, so a kind's
+// binding names a row that exists.
+function catalog_ids(text) {
   const ids = new Set();
-  for (const line of read(path).split("\n")) {
+  for (const line of text.split("\n")) {
     if (line.trim() === "") continue;
     try {
       const row = JSON.parse(line);
@@ -114,17 +113,20 @@ function catalog_ids(read, path) {
   return ids;
 }
 
-// check_model READ OPTIONS -- the three bindings as findings of the gate's shape.
-// READ maps a path to its text: the shell supplies the index's texts for in-tree
-// paths and the file for an override path a fixture names.
-export function check_model(root, read, options = {}) {
-  const dir = resolve(root, options.model || MODEL_DIR_REL);
-  const source = read(resolve(dir, "kinds.md"));
+// check_model MODEL -- the three bindings as findings of the gate's shape. MODEL
+// is the three texts the bindings read, plus the label each one reports under:
+// { kinds, catalog, taxonomy, labels: { kinds, catalog, taxonomy } }. The caller
+// decides where a text comes from; the check reads nothing.
+export function check_model(model) {
+  const { kinds: source = "", catalog = "", taxonomy = "" } = model;
+  const labels = model.labels || {};
+  const where = labels.kinds || MODEL_DIR_REL + "/kinds.md";
+  const catalog_label = labels.catalog || CATALOG_REL;
+  const taxonomy_label = labels.taxonomy || TAXONOMY_REL;
   if (source === "") return { findings: [], kinds: 0 };
   const findings = [];
   const add = (subject, message) =>
     findings.push({ file: subject, line: 0, target: subject, kind: "model", failed: [], detail: subject + ": " + message });
-  const where = MODEL_DIR_REL + "/kinds.md";
   const rows = kind_rows(block_of(source, KINDS_BEGIN, KINDS_END) ?? "");
   if (rows.length === 0) {
     add(where, "declares no kind row inside its generated block");
@@ -137,7 +139,7 @@ export function check_model(root, read, options = {}) {
   for (const kind of declared) {
     if (!KINDS.includes(kind)) add(where, "declares `" + kind + "`, which the gate never emits");
   }
-  const ids = catalog_ids(read, resolve(root, options.catalog || CATALOG_REL));
+  const ids = catalog_ids(catalog);
   for (const row of rows) {
     if (!row.rule || !row.fixture || !row.mutation) {
       add(where, "the row for `" + row.kind + "` leaves a cell empty");
@@ -148,16 +150,15 @@ export function check_model(root, read, options = {}) {
       continue;
     }
     if (!ids.has(row.mutation)) {
-      add(where, "the row for `" + row.kind + "` names mutation " + row.mutation + ", which " + CATALOG_REL + " does not carry");
+      add(where, "the row for `" + row.kind + "` names mutation " + row.mutation + ", which " + catalog_label + " does not carry");
     }
   }
-  const taxonomy = read(resolve(root, options.taxonomy || TAXONOMY_REL));
   if (taxonomy === "") {
-    add(TAXONOMY_REL, "cannot be read, so the rendered kind table is unstated");
+    add(taxonomy_label, "cannot be read, so the rendered kind table is unstated");
   } else {
     const rendered = block_of(taxonomy, KINDS_BEGIN, KINDS_END);
-    if (rendered === undefined) add(TAXONOMY_REL, "carries no rendered kind table, so the model is stated in one place only");
-    else if (rendered !== render_kinds(rows)) add(TAXONOMY_REL, "the rendered kind table disagrees with " + where);
+    if (rendered === undefined) add(taxonomy_label, "carries no rendered kind table, so the model is stated in one place only");
+    else if (rendered !== render_kinds(rows)) add(taxonomy_label, "the rendered kind table disagrees with " + where);
   }
   return { findings, kinds: rows.length };
 }
@@ -166,6 +167,13 @@ export function check_model(root, read, options = {}) {
 // layout_of TREE -- the record trees and archives the layout declares, read
 // through the tree edge. A root that carries no layout exempts nothing, which is
 // the state a fixture is in.
+// edge_text PATH -- a file's text, read through the tree edge of its parent
+// directory. The shell reads no file by path; an override path a fixture names
+// is still read through the same edge.
+function edge_text(path) {
+  return fs_tree(dirname(path)).read(basename(path)) || "";
+}
+
 function layout_of(t) {
   const text = t.read("src/build/record-layout.json");
   if (text === null) return {};
@@ -173,14 +181,6 @@ function layout_of(t) {
     return JSON.parse(text);
   } catch {
     return {};
-  }
-}
-
-function read_file(path) {
-  try {
-    return readFileSync(path, "utf8");
-  } catch {
-    return "";
   }
 }
 
@@ -212,10 +212,12 @@ function main(argv) {
   }
   const ix = index(snap, root);
 
-  const routes = check_routes_index(ix, {
-    manifest: value_of("--manifest", ""),
-    taxonomy: value_of("--taxonomy", ""),
-  });
+  const routeTexts = {};
+  const manifestOverride = value_of("--manifest", "");
+  if (manifestOverride) routeTexts.manifest = JSON.parse(edge_text(resolve(root, manifestOverride)));
+  const taxonomyOverride = value_of("--taxonomy", "");
+  if (taxonomyOverride) routeTexts.taxonomy = edge_text(resolve(root, taxonomyOverride));
+  const routes = check_routes_index(ix, routeTexts);
   const { recordTrees = [], recordArchives = [] } = layout_of(fsTree);
   const skip = (file) => {
     if (recordArchives.some((tree) => file.startsWith(tree))) return true;
@@ -232,20 +234,25 @@ function main(argv) {
     if (text === undefined) continue;
     if (!only || mention_files_index(ix).includes(file)) links.push(...check_mentions(file, text, sets));
   }
-  const model = check_model(
-    root,
-    (path) => {
-      const abs = resolve(root, path);
-      const rel = relative(root, abs).replace(/\\/g, "/");
-      if (ix.files.has(rel)) return ix.files.get(rel);
-      return read_file(abs);
+  const modelPaths = {
+    model: resolve(root, value_of("--model", MODEL_DIR_REL)),
+    catalog: resolve(root, value_of("--catalog", CATALOG_REL)),
+    taxonomy: resolve(root, value_of("--taxonomy", TAXONOMY_REL)),
+  };
+  const textAt = (path) => {
+    const rel = relative(root, path).replace(/\\/g, "/");
+    return ix.files.has(rel) ? ix.files.get(rel) : edge_text(path);
+  };
+  const model = check_model({
+    kinds: textAt(resolve(modelPaths.model, "kinds.md")),
+    catalog: textAt(modelPaths.catalog),
+    taxonomy: textAt(modelPaths.taxonomy),
+    labels: {
+      kinds: MODEL_DIR_REL + "/kinds.md",
+      catalog: CATALOG_REL,
+      taxonomy: TAXONOMY_REL,
     },
-    {
-      model: value_of("--model", ""),
-      catalog: value_of("--catalog", ""),
-      taxonomy: value_of("--taxonomy", ""),
-    },
-  );
+  });
   const placements = placements_of(root);
   const partition = check_partition_index(ix).map((line) => ({ file: line.split(":")[0], line: 0, target: line, kind: "partition", failed: [], detail: line }));
   const findings = [...routes.findings, ...links, ...model.findings, ...partition];
