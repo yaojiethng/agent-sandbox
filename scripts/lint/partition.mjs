@@ -1,20 +1,5 @@
-// scripts/lint/partition.mjs
-// The partition checker: every item has exactly one owner, and none has two.
-//
-// A source folder, a runtime path and a layer root each belong to one owner. Two
-// cells claiming the same folder, two rows claiming the same layer root, or a
-// folder the images send to two destinations are all findings, because the
-// alternative is that the surface differs by provider and only the loader prose
-// records it.
-//
-// It is one of the four checkers over the container interface: resolution,
-// agreement, partition and closure. All four import their projection from
-// `src/build/container-interface.mjs` rather than re-reading the manifest.
+import { layerRootsOf, manifest_rows } from "../../src/build/container-interface.mjs";
 
-import { layerRootsOf, load_manifest, manifest_rows } from "../../src/build/container-interface.mjs";
-
-// check_partition_index INDEX -- the one-owner rule over the declared surfaces and
-// over the layer roots the manifest maps, read from the index's manifest.
 export function check_partition_index(ix) {
   const findings = [];
   const manifest = ix.manifest;
@@ -54,10 +39,4 @@ export function check_partition_index(ix) {
 
   findings.push(...layerRootsOf(manifest).findings.filter((line) => /more than one|image rows reach/.test(line)));
   return findings;
-}
-
-// check_partition ROOT -- the one-owner rule over a root, for a caller that
-// holds no snapshot.
-export function check_partition(root) {
-  return check_partition_index({ manifest: load_manifest(root) });
 }

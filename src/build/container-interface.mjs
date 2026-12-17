@@ -151,8 +151,6 @@ function read_lines(file) {
 
 // load_manifest ROOT -- the parsed manifest, or undefined when it is absent or
 // does not parse. The caller turns undefined into a finding.
-// load_manifest_text TEXT -- the manifest parsed from its text, so a caller that
-// already holds the bytes (a snapshot, a fixture) calls the same parse.
 export function load_manifest_text(text) {
   try {
     return JSON.parse(text);
@@ -231,7 +229,6 @@ export function pairs(root) {
   return pairs_of(load_manifest(root));
 }
 
-// pairs_of MANIFEST -- the pairs a manifest declares, with no root to read.
 export function pairs_of(manifest) {
   if (!manifest) return [];
   const out = [];
@@ -285,9 +282,6 @@ export function placements(root) {
   return placements_of_manifest(load_manifest(root), normalize_dir(root));
 }
 
-// placements_of_manifest MANIFEST TREE -- the placements a manifest declares,
-// with the working-tree path a caller already holds. A snapshot reaches the
-// same placements without reading the manifest from disk.
 export function placements_of_manifest(manifest, tree) {
   if (!manifest) return [];
   const out = [];
@@ -335,8 +329,6 @@ export function readers(root) {
   return readers_of_manifest(load_manifest(root), normalize_dir(root));
 }
 
-// readers_of_manifest MANIFEST TREE -- the sessions that can open a file, from a
-// manifest and the working-tree path a caller already holds.
 export function readers_of_manifest(manifest, tree) {
   const by = new Map();
   const add = (id, via, provider, row) => {
@@ -358,9 +350,6 @@ export function readers_of_manifest(manifest, tree) {
   return [...by.values()];
 }
 
-// context_of_file MANIFEST TREE FILE -- the contexts a repository file is read
-// in, from a manifest and the working-tree path a caller already holds. This is
-// the derivation `context_of` delegates to; a snapshot calls this directly.
 export function context_of_file(manifest, tree, file) {
   const rel = String(file).replace(/^\.\//, "");
   const all = readers_of_manifest(manifest, tree);
@@ -381,12 +370,6 @@ export function context_of_file(manifest, tree, file) {
   return [{ id: worktree.id, via: worktree.via, provider: worktree.provider, roots: worktree.roots, file: worktree.roots[0].root + rel }];
 }
 
-// context_of ROOT FILE -- the contexts a repository file is read in, as
-// { id, via, provider, roots, file }: one context per place the file lands, so a
-// source with two destinations yields two, and each carries the roots its own
-// session holds. A file no delivery placement holds is read from the working
-// tree, which is the last reader. Two placements that land the file at one path
-// are one reader, so they collapse.
 export function context_of(root, file) {
   return context_of_file(load_manifest(root), normalize_dir(root), file);
 }
@@ -935,10 +918,6 @@ function compare(
   return findings;
 }
 
-// LAYERS -- the four skill layers, highest precedence first: the order pi's
-// package manager resolves, project auto-discovery, then user auto-discovery,
-// then package resources. The two package roots are one rank, the agent root
-// before the module root.
 export const LAYERS = [
   {
     name: "project",
@@ -962,19 +941,10 @@ export const LAYERS = [
   },
 ];
 
-// layerRoots ROOT -- the manifest's declaration of where each layer's payload
-// lives, in the image and in the session's provider home, in one pass. A row
-// that reaches a layer yields that layer's root and travels with it, so a caller
-// can name the row that decided it. A layer no image row reaches, two rows that
-// reach one layer, a provision row with no resolvable home and two provision
-// rows that reach one layer are each a finding here, because the alternative is
-// a graph that gets quieter as its declaration gets worse.
 export function layerRoots(root) {
   return layerRootsOf(load_manifest(root));
 }
 
-// layerRootsOf MANIFEST -- the layer roots a manifest declares, with no root to
-// read. A snapshot reaches the same value without reading the manifest again.
 export function layerRootsOf(manifest) {
   const image = new Map();
   const host = new Map();

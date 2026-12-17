@@ -1,15 +1,3 @@
-// scripts/lint/resolution.mjs
-// The resolution checker: every reference resolves in every context its file is
-// read in, every declared source exists, every root resolves.
-//
-// It is one of the four checkers over the container interface: resolution,
-// agreement, partition and closure. All four import their projection from
-// `src/build/container-interface.mjs` rather than re-reading the manifest, so
-// there is one derivation of what ships where.
-//
-// The rules here are the reach model's: `tests/model/reach/` states the
-// records, the resolution and the laws, and `findings.md` the closed finding
-// set. A finding name reported here is one the model declares.
 
 import { dirname, resolve } from "node:path";
 
@@ -19,7 +7,6 @@ const EXTERNAL = /^(https?:|mailto:|tel:|data:)/;
 const CONVENTION = /\.agents\/skills\/([a-z0-9][a-z0-9-]*)\//g;
 const MENTION_INVOCATION = /`([a-z0-9][a-z0-9-]{2,})`\s+skill\b|skill\s+`([a-z0-9][a-z0-9-]{2,})`/g;
 
-// anchor_of HEADING -- the fragment a link uses to reach a heading.
 function anchor_of(heading) {
   return heading
     .toLowerCase()
@@ -27,10 +14,6 @@ function anchor_of(heading) {
     .replace(/ /g, "-");
 }
 
-
-// parse_links TEXT -- the inline links a reader can follow, as
-// { line, target, path, fragment }. A fenced block is source text rather than a
-// pointer, and an external target leaves the tree, so neither is a link.
 export function parse_links(text) {
   const out = [];
   let inFence = false;
@@ -55,7 +38,6 @@ export function parse_links(text) {
   return out;
 }
 
-
 function finding(file, link, name, contexts, failed) {
   const detail =
     file +
@@ -74,11 +56,6 @@ function finding(file, link, name, contexts, failed) {
   return { file, line: link.line, target: link.target, name, failed, detail };
 }
 
-
-
-
-// unseeded_conventions FILE CONTEXTS TEXT SEEDED -- a shipped file may name a
-// project convention-skill only where `initialize` seeds it.
 export function unseeded_conventions(file, contexts, text, seeded = new Set()) {
   if (contexts.length === 0) return [];
   const shipped = contexts.some((context) => context.via !== "worktree");
@@ -107,8 +84,6 @@ export function unseeded_conventions(file, contexts, text, seeded = new Set()) {
   return out;
 }
 
-
-// check_mentions ROOT FILE TEXT SETS -- every mention finding in one file.
 export function check_mentions(file, text, sets) {
   const findings = [];
   const add = (line, name, detail) =>
@@ -141,47 +116,32 @@ export function check_mentions(file, text, sets) {
   return findings;
 }
 
-// placements_of ROOT -- the placements the gate reads, for the report and for a
-// caller that prints the surface.
 export function placements_of(root) {
   return placements(root);
 }
 
-// ---------------------------------------------------------------------------
-// The snapshot path: the same rules, over a snapshot value rather than a root.
-//
-// `index(snapshot, root)` is the pure value the rules read: the manifest the
-// snapshot loaded, the working-tree prefix, the file texts, and the set of
-// paths the snapshot holds. A rule takes the index and a path; nothing below
-// touches the filesystem.
+function dirs_of(snapshot) {
+  const dirs = new Set(snapshot.dirs || []);
+  for (const path of snapshot.paths) {
+    const parts = path.split("/");
+    for (let i = 1; i < parts.length; i += 1) dirs.add(parts.slice(0, i).join("/"));
+  }
+  return [...dirs].sort();
+}
 
-// index SNAPSHOT ROOT -- the values the snapshot rules read. `present` is the
-// set of every path the snapshot holds, so a resolver that once stat'ed the
-// tree now tests membership.
-export function index(snapshot, root) {
+export function index(snapshot, root, seeded) {
   const prefix = String(root).replace(/\/+$/, "") + "/";
+  const dirs = dirs_of(snapshot);
   const paths = new Set(snapshot.paths);
-  // A link may name a directory, and the root path's `existsSync` held for one
-  // too. Add every ancestor prefix, and the tree's own directory set, so a
-  // directory target resolves as it did.
-  for (const dir of snapshot.dirs || []) {
+  for (const dir of dirs) {
     paths.add(dir);
     paths.add(dir + "/");
   }
-  for (const path of snapshot.paths) {
-    const parts = path.split("/");
-    for (let i = 1; i < parts.length; i += 1) {
-      const dir = parts.slice(0, i).join("/");
-      paths.add(dir);
-      paths.add(dir + "/");
-    }
-  }
   const anchors = new Map();
   for (const [path, text] of snapshot.files) anchors.set(path, anchors_of_text(text));
-  return { manifest: snapshot.manifest, tree: prefix, files: snapshot.files, present: paths, anchors, dirs: snapshot.dirs || [], seeded: snapshot.seeded };
+  return { manifest: snapshot.manifest, tree: prefix, files: snapshot.files, present: paths, anchors, dirs, seeded };
 }
 
-// anchors_of_text TEXT -- every fragment a file's headings yield.
 export function anchors_of_text(text) {
   const out = [];
   for (const line of text.split("\n")) {
@@ -191,8 +151,6 @@ export function anchors_of_text(text) {
   return out;
 }
 
-// resolve_in_index INDEX CONTEXT PATH -- the repository file a runtime target maps
-// back to, or a reason it does not map, over the index's path set.
 function resolve_in_index(ix, context, path) {
   const target = path.startsWith("/") ? path : resolve(dirname(context.file), path);
   const held = context.roots.filter((row) => target.startsWith(row.root));
@@ -206,7 +164,6 @@ function resolve_in_index(ix, context, path) {
   return { name: "missing-target", why: target + " maps to no file in the tree" };
 }
 
-// check_file_index INDEX FILE TEXT -- every finding in one file, over the index.
 export function check_file_index(ix, file, text) {
   const contexts = context_of_file(ix.manifest, ix.tree, file);
   const findings = [];
@@ -239,8 +196,6 @@ export function check_file_index(ix, file, text) {
   return findings;
 }
 
-// seeded_conventions_index INDEX -- the convention-skill corpus each module's
-// `initialize` ships, read from the snapshot's path set rather than from disk.
 export function seeded_conventions_index(ix) {
   if (ix.seeded !== undefined) return ix.seeded;
   const names = [];
@@ -251,8 +206,6 @@ export function seeded_conventions_index(ix) {
   return names.length === 0 ? null : new Set(names);
 }
 
-// mention_sets_index INDEX -- the skill names the snapshot holds and the roots the
-// manifest declares with the zones they sit in.
 export function mention_sets_index(ix) {
   const skillNames = new Set();
   for (const path of ix.present) {
@@ -284,16 +237,12 @@ export function mention_sets_index(ix) {
   return { skillNames, roots, zones };
 }
 
-// check_file_index_rules INDEX FILE TEXT SEEDED -- the whole rule set for one file
-// over the index: the link rules and the unseeded-convention rule.
 export function check_file_index_rules(ix, file, text, seeded) {
   const findings = check_file_index(ix, file, text);
   if (seeded === null) return findings;
   return findings.concat(unseeded_conventions(file, context_of_file(ix.manifest, ix.tree, file), text, seeded));
 }
 
-// check_root_index INDEX FILES SKIP -- every finding over a corpus, read from the
-// snapshot's texts.
 export function check_root_index(ix, files, skip = () => false) {
   const out = [];
   const seeded = seeded_conventions_index(ix);
@@ -306,8 +255,6 @@ export function check_root_index(ix, files, skip = () => false) {
   return out;
 }
 
-// mention_files_index INDEX -- the Markdown files under a cell's declared sources,
-// read from the snapshot's path set rather than from disk.
 export function mention_files_index(ix) {
   if (!ix.manifest) return [];
   const out = new Set();

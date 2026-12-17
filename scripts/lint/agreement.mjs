@@ -1,39 +1,11 @@
-// scripts/lint/agreement.mjs
-// The agreement checker: one fact, two statements, and they must agree.
-//
-// The manifest declares the container interface; the provider dockerfiles, the
-// compose overlays, the entrypoint and the provider settings record are the
-// interface as built. Neither is generated from the other, so this checker holds
-// them together in both directions. The reference documents' generated table is
-// held to the manifest, and the taxonomy's stated delivery routes are held to
-// the manifest's mounts and destinations, which is the same agreement question
-// over one more pair of statements.
-//
-// It is one of the checkers over the container interface; all of them import
-// their projection from `src/build/container-interface.mjs` rather than
-// re-reading the manifest.
-
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
-
-import { check as check_layout } from "../../src/build/container-interface.mjs";
-import { check as check_surface_table } from "../../src/build/surface_table.mjs";
-import { index as index_of } from "./resolution.mjs";
-import { snapshot } from "./snapshot.mjs";
-import { tree } from "./tree.mjs";
-
 const TAXONOMY_REL = "docs/reference/documentation_taxonomy.md";
 
-// spans TEXT -- the code spans that name a root, which end in a slash. A
-// template such as `.agents/skills/<name>/` is a form rather than a root.
 function spans(text) {
   return [...text.matchAll(/`([^`\n]+)`/g)]
     .map((match) => match[1].trim())
     .filter((value) => value.endsWith("/") && !value.includes("<"));
 }
 
-// reach_section TAXONOMY -- the `## Reach` body, or undefined when the document
-// states none.
 function reach_section(taxonomy) {
   const start = taxonomy.search(/^## Reach$/m);
   if (start < 0) return undefined;
@@ -42,20 +14,7 @@ function reach_section(taxonomy) {
   return next < 0 ? rest : rest.slice(0, next);
 }
 
-// check_routes ROOT -- the taxonomy's delivery routes and the manifest's mounts
-// and destinations held together, and the project-setup corpus against the
-// routes the taxonomy states. A caller holding an index calls
-// `check_routes_index` instead; this one builds an index for the root. Options
-// name override texts, parsed the same way a caller would.
-export function check_routes(root, options = {}) {
-  const snap = snapshot(tree(root));
-  const texts = {};
-  if (options.manifest) texts.manifest = JSON.parse(readFileSync(options.manifest, "utf8"));
-  if (options.taxonomy) texts.taxonomy = readFileSync(options.taxonomy, "utf8");
-  return check_routes_index(index(snap, root), texts);
-}
-
-export function check_routes_index(ix, texts = {}) {
+ export function check_routes_index(ix, texts = {}) {
   const findings = [];
   const add = (subject, message) => findings.push({ file: subject, line: 0, target: subject, name: "route", failed: [], detail: subject + ": " + message });
   const manifest = texts.manifest === undefined ? ix.manifest : texts.manifest;
@@ -109,8 +68,6 @@ export function check_routes_index(ix, texts = {}) {
   return { findings, mountPoints: mountPoints.length, folders: repositoryOnly.length + delivered.length };
 }
 
-// project_setup_roots_index INDEX -- the convention corpus each module's
-// `initialize` ships, read from the index's directory set.
 function project_setup_roots_index(ix) {
   const out = [];
   for (const dir of ix.dirs || []) {
@@ -120,10 +77,3 @@ function project_setup_roots_index(ix) {
   return out;
 }
 
-// check_agreement ROOT -- the manifest against the dockerfiles, the compose
-// overlays, the entrypoint and the settings record, the reference documents'
-// generated table against the manifest, and the taxonomy's delivery routes
-// against it.
-export function check_agreement(root, options = {}) {
-  return [...check_layout(root), ...check_surface_table(root), ...check_routes(root, options).findings];
-}

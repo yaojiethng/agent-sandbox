@@ -1,26 +1,3 @@
-// scripts/lint/reach_gate.mjs
-// The reach model's binding, and the command that runs the checkers over one
-// root.
-//
-// The model's source is `tests/model/reach/`: `model.md` states the records, the
-// resolution and the laws L1-L4, and `findings.md` the closed finding set with the
-// fixture and the mutation that bind each finding name. This module holds three
-// bindings of that source, and `check_model` reports a break in each:
-//
-//   1. the finding names the gate emits are the ones the source declares, both ways;
-//   2. a declared finding name names a mutation id the catalog carries;
-//   3. the taxonomy's rendered finding table equals the source's.
-//
-// The rules live in the checkers over the container interface: `resolution.mjs`,
-// `agreement.mjs`, `partition.mjs` and `change_closure.mjs`. This command runs
-// them together with the model's binding.
-//
-// The rule set is one value. `check_file_index_rules` is what the Markdown gate's
-// adapter and this command both run, so no entry point selects rules for
-// itself, and a rule cannot join one entry alone.
-//
-// The quantifier is the whole rule. "Some context reaches it" passes a pointer
-// whose reader cannot open it, which is the defect this gate replaces.
 
 import { basename, dirname, relative, resolve } from "node:path";
 
@@ -39,7 +16,6 @@ import { tree as fs_tree } from "./tree.mjs";
 import { changes as git_changes, tree_at } from "./git_tree.mjs";
 import { reach_closure } from "./change_closure.mjs";
 
-
 const MODEL_DIR_REL = "tests/model/reach";
 const CATALOG_REL = "tests/mutations/catalog.jsonl";
 const TAXONOMY_REL = "docs/reference/documentation_taxonomy.md";
@@ -47,7 +23,7 @@ const FINDINGS_BEGIN = "<!-- BEGIN GENERATED: reach-findings -->";
 const FINDINGS_END = "<!-- END GENERATED: reach-findings -->";
 
 // FINDING_NAMES -- every finding name the gate emits. `check_model` holds this set equal
-// to the source’s declared set, so a name added here without a row, or a row
+// to the source's declared set, so a name added here without a row, or a row
 // added without a name, is a finding.
 export const FINDING_NAMES = [
   "absent-skill",
@@ -59,7 +35,6 @@ export const FINDING_NAMES = [
   "unseeded-convention",
 ];
 
-// block_of TEXT BEGIN END -- the body between two markers, or undefined.
 function block_of(text, begin, end) {
   const start = text.indexOf(begin);
   if (start < 0) return undefined;
@@ -69,8 +44,6 @@ function block_of(text, begin, end) {
   return text.slice(from, stop).replace(/^\n/, "").replace(/\n+$/, "");
 }
 
-// finding_rows TEXT -- the rows of the generated finding table, as
-// { name, rule, fixture, mutation }, with the name unwrapped from its backticks.
 export function finding_rows(text) {
   const rows = [];
   for (const line of text.split("\n")) {
@@ -87,8 +60,6 @@ export function finding_rows(text) {
   return rows;
 }
 
-// render_findings ROWS -- the generated body, so the taxonomy's copy is this
-// function's output rather than a second hand-written table.
 export function render_findings(rows) {
   const lines = ["| Finding | Rule | Fixture | Mutation |", "|---|---|---|---|"];
   for (const row of rows) {
@@ -97,8 +68,6 @@ export function render_findings(rows) {
   return lines.join("\n");
 }
 
-// catalog_ids TEXT -- every id the mutation catalog carries, so a finding's
-// binding names a row that exists.
 function catalog_ids(text) {
   const ids = new Set();
   for (const line of text.split("\n")) {
@@ -107,16 +76,11 @@ function catalog_ids(text) {
       const row = JSON.parse(line);
       if (row.id !== undefined) ids.add(String(row.id));
     } catch {
-      // A malformed row is the catalog's own check's finding, not this binding's.
     }
   }
   return ids;
 }
 
-// check_model MODEL -- the three bindings as findings of the gate's shape. MODEL
-// is the three texts the bindings read, plus the label each one reports under:
-// { names, catalog, taxonomy, labels: { names, catalog, taxonomy } }. The caller
-// decides where a text comes from; the check reads nothing.
 export function check_model(model) {
   const { names: source = "", catalog = "", taxonomy = "" } = model;
   const labels = model.labels || {};
@@ -163,13 +127,6 @@ export function check_model(model) {
   return { findings, names: rows.length };
 }
 
-
-// layout_of TREE -- the record trees and archives the layout declares, read
-// through the tree edge. A root that carries no layout exempts nothing, which is
-// the state a fixture is in.
-// edge_text PATH -- a file's text, read through the tree edge of its parent
-// directory. The shell reads no file by path; an override path a fixture names
-// is still read through the same edge.
 function edge_text(path) {
   return fs_tree(dirname(path)).read(basename(path)) || "";
 }
@@ -179,12 +136,10 @@ function layout_of(t) {
   if (text === null) return {};
   try {
     return JSON.parse(text);
-  } catch {
-    return {};
+  } catch (error) {
+    throw new Error("reach: src/build/record-layout.json does not parse: " + error.message);
   }
 }
-
-// --- the command -----------------------------------------------------------
 
 function main(argv) {
   const value_of = (flag, fallback) => {
@@ -195,10 +150,6 @@ function main(argv) {
   const scope = value_of("--scope", "tree");
   const base = value_of("--base", "HEAD");
 
-  // The scope decides what the reference walk reads: the whole tree, or the
-  // closure of the change set from `base` to the working tree. The closure is
-  // computed from two snapshots loading through the same edges any other caller
-  // uses, so a change that touches neither end of a link cannot fail it.
   let only = null;
   let closure_size = 0;
   const fsTree = fs_tree(root);
@@ -274,8 +225,6 @@ function main(argv) {
   );
   return findings.length === 0 ? 0 : 1;
 }
-
-
 
 if (process.argv[1] && process.argv[1].endsWith("reach_gate.mjs")) {
   try {
