@@ -967,10 +967,15 @@ export const LAYERS = [
 // rows that reach one layer are each a finding here, because the alternative is
 // a graph that gets quieter as its declaration gets worse.
 export function layerRoots(root) {
+  return layerRootsOf(load_manifest(root));
+}
+
+// layerRootsOf MANIFEST -- the layer roots a manifest declares, with no root to
+// read. A snapshot reaches the same value without reading the manifest again.
+export function layerRootsOf(manifest) {
   const image = new Map();
   const host = new Map();
   const findings = [];
-  const manifest = load_manifest(root);
   if (!manifest) {
     findings.push(`root: ${MANIFEST_REL}: missing or does not parse`);
     return { image, host, agentHome: "", findings };

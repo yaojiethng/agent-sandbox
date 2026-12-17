@@ -11,13 +11,13 @@
 // agreement, partition and closure. All four import their projection from
 // `src/build/container-interface.mjs` rather than re-reading the manifest.
 
-import { layerRoots, load_manifest, manifest_rows } from "../../src/build/container-interface.mjs";
+import { layerRootsOf, load_manifest, manifest_rows } from "../../src/build/container-interface.mjs";
 
-// check_partition ROOT -- the one-owner rule over the declared surfaces and over
-// the layer roots the manifest maps.
-export function check_partition(root) {
+// check_partition_world W -- the one-owner rule over the declared surfaces and
+// over the layer roots the manifest maps, read from the world's manifest.
+export function check_partition_world(w) {
   const findings = [];
-  const manifest = load_manifest(root);
+  const manifest = w.manifest;
   if (!manifest) return findings;
 
   const claimed_sources = new Map();
@@ -52,6 +52,12 @@ export function check_partition(root) {
     }
   }
 
-  findings.push(...layerRoots(root).findings.filter((line) => /more than one|image rows reach/.test(line)));
+  findings.push(...layerRootsOf(manifest).findings.filter((line) => /more than one|image rows reach/.test(line)));
   return findings;
+}
+
+// check_partition ROOT -- the one-owner rule over a root, for a caller that
+// holds no snapshot.
+export function check_partition(root) {
+  return check_partition_world({ manifest: load_manifest(root) });
 }

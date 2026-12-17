@@ -46,7 +46,7 @@ import {
   world,
 } from "./resolution.mjs";
 import { check_routes } from "./agreement.mjs";
-import { check_partition } from "./partition.mjs";
+import { check_partition, check_partition_world } from "./partition.mjs";
 import { snapshot } from "./snapshot.mjs";
 import { tree as fs_tree } from "./tree.mjs";
 import { changes as git_changes, tree_at } from "./git_tree.mjs";
@@ -265,7 +265,8 @@ function main(argv) {
     taxonomy: value_of("--taxonomy", ""),
   });
   const placements = placements_of(root);
-  const findings = [...routes.findings, ...links, ...model.findings];
+  const partition = check_partition_world(w).map((line) => ({ file: line.split(":")[0], line: 0, target: line, kind: "partition", failed: [], detail: line }));
+  const findings = [...routes.findings, ...links, ...model.findings, ...partition];
   for (const finding of findings) process.stdout.write(finding.detail + "\n");
   process.stdout.write(
     findings.length === 0
