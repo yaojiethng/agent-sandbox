@@ -1,5 +1,6 @@
 
-import { basename, dirname, relative, resolve } from "node:path";
+import { relative, resolve } from "node:path";
+import { readFileSync } from "node:fs";
 
 import {
   check_mentions,
@@ -127,8 +128,18 @@ export function check_model(model) {
   return { findings, names: rows.length };
 }
 
-function edge_text(path) {
-  return fs_tree(dirname(path)).read(basename(path)) || "";
+function read_text(path) {
+  try {
+    return readFileSync(path, "utf8");
+  } catch {
+    return null;
+  }
+}
+
+function require_text(path, flag) {
+  const text = read_text(path);
+  if (text === null) throw new Error("reach: " + flag + " names " + path + ", which cannot be read");
+  return text;
 }
 
 function layout_of(t) {
@@ -149,25 +160,25 @@ function main(argv) {
   const root = resolve(value_of("--root", process.cwd()));
   const scope = value_of("--scope", "tree");
   const base = value_of("--base", "HEAD");
+  if (scope !== "tree" && scope !== "change") {
+    throw new Error("reach: --scope '" + scope + "' is not tree or change");
+  }
 
-  let only = null;
-  let closure_size = 0;
   const fsTree = fs_tree(root);
   const snap = snapshot(fsTree);
+  let closure = null;
   if (scope === "change") {
     const before = snapshot(tree_at(root, base));
     const changed = git_changes(root, base);
-    const set = new Set(reach_closure(before, snap, changed));
-    only = set;
-    closure_size = set.size;
+    closure = new Set(reach_closure(before, snap, changed));
   }
   const ix = index(snap, root);
 
   const routeTexts = {};
   const manifestOverride = value_of("--manifest", "");
-  if (manifestOverride) routeTexts.manifest = JSON.parse(edge_text(resolve(root, manifestOverride)));
+  if (manifestOverride) routeTexts.manifest = JSON.parse(require_text(resolve(root, manifestOverride), "--manifest"));
   const taxonomyOverride = value_of("--taxonomy", "");
-  if (taxonomyOverride) routeTexts.taxonomy = edge_text(resolve(root, taxonomyOverride));
+  if (taxonomyOverride) routeTexts.taxonomy = require_text(resolve(root, taxonomyOverride), "--taxonomy");
   const routes = check_routes_index(ix, routeTexts);
   const { recordTrees = [], recordArchives = [] } = layout_of(fsTree);
   const skip = (file) => {
@@ -175,33 +186,48 @@ function main(argv) {
     if (!recordTrees.some((tree) => file.startsWith(tree))) return false;
     return !/^status:\s*Active\s*$/m.test(ix.files.get(file) || "");
   };
-  const corpus = only ? [...only].filter((path) => path.endsWith(".md")) : [...ix.files.keys()];
+  const markdown = (paths) => [...paths].filter((path) => path.endsWith(".md"));
+  const corpus = closure === null ? [...ix.files.keys()] : markdown(closure);
   const links = check_root_index(ix, corpus, skip);
   const sets = mention_sets_index(ix);
-  const mention_corpus = only ? [...only].filter((path) => path.endsWith(".md")) : mention_files_index(ix);
+  const mention_files = new Set(mention_files_index(ix));
+  const mention_corpus = closure === null ? [...mention_files] : markdown(closure).filter((file) => mention_files.has(file));
   for (const file of mention_corpus) {
     if (skip(file)) continue;
     const text = ix.files.get(file);
     if (text === undefined) continue;
-    if (!only || mention_files_index(ix).includes(file)) links.push(...check_mentions(file, text, sets));
+    links.push(...check_mentions(file, text, sets));
   }
+  const modelOverride = value_of("--model", "");
+  const catalogOverride = value_of("--catalog", "");
+  const taxonomyOverrideModel = value_of("--taxonomy", "");
   const modelPaths = {
-    model: resolve(root, value_of("--model", MODEL_DIR_REL)),
-    catalog: resolve(root, value_of("--catalog", CATALOG_REL)),
-    taxonomy: resolve(root, value_of("--taxonomy", TAXONOMY_REL)),
+    model: resolve(root, modelOverride || MODEL_DIR_REL),
+    catalog: resolve(root, catalogOverride || CATALOG_REL),
+    taxonomy: resolve(root, taxonomyOverrideModel || TAXONOMY_REL),
   };
-  const textAt = (path) => {
+  const label_of = (path) => {
     const rel = relative(root, path).replace(/\\/g, "/");
-    return ix.files.has(rel) ? ix.files.get(rel) : edge_text(path);
+    return rel.startsWith("..") ? path : rel;
   };
+  const textAt = (path, flag, required) => {
+    const rel = relative(root, path).replace(/\\/g, "/");
+    const from_index = ix.files.has(rel) ? ix.files.get(rel) : undefined;
+    const text = from_index === undefined ? read_text(path) : from_index;
+    if (required && (text === null || text === undefined)) {
+      throw new Error("reach: " + flag + " names " + path + ", which cannot be read");
+    }
+    return text === null || text === undefined ? "" : text;
+  };
+  const findings_path = resolve(modelPaths.model, "findings.md");
   const model = check_model({
-    names: textAt(resolve(modelPaths.model, "findings.md")),
-    catalog: textAt(modelPaths.catalog),
-    taxonomy: textAt(modelPaths.taxonomy),
+    names: textAt(findings_path, "--model", modelOverride !== ""),
+    catalog: textAt(modelPaths.catalog, "--catalog", catalogOverride !== ""),
+    taxonomy: textAt(modelPaths.taxonomy, "--taxonomy", taxonomyOverrideModel !== ""),
     labels: {
-      names: MODEL_DIR_REL + "/findings.md",
-      catalog: CATALOG_REL,
-      taxonomy: TAXONOMY_REL,
+      names: label_of(findings_path),
+      catalog: label_of(modelPaths.catalog),
+      taxonomy: label_of(modelPaths.taxonomy),
     },
   });
   const placements = placements_of(root);
@@ -219,7 +245,7 @@ function main(argv) {
           " finding(s), " +
           placements.length +
           " placement(s)" +
-          (only ? ", " + closure_size + " file(s) in the change closure" : "") +
+          (closure === null ? "" : ", " + closure.size + " file(s) in the change closure") +
           " and the reference walk\n"
       : "reach: " + findings.length + " finding(s)\n",
   );

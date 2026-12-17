@@ -25,7 +25,7 @@ import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from "n
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { LAYERS, layerRoots } from "../src/build/container-interface.mjs";
+import { LAYERS, layerRoots } from "../src/build/layers.mjs";
 
 export { LAYERS, layerRoots };
 

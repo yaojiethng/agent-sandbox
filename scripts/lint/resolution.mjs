@@ -1,7 +1,8 @@
 
 import { dirname, resolve } from "node:path";
 
-import { context_of_file, manifest_rows, placements } from "../../src/build/container-interface.mjs";
+import { manifest_rows } from "../../src/build/container-interface.mjs";
+import { context_of_file, placements } from "../../src/build/placements.mjs";
 
 const EXTERNAL = /^(https?:|mailto:|tel:|data:)/;
 const CONVENTION = /\.agents\/skills\/([a-z0-9][a-z0-9-]*)\//g;

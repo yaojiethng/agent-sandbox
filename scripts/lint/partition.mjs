@@ -1,4 +1,5 @@
-import { layerRootsOf, manifest_rows } from "../../src/build/container-interface.mjs";
+import { manifest_rows } from "../../src/build/container-interface.mjs";
+import { layerRootsOf } from "../../src/build/layers.mjs";
 
 export function check_partition_index(ix) {
   const findings = [];

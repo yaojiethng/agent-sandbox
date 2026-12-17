@@ -6,11 +6,12 @@ function git(root, args) {
   try {
     return execFileSync("git", ["-C", root, ...args], {
       encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"],
+      stdio: ["ignore", "pipe", "pipe"],
       maxBuffer: 64 * 1024 * 1024,
     });
-  } catch {
-    return "";
+  } catch (error) {
+    const detail = (error.stderr || error.message || "").toString().trim();
+    throw new Error("git_tree: git " + args.join(" ") + " failed: " + detail);
   }
 }
 
@@ -35,11 +36,12 @@ export function tree_at(root, rev) {
     .filter((line) => line.trim() !== "")
     .filter((path) => !path.split("/").some((part) => IGNORE.has(part)))
     .sort();
+  const set = new Set(paths);
   return {
     paths,
     read(path) {
-      const out = git(root, ["show", `${rev}:${path}`]);
-      return out === "" ? null : out;
+      if (!set.has(path)) return null;
+      return git(root, ["show", `${rev}:${path}`]);
     },
   };
 }

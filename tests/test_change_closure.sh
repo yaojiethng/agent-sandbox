@@ -75,6 +75,26 @@ test_a_backticked_mention_is_in_the_closure() {
   assert_eq "$out" $'a.md\ndocs/guide.md' "the closure is the changed path and the file that mentions it"
 }
 
+test_a_bad_rev_is_an_error_from_the_git_edge() {
+  local repo out
+  repo="$FIXTURE_DIR/repo"
+  mkdir -p "$repo"
+  git -C "$repo" init -q -b main
+  git -C "$repo" config user.email t@t.local
+  git -C "$repo" config user.name t
+  printf '# x\n' > "$repo/x.md"
+  git -C "$repo" add -A
+  git -C "$repo" commit -qm init
+  out="$(node --input-type=module -e '
+    import { changes } from "'"$REPO_ROOT"'/scripts/lint/git_tree.mjs";
+    changes(process.argv[1], "no-such-rev");
+    process.stdout.write("returned");
+  ' "$repo" 2>&1)"
+  assert_contains "$out" "no-such-rev" "a bad revision names the revision it could not resolve"
+  assert_not_contains "$out" "returned" "a bad revision does not return an empty change set"
+}
+
+run_test test_a_bad_rev_is_an_error_from_the_git_edge
 run_test test_untouched_link_is_outside_the_closure
 run_test test_ref_a_changed_path_is_in_the_closure
 run_test test_deleted_path_is_in_the_closure_and_out_of_the_evaluation_set

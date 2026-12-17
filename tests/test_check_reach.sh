@@ -282,7 +282,7 @@ test_every_file_has_a_context() {
   write_taxonomy "/opt/sandbox/"
   local out
   out="$(node --input-type=module -e '
-    import { context_of } from "'"$REPO_ROOT"'/src/build/container-interface.mjs";
+    import { context_of } from "'"$REPO_ROOT"'/src/build/placements.mjs";
     const held = context_of(process.argv[1], process.argv[2]);
     process.stdout.write(held.length > 0 ? "held" : "none");
   ' "$FIXTURE_ROOT_DIR" "src/libs/notes.md")"
@@ -342,6 +342,33 @@ test_the_next_case_starts_with_an_empty_root() {
   run_gate
 }
 
+test_a_missing_model_override_is_named() {
+  fresh_fixture
+  write_manifest "/opt/sandbox/lib/"
+  write_taxonomy "/opt/sandbox/"
+  FOLDER="devlog/"
+  assert_run 1 "$GATE --manifest $MANIFEST --taxonomy $TAXONOMY --root $FIXTURE_ROOT_DIR --model $FIXTURE_DIR/no-such-model" "a model override that does not exist fails the gate"
+  assert_contains "$RUN_OUT" "no-such-model" "the finding names the missing model path"
+}
+
+test_a_missing_taxonomy_override_names_the_supplied_path() {
+  fresh_fixture
+  write_manifest "/opt/sandbox/lib/"
+  write_taxonomy "/opt/sandbox/"
+  FOLDER="devlog/"
+  assert_run 1 "$GATE --manifest $MANIFEST --taxonomy $FIXTURE_DIR/no-such-tax.md --root $FIXTURE_ROOT_DIR" "a taxonomy override that does not exist fails the gate"
+  assert_contains "$RUN_OUT" "no-such-tax.md" "the finding names the supplied taxonomy path, not the default"
+}
+
+test_an_unknown_scope_is_refused() {
+  fresh_fixture
+  write_manifest "/opt/sandbox/lib/"
+  write_taxonomy "/opt/sandbox/"
+  FOLDER="devlog/"
+  assert_run 1 "$GATE --manifest $MANIFEST --taxonomy $TAXONOMY --root $FIXTURE_ROOT_DIR --scope bogus" "an unknown scope is refused, not read as tree scope"
+  assert_contains "$RUN_OUT" "bogus" "the error names the unknown scope"
+}
+
 run_test test_a_case_may_leave_a_file_behind
 run_test test_the_next_case_starts_with_an_empty_root
 run_test test_clean
@@ -361,5 +388,8 @@ run_test test_a_finding_row_with_no_catalog_row_is_named
 run_test test_an_empty_finding_cell_is_named
 run_test test_a_drifted_render_is_named
 run_test test_every_file_has_a_context
+run_test test_a_missing_model_override_is_named
+run_test test_a_missing_taxonomy_override_names_the_supplied_path
+run_test test_an_unknown_scope_is_refused
 
 test_done "reach gate"
