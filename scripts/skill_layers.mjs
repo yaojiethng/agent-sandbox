@@ -25,40 +25,9 @@ import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from "n
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import {
-  MANIFEST_REL,
-  home_of,
-  load_manifest,
-  manifest_rows,
-  resolve_home,
-} from "../src/build/container-interface.mjs";
+import { LAYERS, layerRoots } from "../src/build/container-interface.mjs";
 
-// Precedence is highest first. It is the order pi's package manager resolves:
-// project auto-discovery, then user auto-discovery, then package resources.
-// The two package roots are one rank; the settings list orders them, and the
-// agent root comes before the module root.
-export const LAYERS = [
-  {
-    name: "project",
-    source: ".agents/skills",
-    shipped: false,
-  },
-  {
-    name: "provider",
-    source: "src/reasoning/agent-runtime/pi/config/agent/skills",
-    shipped: true,
-  },
-  {
-    name: "agent-sandbox",
-    source: "src/reasoning/agent/skills",
-    shipped: true,
-  },
-  {
-    name: "workflow",
-    source: "workflow/coding-agent/skills",
-    shipped: true,
-  },
-];
+export { LAYERS, layerRoots };
 
 export const IGNORE = new Set([".git", "node_modules", ".scratchpad"]);
 
@@ -177,72 +146,6 @@ export function piModuleEntry() {
   throw new Error("pi's package could not be resolved; set PI_PACKAGE_DIR");
 }
 
-// layerRoots -- the manifest's declaration of where each layer's payload lives,
-// in the image and in the session's provider home, in one pass. A row that
-// reaches a layer yields that layer's root and travels with it, so a caller can
-// name the row that decided it. A layer no image row reaches, two rows that
-// reach one layer, a provision row with no resolvable home and two provision
-// rows that reach one layer are each a finding here, because the alternative is
-// a graph that gets quieter as its declaration gets worse.
-export function layerRoots(root) {
-  const image = new Map();
-  const host = new Map();
-  const findings = [];
-  const manifest = load_manifest(root);
-  if (!manifest) {
-    findings.push(`root: ${MANIFEST_REL}: missing or does not parse`);
-    return { image, host, agentHome: "", findings };
-  }
-  if (manifest_rows(manifest, "provision").length === 0) {
-    findings.push("root: the manifest declares no provision row, so no provider home is seeded");
-  }
-  const reaches = (rowSource, layerSource) =>
-    layerSource === rowSource || layerSource.startsWith(`${rowSource}/`);
-  const remainder = (rowSource, layerSource) => layerSource.slice(rowSource.length).replace(/^\/+/, "");
-
-  for (const layer of LAYERS) {
-    const source = stripSlash(layer.source);
-    const rows = manifest_rows(manifest, "image").filter(
-      (row) => typeof row.source === "string" && reaches(stripSlash(row.source), source),
-    );
-    if (rows.length > 1) {
-      findings.push(`root: ${rows.length} image rows reach ${layer.name} (${rows.map((row) => row.provider).join(", ")})`);
-    }
-    if (rows.length === 0) {
-      if (layer.shipped) findings.push(`root: ${layer.name} has no image row in the container manifest`);
-    } else {
-      const row = rows[0];
-      image.set(layer.name, {
-        path: stripSlash(join(row.destination, remainder(stripSlash(row.source), source))),
-        row,
-      });
-    }
-
-    for (const row of manifest_rows(manifest, "provision")) {
-      if (typeof row.source !== "string" || !reaches(stripSlash(row.source), source)) continue;
-      const destination = resolve_home(manifest, row.provider, row.home);
-      if (!destination) {
-        findings.push(`root: the provision row for ${row.provider} names no resolvable home`);
-        continue;
-      }
-      if (host.has(layer.name)) {
-        findings.push(`root: more than one provision row reaches ${layer.name}`);
-        continue;
-      }
-      host.set(layer.name, {
-        path: stripSlash(join(destination, remainder(stripSlash(row.source), source))),
-        row,
-      });
-    }
-  }
-
-  const hostRow = [...host.values()][0]?.row;
-  return { image, host, agentHome: hostRow ? home_of(manifest, hostRow.provider) : "", findings };
-}
-
-function stripSlash(path) {
-  return String(path).replace(/\/+$/, "");
-}
 
 function main(args) {
   let root = process.cwd();
