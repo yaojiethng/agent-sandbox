@@ -12,10 +12,8 @@
 // A finding kind named here is a kind the model declares.
 
 import { dirname, resolve } from "node:path";
-import { snapshot } from "./snapshot.mjs";
-import { tree } from "./tree.mjs";
 
-import { context_of_file, manifest_rows, placements, placements_of_manifest } from "../../src/build/container-interface.mjs";
+import { context_of_file, manifest_rows, placements } from "../../src/build/container-interface.mjs";
 
 const EXTERNAL = /^(https?:|mailto:|tel:|data:)/;
 const CONVENTION = /\.agents\/skills\/([a-z0-9][a-z0-9-]*)\//g;
@@ -147,44 +145,6 @@ export function check_mentions(file, text, sets) {
 // caller that prints the surface.
 export function placements_of(root) {
   return placements(root);
-}
-
-// check_placement_sources_index INDEX -- every declared placement source exists
-// in the tree, and every root resolves. A placement is a row the manifest
-// declares, and a row whose source folder is gone, or whose root cannot be
-// computed, is an error in the placement rather than in a reference. A caller
-// holding a root calls `check_placement_sources`.
-export function check_placement_sources_index(ix) {
-  const findings = [];
-  const add = (where, kind, detail) =>
-    findings.push({ file: where, line: 0, target: where, kind, failed: [], detail: where + ": " + kind + ": " + detail });
-  for (const placement of placements_of_manifest(ix.manifest, ix.tree)) {
-    if (placement.via === "worktree") continue;
-    const where = "placement:" + placement.via + ":" + placement.source;
-    if (!placement.source) {
-      add(where, "missing-placement-source", "declares no source folder");
-      continue;
-    }
-    if (!ix.present.has(placement.source.replace(/\/+$/, ""))) {
-      add(where, "missing-placement-source", "declares source '" + placement.source + "', which the tree does not hold");
-    }
-    if (!placement.root) {
-      add(where, "unresolvable-placement", "declares no root");
-    }
-  }
-  for (const row of manifest_rows(ix.manifest || {}, "provision")) {
-    const where = "provision:" + row.provider + ":" + row.source;
-    if (!row.home || !resolve(row.home.startsWith("$") ? "." : row.home)) {
-      add(where, "unresolvable-placement", "declares no home");
-    }
-  }
-  return findings;
-}
-
-// check_placement_sources ROOT -- the same rule over a root, for a caller that
-// holds no index.
-export function check_placement_sources(root) {
-  return check_placement_sources_index(index(snapshot(tree(root)), root));
 }
 
 // ---------------------------------------------------------------------------

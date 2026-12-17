@@ -206,6 +206,9 @@ write_default_tree() {
     'COPY src/reasoning/agent-runtime/pi/config/              /opt/workflow/agent/config/' \
     'ENV AGENT_HOME=/home/agentuser/.pi'
   mkdir -p "$root/src/reasoning"
+  mkdir -p "$root/src/reasoning/agent/skills" "$root/src/reasoning/agent/prompts" \
+    "$root/workflow/coding-agent/prompts" "$root/workflow/coding-agent/skills" \
+    "$root/src/reasoning/agent-runtime/pi/config" "$root/.agents/skills"
   printf 'PROVISION_TEMPLATE="/opt/workflow/agent/config"\n' > "$root/src/reasoning/entrypoint.sh"
 }
 

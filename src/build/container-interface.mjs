@@ -450,6 +450,9 @@ function check_cells(root, manifest, providers, findings) {
       if (!source.endsWith("/")) {
         findings.push(`${where}: source '${source}' has no trailing slash`);
       }
+      if (!existsSync(join(root, source))) {
+        findings.push(`${where}: source '${source}' does not exist in the tree`);
+      }
       if (claimed_sources.has(source)) {
         findings.push(`${where}: source '${source}' is already declared by cells[${claimed_sources.get(source)}]`);
       } else {
