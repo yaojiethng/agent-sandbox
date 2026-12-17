@@ -11,11 +11,11 @@
 //   2. a declared kind names a mutation id the catalog carries;
 //   3. the taxonomy's rendered kind table equals the source's.
 //
-// The rules live in the four checkers over the container interface:
-// `resolution.mjs`, `agreement.mjs`, `partition.mjs` and `closure.mjs`. This
-// command runs them together with the model's binding.
+// The rules live in the checkers over the container interface: `resolution.mjs`,
+// `agreement.mjs`, `partition.mjs` and `change_closure.mjs`. This command runs
+// them together with the model's binding.
 //
-// The rule set is one value. `check_file_rules` is what the Markdown gate's
+// The rule set is one value. `check_file_index_rules` is what the Markdown gate's
 // adapter and this command both run, so no entry point selects rules for
 // itself, and a rule cannot join one entry alone.
 //
@@ -26,7 +26,6 @@ import { readFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 
 import {
-  check_file_rules,
   check_mentions,
   check_root_index,
   mention_files_index,
@@ -40,8 +39,6 @@ import { snapshot } from "./snapshot.mjs";
 import { tree as fs_tree } from "./tree.mjs";
 import { changes as git_changes, tree_at } from "./git_tree.mjs";
 import { reach_closure } from "./change_closure.mjs";
-
-export { check_file_rules };
 
 
 const MODEL_DIR_REL = "tests/model/reach";

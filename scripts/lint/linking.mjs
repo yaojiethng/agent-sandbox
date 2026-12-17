@@ -1,10 +1,11 @@
 // markdownlint custom rule: a link resolves where every reader of its file can
-// open it. The rule set lives in `scripts/lint/reach_gate.mjs` as
-// `check_file_rules`, which this adapter and the command line both run, so one
-// rule cannot join one entry alone.
+// open it. The rule is `check_file_index` over the index for the tree the glob
+// ran over, the same rule the reach command runs.
 //
 // This adapter owns only what the Markdown gate knows and the rule does not: the
 // exempt record trees, the Active-record rule, and the path the glob produced.
+// The index is built once per root for the process by the memo edge in
+// `scripts/lint/index.mjs`; the rule itself stays a pure function of it.
 //
 // ESM form: `.markdownlint-cli2.mjs` imports this as a custom rule.
 
@@ -12,7 +13,8 @@ import { readFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { check_file_rules } from "./reach_gate.mjs";
+import { check_file_index_rules, seeded_conventions_index } from "./resolution.mjs";
+import { repo_index } from "./index.mjs";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -41,14 +43,16 @@ export default [
       // markdownlint-cli2 hands the rule the path its glob produced, which may be
       // relative or absolute depending on the invocation, so the carve-out test
       // compares against the path relative to the working directory.
-      const name = relative(process.cwd(), resolve(params.name)).replace(/\\/g, "/");
+      const root = resolve(process.cwd());
+      const name = relative(root, resolve(params.name)).replace(/\\/g, "/");
       const inRecordTree = recordTrees.some((root) => name.startsWith(root));
       const inArchive = recordArchives.some((root) => name.startsWith(root));
       if (inRecordTree && (inArchive || !is_active_record(params.name))) {
         return;
       }
       const text = params.lines.join("\n");
-      for (const finding of check_file_rules(repoRoot, name, text)) {
+      const ix = repo_index(root);
+      for (const finding of check_file_index_rules(ix, name, text, seeded_conventions_index(ix))) {
         onError({ lineNumber: finding.line, detail: finding.detail });
       }
     },

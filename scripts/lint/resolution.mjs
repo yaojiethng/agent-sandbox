@@ -11,12 +11,11 @@
 // records, the resolution and the laws, and `kinds.md` the closed finding set.
 // A finding kind named here is a kind the model declares.
 
-import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { snapshot } from "./snapshot.mjs";
 import { tree } from "./tree.mjs";
 
-import { context_of, context_of_file, load_manifest, manifest_rows, placements, placements_of_manifest } from "../../src/build/container-interface.mjs";
+import { context_of_file, manifest_rows, placements, placements_of_manifest } from "../../src/build/container-interface.mjs";
 
 const EXTERNAL = /^(https?:|mailto:|tel:|data:)/;
 const CONVENTION = /\.agents\/skills\/([a-z0-9][a-z0-9-]*)\//g;
@@ -30,23 +29,6 @@ function anchor_of(heading) {
     .replace(/ /g, "-");
 }
 
-// anchors_of FILE -- every fragment the file's headings yield. An unreadable
-// file yields nothing, which makes every link into it a finding rather than a
-// silent pass.
-function anchors_of(file) {
-  let text = "";
-  try {
-    text = readFileSync(file, "utf8");
-  } catch {
-    return [];
-  }
-  const out = [];
-  for (const line of text.split("\n")) {
-    if (!/^#+[ \t]/.test(line)) continue;
-    out.push(anchor_of(line.replace(/^#+[ \t]*/, "").replace(/[ \t]*#*$/, "")));
-  }
-  return out;
-}
 
 // parse_links TEXT -- the inline links a reader can follow, as
 // { line, target, path, fragment }. A fenced block is source text rather than a
@@ -75,23 +57,6 @@ export function parse_links(text) {
   return out;
 }
 
-// resolve_in CONTEXT PATH -- the repository file a runtime target maps back to,
-// or a reason it does not map.
-function resolve_in(context, path) {
-  const target = path.startsWith("/") ? path : resolve(dirname(context.file), path);
-  const held = context.roots.filter((row) => target.startsWith(row.root));
-  if (held.length === 0) {
-    return {
-      kind: "outside-context-root",
-      why: target + " is outside every root the " + context.id + " reader holds",
-    };
-  }
-  for (const row of held) {
-    const repo = row.source + target.slice(row.root.length);
-    if (existsSync(repo)) return { kind: "", repo };
-  }
-  return { kind: "missing-target", why: target + " maps to no file in the tree" };
-}
 
 function finding(file, link, kind, contexts, failed) {
   const detail =
@@ -111,67 +76,8 @@ function finding(file, link, kind, contexts, failed) {
   return { file, line: link.line, target: link.target, kind, failed, detail };
 }
 
-// check_file ROOT FILE TEXT -- every finding in one file. An empty context set
-// is one finding for the file rather than a pass, because a file nobody can say
-// who reads is the condition this checker exists to make visible.
-export function check_file(root, file, text) {
-  const contexts = context_of(root, file);
-  const findings = [];
-  if (contexts.length === 0) {
-    throw new Error(
-      "resolution: `context_of` returned no context for " + file + "; L1 of the model states the derivation is total",
-    );
-  }
-  for (const link of parse_links(text)) {
-    if (link.path === "") {
-      if (link.fragment !== "" && !anchors_of(file).includes(link.fragment)) {
-        findings.push(finding(file, link, "missing-fragment", contexts, []));
-      }
-      continue;
-    }
-    const failed = [];
-    for (const context of contexts) {
-      const resolved = resolve_in(context, link.path);
-      if (resolved.kind !== "") {
-        failed.push(resolved);
-        continue;
-      }
-      if (link.fragment !== "" && !anchors_of(resolved.repo).includes(link.fragment)) {
-        failed.push({ kind: "missing-fragment", why: resolved.repo + " carries no heading for #" + link.fragment });
-      }
-    }
-    if (failed.length > 0) findings.push(finding(file, link, failed[0].kind, contexts, failed));
-  }
-  return findings;
-}
 
-// project_setup_roots ROOT -- the convention corpus each module's `initialize`
-// ships, derived from the tree so a second module joins the check with no edit.
-export function project_setup_roots(root) {
-  const workflow = resolve(root, "workflow");
-  let modules = [];
-  try {
-    modules = readdirSync(workflow, { withFileTypes: true }).filter((entry) => entry.isDirectory());
-  } catch {
-    return [];
-  }
-  return modules
-    .map((entry) => `workflow/${entry.name}/skills/initialize/assets/conventions/`)
-    .filter((folder) => existsSync(resolve(root, folder)) && existsSync(resolve(root, folder)));
-}
 
-// seeded_conventions ROOT -- the convention-skill corpus each module's
-// `initialize` ships. A root that declares no corpus yields null and exempts the
-// convention rule: the seeding is what delivers a name.
-export function seeded_conventions(root) {
-  const folders = project_setup_roots(root);
-  const names = folders.flatMap((folder) =>
-    readdirSync(resolve(root, folder), { withFileTypes: true })
-      .filter((entry) => entry.isDirectory())
-      .map((entry) => entry.name),
-  );
-  return names.length === 0 ? null : new Set(names);
-}
 
 // unseeded_conventions FILE CONTEXTS TEXT SEEDED -- a shipped file may name a
 // project convention-skill only where `initialize` seeds it.
@@ -203,13 +109,6 @@ export function unseeded_conventions(file, contexts, text, seeded = new Set()) {
   return out;
 }
 
-// check_file_rules ROOT FILE TEXT SEEDED -- the whole rule set for one file, as
-// the value both entry points run.
-export function check_file_rules(root, file, text, seeded = seeded_conventions(root)) {
-  const findings = check_file(root, file, text);
-  if (seeded === null) return findings;
-  return findings.concat(unseeded_conventions(file, context_of(root, file), text, seeded));
-}
 
 // check_mentions ROOT FILE TEXT SETS -- every mention finding in one file.
 export function check_mentions(file, text, sets) {
@@ -319,7 +218,7 @@ export function index(snapshot, root) {
   }
   const anchors = new Map();
   for (const [path, text] of snapshot.files) anchors.set(path, anchors_of_text(text));
-  return { manifest: snapshot.manifest, tree: prefix, files: snapshot.files, present: paths, anchors, dirs: snapshot.dirs || [] };
+  return { manifest: snapshot.manifest, tree: prefix, files: snapshot.files, present: paths, anchors, dirs: snapshot.dirs || [], seeded: snapshot.seeded };
 }
 
 // anchors_of_text TEXT -- every fragment a file's headings yield.
@@ -383,6 +282,7 @@ export function check_file_index(ix, file, text) {
 // seeded_conventions_index INDEX -- the convention-skill corpus each module's
 // `initialize` ships, read from the snapshot's path set rather than from disk.
 export function seeded_conventions_index(ix) {
+  if (ix.seeded !== undefined) return ix.seeded;
   const names = [];
   for (const path of [...ix.present, ...(ix.dirs || [])]) {
     const match = /^workflow\/[^/]+\/skills\/initialize\/assets\/conventions\/([^/]+)$/.exec(path);
