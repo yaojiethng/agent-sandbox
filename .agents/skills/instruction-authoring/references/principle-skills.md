@@ -21,6 +21,8 @@ A principle never sets `disable-model-invocation`, because a writer reaches for 
 
 `neighbours` is a symmetric list of neighbours only, and a handoff ("apply this next") is prose. `[]` says no neighbour is declared, which is not the same as finding none. An absent field is undeclared and fails the gate. [`../runbooks/principle-change.md`](../runbooks/principle-change.md) decides the list.
 
+**See also.** A neighbour is another rule to read beside this one, and the body says why. Write `used together` when both rules fire on one sentence, and `instead, try` when the other route applies once this rule's condition fails. A collision -- the two rules disagree on one sentence, or claim the same case -- is a red flag: merge or deconflict the pair, and list the case. No gate reads any of it.
+
 The operator dictates a principle and the agent writes the file. The words, the domain and the scope come from the dialogue, and the reflow, the order and the checks are the agent's; [`../runbooks/principle-change.md`](../runbooks/principle-change.md) carries the five decisions the dialogue settles. The agent reads a dictated value rather than inferring it, because the judgement is obvious to the operator and re-derived wrong by the agent. The recorded decisions are the provenance, and the gate checks presence, never whether the value is right.
 
 ## The body
