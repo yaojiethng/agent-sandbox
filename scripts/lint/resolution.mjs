@@ -209,71 +209,8 @@ export function check_file_rules(root, file, text, seeded = seeded_conventions(r
   return findings.concat(unseeded_conventions(file, context_of(root, file), text, seeded));
 }
 
-// check_root ROOT FILES -- every finding over a corpus, in path order.
-export function check_root(root, files, skip = () => false) {
-  const out = [];
-  const seeded = seeded_conventions(root);
-  for (const file of [...files].sort()) {
-    if (skip(file)) continue;
-    let text = "";
-    try {
-      text = readFileSync(resolve(root, file), "utf8");
-    } catch {
-      continue;
-    }
-    out.push(...check_file_rules(root, file, text, seeded));
-  }
-  return out;
-}
-
-// mention_sets ROOT -- the two derived corpora the mention rules read: the skill
-// names the tree carries, and the roots the manifest declares with the zones
-// they sit in.
-export function mention_sets(root) {
-  const manifest = load_manifest(root);
-  const rows = (key) => (manifest && Array.isArray(manifest[key]) ? manifest[key] : []);
-  const skillNames = new Set();
-  const collect = (dir) => {
-    let entries = [];
-    try {
-      entries = readdirSync(resolve(root, dir), { withFileTypes: true });
-    } catch {
-      return;
-    }
-    for (const entry of entries) {
-      if (!entry.isDirectory() || entry.name === ".git" || entry.name === "node_modules" || entry.name === ".scratchpad") continue;
-      const child = dir === "" ? entry.name : dir + "/" + entry.name;
-      if (existsSync(resolve(root, child, "SKILL.md"))) skillNames.add(entry.name);
-      collect(child);
-    }
-  };
-  collect("");
-  const homes = rows("env")
-    .filter((row) => row.name === "AGENT_HOME" && typeof row.value === "string")
-    .map((row) => row.value);
-  const roots = [
-    ...rows("image").map((row) => row.destination),
-    ...rows("provision").flatMap((row) => [row.template, row.home]),
-    ...rows("mounts").map((row) => row.target),
-    ...rows("env").map((row) => row.value),
-    ...rows("session").map((row) => row.path),
-  ]
-    .filter((path) => typeof path === "string" && (path.startsWith("/") || path.startsWith("$AGENT_HOME/")))
-    .flatMap((path) => [path, ...homes.map((home) => path.replace(/^\$AGENT_HOME/, home))]);
-  const zones = [
-    ...new Set(
-      roots
-        .map((declaredRoot) =>
-          declaredRoot.startsWith("$AGENT_HOME/") ? declaredRoot : declaredRoot.split("/").slice(0, 3).join("/") + "/",
-        )
-        .filter((zone) => zone !== "/"),
-    ),
-  ];
-  return { skillNames, roots, zones };
-}
-
 // check_mentions ROOT FILE TEXT SETS -- every mention finding in one file.
-export function check_mentions(root, file, text, sets) {
+export function check_mentions(file, text, sets) {
   const findings = [];
   const add = (line, kind, detail) =>
     findings.push({ file, line, target: "", kind, failed: [], detail: file + ":" + line + ": " + kind + ": " + detail });
@@ -341,57 +278,6 @@ export function check_placement_sources(root) {
     }
   }
   return findings;
-}
-
-// markdown_files ROOT -- the corpus the reference walk reads.
-export function markdown_files(root) {
-  const out = [];
-  const skip = new Set(["node_modules", ".git", ".scratchpad", ".pi"]);
-  const walk = (dir) => {
-    let entries = [];
-    try {
-      entries = readdirSync(resolve(root, dir), { withFileTypes: true });
-    } catch {
-      return;
-    }
-    for (const entry of entries) {
-      if (skip.has(entry.name)) continue;
-      const at = dir === "" ? entry.name : dir + "/" + entry.name;
-      if (entry.isDirectory()) walk(at);
-      else if (entry.name.endsWith(".md")) out.push(at);
-    }
-  };
-  walk("");
-  return out.sort();
-}
-
-// mention_files ROOT -- the Markdown files under a cell's declared sources.
-export function mention_files(root) {
-  const manifest = load_manifest(root);
-  if (!manifest) return [];
-  const out = new Set();
-  for (const cell of manifest_rows(manifest, "cells")) {
-    for (const source of cell.sources || []) {
-      for (const file of markdown_files_under(root, source)) out.add(file);
-    }
-  }
-  return [...out].sort();
-}
-
-function markdown_files_under(root, dir) {
-  const out = [];
-  let entries = [];
-  try {
-    entries = readdirSync(resolve(root, dir), { withFileTypes: true });
-  } catch {
-    return out;
-  }
-  for (const entry of entries) {
-    const at = dir + entry.name;
-    if (entry.isDirectory()) out.push(...markdown_files_under(root, at + "/"));
-    else if (entry.name.endsWith(".md")) out.push(at);
-  }
-  return out;
 }
 
 // ---------------------------------------------------------------------------

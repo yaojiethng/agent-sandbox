@@ -26,52 +26,22 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import {
-  check_file,
   check_file_rules,
-  check_file_index,
   check_mentions,
-  check_placement_sources,
-  check_root,
   check_root_index,
-  markdown_files,
-  mention_files,
   mention_files_index,
-  mention_sets,
   mention_sets_index,
-  parse_links,
   placements_of,
-  seeded_conventions,
-  seeded_conventions_index,
-  unseeded_conventions,
   index,
 } from "./resolution.mjs";
 import { check_routes } from "./agreement.mjs";
-import { check_partition, check_partition_index } from "./partition.mjs";
+import { check_partition_index } from "./partition.mjs";
 import { snapshot } from "./snapshot.mjs";
 import { tree as fs_tree } from "./tree.mjs";
 import { changes as git_changes, tree_at } from "./git_tree.mjs";
 import { reach_closure } from "./change_closure.mjs";
 
-export {
-  check_file,
-  check_file_rules,
-  check_file_index,
-  check_mentions,
-  check_placement_sources,
-  check_root,
-  check_root_index,
-  markdown_files,
-  mention_files,
-  mention_files_index,
-  mention_sets,
-  mention_sets_index,
-  parse_links,
-  placements_of,
-  seeded_conventions,
-  seeded_conventions_index,
-  index,
-  unseeded_conventions,
-};
+export { check_file_rules };
 
 
 const MODEL_DIR_REL = "tests/model/reach";
@@ -257,7 +227,7 @@ function main(argv) {
     if (skip(file)) continue;
     const text = ix.files.get(file);
     if (text === undefined) continue;
-    if (!only || mention_files_index(ix).includes(file)) links.push(...check_mentions(root, file, text, sets));
+    if (!only || mention_files_index(ix).includes(file)) links.push(...check_mentions(file, text, sets));
   }
   const model = check_model(root, {
     model: value_of("--model", ""),
