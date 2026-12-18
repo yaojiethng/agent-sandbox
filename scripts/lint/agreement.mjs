@@ -1,8 +1,10 @@
 import { document } from "./markdown.mjs";
 import { subject_finding } from "./resolution.mjs";
 import { has_path } from "./index.mjs";
+import { MANIFEST_REL } from "../../src/build/container-interface.mjs";
 
 export const TAXONOMY_REL = "docs/reference/documentation_taxonomy.md";
+export const ROUTE_INPUTS = [MANIFEST_REL, TAXONOMY_REL];
 
 function spans(text) {
   return document(text)

@@ -2,22 +2,16 @@
 import { relative, resolve } from "node:path";
 import { readFileSync } from "node:fs";
 
-import {
-  check_root_index,
-  subject_finding,
-} from "./resolution.mjs";
+import { check_root_index } from "./resolution.mjs";
 import { index } from "./index.mjs";
-import { check_routes_index, TAXONOMY_REL } from "./agreement.mjs";
-import { check_model } from "./model.mjs";
+import { check_routes_index, ROUTE_INPUTS, TAXONOMY_REL } from "./agreement.mjs";
+import { check_model, CATALOG_REL, FINDINGS_REL, MODEL_INPUTS } from "./model.mjs";
 import { read as fs_read, walk as fs_walk } from "./tree.mjs";
 import { changes as git_changes, read_at, walk_at } from "./git_tree.mjs";
 import { reach_closure } from "./change_closure.mjs";
-import { load_manifest_text, MANIFEST_REL } from "../../src/build/container-interface.mjs";
+import { load_manifest_text } from "../../src/build/container-interface.mjs";
 import { record_exempt, record_scope, LAYOUT_REL } from "../../src/build/record-layout.mjs";
 
-const MODEL_DIR_REL = "tests/model/reach";
-const FINDINGS_REL = MODEL_DIR_REL + "/findings.md";
-const CATALOG_REL = "tests/mutations/catalog.jsonl";
 function read_text(path) {
   try {
     return readFileSync(path, "utf8");
@@ -102,9 +96,9 @@ function main(argv) {
   });
   const touched = (paths) => closure === null || paths.some((path) => closure.has(path));
   const findings = [
-    ...(touched([MANIFEST_REL, TAXONOMY_REL]) ? routes.findings : []),
+    ...(touched(ROUTE_INPUTS) ? routes.findings : []),
     ...links,
-    ...(touched([FINDINGS_REL, TAXONOMY_REL, CATALOG_REL]) ? model.findings : []),
+    ...(touched(MODEL_INPUTS) ? model.findings : []),
   ];
   for (const finding of findings) process.stdout.write(finding.detail + "\n");
   process.stdout.write(

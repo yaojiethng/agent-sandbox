@@ -1,8 +1,12 @@
 import { document } from "./markdown.mjs";
 import { subject_finding } from "./resolution.mjs";
+import { TAXONOMY_REL } from "./agreement.mjs";
 
 export const FINDINGS_BEGIN = "<!-- BEGIN GENERATED: reach-findings -->";
 const FINDINGS_END = "<!-- END GENERATED: reach-findings -->";
+export const FINDINGS_REL = "tests/model/reach/findings.md";
+export const CATALOG_REL = "tests/mutations/catalog.jsonl";
+export const MODEL_INPUTS = [FINDINGS_REL, TAXONOMY_REL, CATALOG_REL];
 
 function block_of(text, begin, end) {
   const start = text.indexOf(begin);
