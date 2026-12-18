@@ -1,5 +1,6 @@
 const FENCE = /^[ \t]*(```|~~~)/;
 const SPAN = /`([^`\n]+)`/g;
+const COMMENT = /<!--[^>]*-->/g;
 
 export function lines_outside_fences(text) {
   const out = [];
@@ -32,4 +33,8 @@ export function fenced_blocks(text) {
 
 export function code_spans(line) {
   return [...line.matchAll(SPAN)].map((match) => match[1]);
+}
+
+export function prose_line(line) {
+  return line.replace(COMMENT, "").replace(SPAN, "");
 }
