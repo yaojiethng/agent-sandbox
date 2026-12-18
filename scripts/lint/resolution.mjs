@@ -2,7 +2,7 @@
 import { dirname, resolve } from "node:path";
 
 import { manifest_rows } from "../../src/build/container-interface.mjs";
-import { context_of_file, placements } from "../../src/build/placements.mjs";
+import { context_of_file } from "../../src/build/placements.mjs";
 
 const EXTERNAL = /^(https?:|mailto:|tel:|data:)/;
 const CONVENTION = /\.agents\/skills\/([a-z0-9][a-z0-9-]*)\//g;
@@ -115,10 +115,6 @@ export function check_mentions(file, text, sets) {
     }
   });
   return findings;
-}
-
-export function placements_of(root) {
-  return placements(root);
 }
 
 function seeded_from_dirs(dirs) {

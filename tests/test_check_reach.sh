@@ -398,6 +398,18 @@ test_check_file_index_rules_reads_seeded_from_the_index() {
   fi
 }
 
+test_a_manifest_override_reaches_routes_and_placements() {
+  fresh_fixture
+  mkdir -p "$FIXTURE_ROOT_DIR/src/libs" "$FIXTURE_ROOT_DIR/devlog"
+  FOLDER="devlog/"
+  write_manifest "/opt/sandbox/lib/"
+  write_taxonomy "/opt/sandbox/" "/opt/elsewhere/"
+  local override="$FIXTURE_DIR/override-manifest.json"
+  printf '{"note":"override","image":[{"provider":"pi","source":"src/libs/","destination":"/opt/sandbox/lib/"},{"provider":"pi","source":"src/libs/","destination":"/opt/elsewhere/data/"}],"cells":[]}\n' > "$override"
+  assert_run 0 "$GATE --manifest $override --taxonomy $TAXONOMY --root $FIXTURE_ROOT_DIR" "a manifest override that the taxonomy covers is clean"
+  assert_contains "$RUN_OUT" "3 placement(s)" "the summary counts the override manifest's placements, not the in-root manifest's"
+}
+
 run_test test_a_case_may_leave_a_file_behind
 run_test test_the_next_case_starts_with_an_empty_root
 run_test test_clean
@@ -422,5 +434,6 @@ run_test test_a_missing_taxonomy_override_names_the_supplied_path
 run_test test_an_unknown_scope_is_refused
 run_test test_the_index_computes_seeded_from_directories
 run_test test_check_file_index_rules_reads_seeded_from_the_index
+run_test test_a_manifest_override_reaches_routes_and_placements
 
 test_done "reach gate"
