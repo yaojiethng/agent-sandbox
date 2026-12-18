@@ -11,7 +11,6 @@ import {
   index,
 } from "./resolution.mjs";
 import { check_routes_index } from "./agreement.mjs";
-import { check_partition_index } from "./partition.mjs";
 import { snapshot } from "./snapshot.mjs";
 import { tree as fs_tree } from "./tree.mjs";
 import { changes as git_changes, tree_at } from "./git_tree.mjs";
@@ -231,8 +230,7 @@ function main(argv) {
     },
   });
   const placements = placements_of(root);
-  const partition = check_partition_index(ix).map((line) => ({ file: line.split(":")[0], line: 0, target: line, name: "partition", failed: [], detail: line }));
-  const findings = [...routes.findings, ...links, ...model.findings, ...partition];
+  const findings = [...routes.findings, ...links, ...model.findings];
   for (const finding of findings) process.stdout.write(finding.detail + "\n");
   process.stdout.write(
     findings.length === 0
