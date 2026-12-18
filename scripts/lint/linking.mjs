@@ -1,6 +1,5 @@
 // ESM form: `.markdownlint-cli2.mjs` imports this as a custom rule.
 
-import { readFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 
 import { check_file_index_rules } from "./resolution.mjs";
@@ -15,12 +14,7 @@ export default [
     function: function rule(params, onError) {
       const root = resolve(process.cwd());
       const name = relative(root, resolve(params.name)).replace(/\\/g, "/");
-      let file_text;
-      try {
-        file_text = readFileSync(resolve(params.name), "utf8");
-      } catch {
-        return;
-      }
+      const file_text = [...params.frontMatterLines, ...params.lines].join("\n");
       if (record_exempt(params.config, name, file_text)) return;
       const text = params.lines.join("\n");
       const ix = repo_index(root);

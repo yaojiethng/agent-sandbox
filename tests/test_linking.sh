@@ -344,6 +344,17 @@ test_link_between_two_instruction_roots_is_clean() {
   assert_eq_num 0 "$(grep -c 'linking' <<< "$out")" 'a declared destination is reachable from another'
 }
 
+test_rule_lints_params_text_when_the_file_is_unreadable() {
+  local out
+  out="$(cd "$REPO_ROOT" && node --input-type=module -e '
+    import rules from "./scripts/lint/linking.mjs";
+    const errors = [];
+    rules[0].function({ name: process.cwd() + "/ghost-never-exists.md", lines: ["[dead](nope.md)"], frontMatterLines: [], config: {}, tokens: [] }, (error) => errors.push(error.detail));
+    console.log(errors.join("\n"));
+  ')"
+  assert_contains "$out" 'missing-target' 'a rule call whose name is not on disk still lints the text it was handed'
+}
+
 test_repository_link_from_an_instruction_root_is_flagged() {
   local dir cfg out
   dir="$(shipped_root repository_link)"
@@ -380,6 +391,7 @@ run_test test_provider_config_root_resolves_in_the_image
 run_test test_link_resolves_in_every_context_of_the_file
 run_test test_link_between_two_instruction_roots_is_clean
 run_test test_repository_link_from_an_instruction_root_is_flagged
+run_test test_rule_lints_params_text_when_the_file_is_unreadable
 
 test_shipped_document_naming_an_unseeded_convention_is_flagged() {
   local dir cfg out

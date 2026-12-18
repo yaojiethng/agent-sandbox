@@ -120,11 +120,23 @@ test_legacy_exemption_seam() {
   assert_not_contains "$out" "a.md:1 error doc-wrap" "exempt file not flagged"
 }
 
+test_rule_lints_params_text_when_the_file_is_unreadable() {
+  local out
+  out="$(cd "$REPO_ROOT" && node --input-type=module -e '
+    import rules from "./scripts/lint/doc-wrap.mjs";
+    const errors = [];
+    rules[0].function({ name: process.cwd() + "/ghost-never-exists.md", lines: ["a", "b"], frontMatterLines: [], config: {}, tokens: [{ type: "inline", map: [0, 2] }] }, (error) => errors.push(error.detail));
+    console.log(errors.join("\n"));
+  ')"
+  assert_contains "$out" 'one paragraph per physical line' 'a rule call whose name is not on disk still lints the text it was handed'
+}
+
 run_test test_wrapped_paragraph_flagged
 run_test test_single_line_paragraph_clean
 run_test test_fence_and_table_exempt
 run_test test_frontmatter_exempt
 run_test test_wrapped_list_item_and_quote_flagged
 run_test test_legacy_exemption_seam
+run_test test_rule_lints_params_text_when_the_file_is_unreadable
 
 test_done

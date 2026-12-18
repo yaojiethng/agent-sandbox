@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import { record_exempt } from "../../src/build/record-layout.mjs";
 
@@ -18,12 +17,7 @@ export default [
       // markdownlint hands the rule the absolute path it resolved the glob to, so a
       // tree test compares against the path relative to the working directory.
       const fn = relative(process.cwd(), resolve(String(params.name || ""))).replace(/\\/g, "/");
-      let file_text;
-      try {
-        file_text = readFileSync(resolve(String(params.name)), "utf8");
-      } catch {
-        return;
-      }
+      const file_text = [...params.frontMatterLines, ...params.lines].join("\n");
       if (record_exempt(opts, fn, file_text)) {
         return;
       }
