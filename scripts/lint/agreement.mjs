@@ -1,3 +1,5 @@
+import { has_path } from "./resolution.mjs";
+
 const TAXONOMY_REL = "docs/reference/documentation_taxonomy.md";
 
 function spans(text) {
@@ -58,7 +60,7 @@ function reach_section(taxonomy) {
     if (shipped) add(folder, "`## Reach` states it is repository-only and the manifest reaches it through " + shipped);
   }
   for (const folder of delivered) {
-    if (!ix.present.has(folder.replace(/\/+$/, "/"))) {
+    if (!has_path(ix, folder)) {
       add(folder, "`## Reach` names it as a delivered folder and the tree has no such directory");
     }
   }

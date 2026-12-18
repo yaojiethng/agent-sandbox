@@ -123,28 +123,31 @@ function seeded_from_dirs(dirs) {
     const match = /^workflow\/[^/]+\/skills\/initialize\/assets\/conventions\/([^/]+)$/.exec(dir);
     if (match) names.push(match[1]);
   }
-  return names.length === 0 ? null : new Set(names);
+  return new Set(names);
 }
 
-export function index(snapshot, root, seeded) {
+export function index(snapshot, root) {
   const prefix = String(root).replace(/\/+$/, "") + "/";
   const dirs = snapshot.dirs || [];
-  const paths = new Set(snapshot.paths);
-  for (const dir of dirs) {
-    paths.add(dir);
-    paths.add(dir + "/");
-  }
+  const path_set = new Set(snapshot.paths);
+  for (const dir of dirs) path_set.add(dir);
   const anchors = new Map();
   for (const [path, text] of snapshot.files) anchors.set(path, anchors_of_text(text));
+  const seeded_set = seeded_from_dirs(dirs);
   return {
     manifest: snapshot.manifest,
     tree: prefix,
     files: snapshot.files,
-    present: paths,
+    path_set,
     anchors,
     dirs,
-    seeded: seeded === undefined ? seeded_from_dirs(dirs) : seeded,
+    seeded: seeded_set,
+    has_corpus: seeded_set.size > 0,
   };
+}
+
+export function has_path(ix, path) {
+  return ix.path_set.has(path.replace(/\/+$/, ""));
 }
 
 export function anchors_of_text(text) {
@@ -160,13 +163,13 @@ function resolve_in_index(ix, context, path) {
   const target = path.startsWith("/") ? path : resolve(dirname(context.file), path);
   const held = context.roots.filter((row) => target.startsWith(row.root));
   if (held.length === 0) {
-    return { name: "outside-context-root", why: target + " is outside every root the " + context.id + " reader holds" };
+    return { ok: false, name: "outside-context-root", why: target + " is outside every root the " + context.id + " reader holds" };
   }
   for (const row of held) {
     const repo = row.source + target.slice(row.root.length);
-    if (ix.present.has(repo)) return { name: "", repo };
+    if (has_path(ix, repo)) return { ok: true, repo };
   }
-  return { name: "missing-target", why: target + " maps to no file in the tree" };
+  return { ok: false, name: "missing-target", why: target + " maps to no file in the tree" };
 }
 
 export function check_file_index(ix, file, text) {
@@ -188,7 +191,7 @@ export function check_file_index(ix, file, text) {
     const failed = [];
     for (const context of contexts) {
       const resolved = resolve_in_index(ix, context, link.path);
-      if (resolved.name !== "") {
+      if (!resolved.ok) {
         failed.push(resolved);
         continue;
       }
@@ -234,7 +237,7 @@ export function mention_sets_index(ix) {
 
 export function check_file_index_rules(ix, file, text) {
   const findings = check_file_index(ix, file, text);
-  if (ix.seeded === null) return findings;
+  if (!ix.has_corpus) return findings;
   return findings.concat(unseeded_conventions(file, context_of_file(ix.manifest, ix.tree, file), text, ix.seeded));
 }
 

@@ -10,12 +10,12 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 run_closure() {
   node --input-type=module -e '
-    import { tree_of } from "'"$REPO_ROOT"'/scripts/lint/tree.mjs";
+    import { file_tree_of } from "'"$REPO_ROOT"'/scripts/lint/tree.mjs";
     import { snapshot } from "'"$REPO_ROOT"'/scripts/lint/snapshot.mjs";
     import { change_closure, reach_closure } from "'"$REPO_ROOT"'/scripts/lint/change_closure.mjs";
     const [before, after, changes, mode] = process.argv.slice(1);
-    const b = snapshot(tree_of(JSON.parse(before)));
-    const a = snapshot(tree_of(JSON.parse(after)));
+    const b = snapshot(file_tree_of(JSON.parse(before)));
+    const a = snapshot(file_tree_of(JSON.parse(after)));
     const list = JSON.parse(changes);
     const out = mode === "reach" ? reach_closure(b, a, list) : [...change_closure(b, list)].sort();
     process.stdout.write(out.join("\n"));

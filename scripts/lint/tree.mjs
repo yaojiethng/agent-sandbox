@@ -40,7 +40,7 @@ export function tree(dir) {
   };
 }
 
-export function tree_of(entries) {
+export function file_tree_of(entries) {
   const paths = Object.keys(entries).sort();
   return {
     paths,
