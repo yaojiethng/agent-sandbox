@@ -1,6 +1,6 @@
 
 import { execFileSync } from "node:child_process";
-import { IGNORE, dirs_from_paths } from "./tree.mjs";
+import { IGNORE } from "./tree.mjs";
 
 function git(root, args) {
   try {
@@ -39,7 +39,6 @@ export function tree_at(root, rev) {
   const set = new Set(paths);
   return {
     paths,
-    dirs: dirs_from_paths(paths),
     read(path) {
       if (!set.has(path)) return null;
       return git(root, ["show", `${rev}:${path}`]);
