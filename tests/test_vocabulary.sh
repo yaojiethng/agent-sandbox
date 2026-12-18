@@ -1,26 +1,5 @@
 #!/usr/bin/env bash
 # TEST_DEADLINE: 60
-# tests/test_vocabulary.sh
-# Behavioural tests for scripts/check_vocabulary.sh -- the gate that holds the
-# shipping instruction surfaces to the reserved vocabulary.
-#
-#   a conforming tree                              --  rc 0
-#   a replaced sense of 'layer' in a surface       --  rc 1; the file is named
-#   a banned noun ('thing') in a surface           --  rc 1; the file is named
-#   a banned noun ('kind') in a surface            --  rc 1; the file is named
-#   a name for the same word, backticked or fenced --  rc 0 (a name is not prose)
-#   the banned noun's own registry entry           --  rc 0 (the heading states it)
-#   a longer word carrying the letters ('nothing')  --  rc 0 (a different word)
-#   the container-architecture sense of 'layer'    --  rc 0 (not a finding)
-#   a surface the manifest declares but is absent  --  rc 1; the source is named
-#   a manifest with no instruction-surface source  --  rc 1 (fails closed)
-#
-# The fixtures sit under $FIXTURE_DIR, outside the repo tree, and the scan is
-# pointed at them with VOCABULARY_SCAN_ROOT, so the repository's own surfaces
-# are never the subject.
-#
-# Run:   bash tests/test_vocabulary.sh
-# Exit:  0 = all passed, non-zero = failure count
 
 set -uo pipefail
 
@@ -33,8 +12,6 @@ test_setup
 GATE="$REPO_ROOT/scripts/check_vocabulary.sh"
 MANIFEST_REL="src/build/container-interface.json"
 
-# write_manifest ROOT  --  two instruction-surface rows: the shipped docs and a
-# module prompt root.
 write_manifest() {
   local root="$1"
   local path="$root/$MANIFEST_REL"
@@ -49,8 +26,6 @@ write_manifest() {
 EOF
 }
 
-# write_surfaces ROOT  --  conforming surface files, one under each manifest
-# row.
 write_surfaces() {
   local root="$1"
   mkdir -p "$root/docs/reference" "$root/workflow/coding-agent/prompts"

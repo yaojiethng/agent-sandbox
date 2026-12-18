@@ -1,4 +1,3 @@
-// src/build/record-layout.mjs
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";

@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-# scripts/check_change_pipeline.sh
-# The change pipeline gate: every Mermaid edge in
-# `docs/reference/change_pipeline.md` carries a transition id, every id has one
-# `## The transitions` row naming its lane, actor, mechanism, manual flag,
-# subject, invariant, test and mutation, and the row's endpoints match the chart.
-#
 # The scanner is `scripts/lint/change_pipeline.mjs`. `--doc=<path>`,
 # `--catalog=<path>` and `--tests-dir=<path>` point it at a fixture; the defaults
 # read the tree's model, the mutation catalog and the test suite. Value flags use

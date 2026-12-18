@@ -1,13 +1,4 @@
 #!/usr/bin/env bash
-# scripts/check_skill_packages.sh
-# The package-manifest gate: `.agents/registry/packages.json` parses, names at
-# least one package, and every entry carries a source, a scope and a reason.
-#
-# The manifest records the packages a project expects a session to have, in the
-# form the operator pinned them; `node scripts/skill_packages.mjs` reports the
-# difference against what is configured. That difference is a runtime report
-# because the installed state exists only in a container.
-#
 # Test seam: SKILL_PACKAGES_SCAN_ROOT points the scan at a fixture root.
 #
 # Exit codes: 0 = no finding, 1 = findings or the gate could not run. The

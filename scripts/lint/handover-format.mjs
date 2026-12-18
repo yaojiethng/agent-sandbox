@@ -1,19 +1,3 @@
-// Handover format gate.
-//
-// Enforces the work-log convention's record shape over handovers: the
-// frontmatter fields (date, milestone, type, status), the section set (the
-// required sections, read from the work-log template, present; the forbidden
-// ones absent), the record sitting under a track folder rather than at the
-// handovers root, and the track it is filed under matching its `milestone`
-// field.
-//
-// Scope: the default scan reads the live handover folder, which holds only the
-// records a track claims; a record that lacks the frontmatter block is a
-// finding. A file list without `--force` (the `--staged` mode) still honours the
-// cutover, so a commit correcting an old record is not blocked. `--force` drops
-// the cutover for the file list it is given, which is the on-demand audit mode
-// the `work-log` handover runbook uses.
-//
 // Exit codes: 0 = no findings, 1 = findings or the gate could not run. The
 // finding count is printed, never encoded in the exit code.
 
@@ -28,19 +12,15 @@ const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 const DEFAULT_CUTOVER = "20261001";
 
-/** The frontmatter type vocabulary, from the project's work-log convention. */
 const TYPES = [
   "Implementation", "Discussion", "Design", "Plan", "Documentation",
   "Workflow", "Housekeeping", "Audit",
 ];
 
-/** The status vocabulary, from the project's work-log convention. */
 const STATUSES = ["Open", "Active", "Closed"];
 
-/** The work-log template, which declares the record's required sections. */
 const TEMPLATE_REL = ".agents/skills/work-log/assets/handover.md";
 
-/** The required sections, read from the template the work-log convention owns. */
 function readRequiredSections(root) {
   const path = join(root, TEMPLATE_REL);
   if (!existsSync(path)) {
@@ -54,7 +34,6 @@ function readRequiredSections(root) {
     .map((match) => match[1]);
 }
 
-/** The body lines of a section, from after its heading to the next `## ` heading. */
 function sectionBody(text, name) {
   const lines = text.split("\n");
   const start = lines.findIndex((l) => l.trim() === `## ${name}`);
@@ -64,7 +43,6 @@ function sectionBody(text, name) {
   return { line: start + 1, lines: end < 0 ? rest : rest.slice(0, end) };
 }
 
-/** The sections the policy forbids. */
 const FORBIDDEN_SECTIONS = ["Deferred", "Carried forward", "What's Next"];
 
 function argValue(args, name) {
@@ -87,7 +65,6 @@ const required = readRequiredSections(root);
 // handover's block is read by the same rules a prompt's is.
 const { parseFrontmatter } = await loadPiFrontmatter("Handover format gate");
 
-/** The frontmatter block, or null when the file does not open with one. */
 function frontmatterOf(text) {
   if (!text.startsWith("---\n")) return null;
   const end = text.indexOf("\n---", 4);
@@ -95,7 +72,6 @@ function frontmatterOf(text) {
   return { body: text.slice(4, end), offset: 1 };
 }
 
-/** Top-level section headings, ignoring fenced code blocks. */
 function headings(text) {
   const out = [];
   for (const { line, number } of lines_outside_fences(text)) {
@@ -105,7 +81,6 @@ function headings(text) {
   return out;
 }
 
-/** The path shown in a finding: relative to the scan root when it is under it. */
 function display(file) {
   const abs = resolve(file);
   return abs.startsWith(root + "/") ? abs.slice(root.length + 1) : file;
@@ -127,19 +102,12 @@ if (named.length > 0) {
     handoverBase = null;
   }
 } else {
-  // The default scan reads every live handover under the track folders declared
-  // in `record-layout.json`, and skips the archive the declaration names.
   const layout = load_layout(root);
   handoverBase = kind_root(root, layout, "handover");
   handoverArchive = kind_archive(root, layout, "handover");
   files.push(...walk_kind(root, layout, "handover"));
 }
 
-/**
- * The track folder a live record is filed under, or null when the path is
- * outside the live handover tree, under a declared archive, or at the root.
- * `atHandoverRoot` tells the root apart from the other null cases.
- */
 function filedUnder(file) {
   if (!handoverBase) return null;
   const abs = resolve(file);
@@ -150,11 +118,6 @@ function filedUnder(file) {
   return parts.length > 1 ? parts[0] : null;
 }
 
-/**
- * Whether a live record sits directly at the handovers root, outside every
- * track folder. A declared archive and a path outside the live tree are not the
- * root.
- */
 function atHandoverRoot(file) {
   if (!handoverBase) return false;
   const abs = resolve(file);
@@ -164,7 +127,6 @@ function atHandoverRoot(file) {
   return rel.split(sep).filter(Boolean).length === 1;
 }
 
-/** The line a frontmatter key sits on, for a finding's position. */
 function fieldLine(text, key) {
   const index = text.split("\n").findIndex((line) => line.startsWith(`${key}:`));
   return index < 0 ? 1 : index + 1;
@@ -181,10 +143,6 @@ for (const file of files) {
   const rel = display(file);
 
   if (block === null) {
-    // An absent block is the old bold-header form. The default scan reads the
-    // live folder, where every record belongs to a track, so a record that must
-    // carry the block, so its absence is a finding; a named file list keeps the
-    // cutover, so a commit correcting an old record is not blocked.
     if (force || defaultScan) {
       checked += 1;
       findings.push({ rel, line: 1, msg: "no YAML frontmatter block; the header fields must be frontmatter" });
@@ -265,13 +223,6 @@ for (const file of files) {
     }
   }
 
-
-  // A handover that reports completed work must state what decides the work is
-  // done. Without a row in `## Acceptance criteria` the Completed table is a
-  // claim no reader can check, and the pre-close gate has nothing to compare
-  // the completion against. The rule dates from 2026-11-01; a record written
-  // before it keeps the shape it had, so the rule binds new work and rewrites
-  // no closed one.
   const CRITERIA_RULE_DATE = "20261101";
   const countRows = (section) => {
     if (!section) return 0;

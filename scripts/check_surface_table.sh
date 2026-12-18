@@ -1,19 +1,4 @@
 #!/usr/bin/env bash
-# scripts/check_surface_table.sh
-# Holds the reference documents to the instruction surface's declaration:
-# src/build/container-interface.json.
-#
-# The manifest declares where each source lands in the container. A reference
-# document that states that mapping itself is a copy, and a copy drifts. So one
-# generated block carries the table, its body must equal what the manifest
-# renders, and outside the block a reference document may not restate a
-# declared source-and-destination pair in a table row, nor name a repository
-# file path the tree does not hold.
-#
-# The render, the block parse and the comparison live in
-# src/build/surface_table.mjs, so this script is the gate wrapper and nothing
-# else.
-#
 # Test seam: SURFACE_TABLE_SCAN_ROOT points the scan at a fixture root that
 # mirrors the repository layout.
 #

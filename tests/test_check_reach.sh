@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# Tests for the reach gate: one function per behaviour, each row in
-# tests/reach_cases.mjs. A pure row builds an index from literal trees and
-# documents and calls the rule; a CLI row writes its fixture into FIXTURE_DIR
-# and spawns scripts/check_reach.sh.
 
 set -uo pipefail
 
@@ -12,8 +8,6 @@ test_setup
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CASES="$REPO_ROOT/tests/reach_cases.mjs"
 
-# run_case ID  --  run one case from tests/reach_cases.mjs in this unit's
-# FIXTURE_DIR; the case's message is the assertion line.
 run_case() {
   local out rc
   out="$(node "$CASES" "$1" "$FIXTURE_DIR" 2>&1)"

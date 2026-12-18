@@ -1,25 +1,3 @@
-// scripts/lint/code-snippets.mjs
-// The code-snippet rule's cheap check: every fenced block under docs/ says where
-// it came from, and a block that names a source is compared against it.
-//
-// The rule and its four patterns are
-// .agents/skills/project-documentation/references/code-snippets.md. The gate
-// cannot tell that a block restates a file the repository owns: that is a
-// judgement about the block's content. What it can do is make the claim
-// mechanical, so a `derived` block fails the moment its source moves on, and
-// make an undeclared block impossible to add silently.
-//
-// Findings:
-//   UNDECLARED   -- no `<!-- snippet: ... -->` marker on the line above the
-//                   fence, and no baseline entry holding this block's content
-//   UNKNOWN-KIND -- the marker names none of derived, generated, illustrative
-//   NOSOURCE     -- a `derived <path>` marker names a file that is not there
-//   STALE        -- a `derived <path>` block's lines are no longer in that file
-//   PRUNABLE     -- a baseline entry with no block left to carry it
-//
-// An archive is a record of the system as it stood, so docs/adr/archive/ is not
-// read: holding a record to today's source would correct the record.
-//
 // Usage: node code-snippets.mjs [--root DIR] [--update]
 // Exit:  0 = clean, 1 = a finding, 2 = the baseline is missing
 

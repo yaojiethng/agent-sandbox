@@ -1,17 +1,4 @@
 #!/usr/bin/env bash
-# Tests for the numbering check: contiguous units, ordered sections, resolvable
-# references.
-#
-# Each case builds a small tree, runs the check from that root, and reads the
-# verdict. A number is contiguous from 1 within its scope, so a gap is the
-# defect the check exists to catch.
-#
-# Covers:
-#   units    --  contiguous units pass, a gap fails, a repeat fails
-#   sections --  a dotted series stays in order, a skip fails
-#   refs     --  a qualified reference resolves, a missing unit fails
-#   prose    --  a fenced block and an unnumbered list carry no units
-#   archive  --  a closed archive tree is historical and is not checked
 
 set -uo pipefail
 

@@ -1,8 +1,5 @@
 #!/usr/bin/env bash
 # TEST_DEADLINE: 30
-# tests/test_mutation_anchors_gate.sh
-# Behavioural tests for scripts/check_mutation_anchors.sh -- the gate that flags a
-# mutation catalog row whose anchor text has moved out of its subject.
 #
 # Each test builds a fixture tree with its own catalog and baseline under
 # $FIXTURE_DIR and points the gate at it with MUTATION_ANCHORS_ROOT.
@@ -14,7 +11,6 @@ test_setup
 
 GATE="$REPO_ROOT/scripts/check_mutation_anchors.sh"
 
-# write_fixture SUBJECT_LINE  -- a root with one subject and one catalog row
 write_fixture() {
   local line="$1"
   mkdir -p "$FIXTURE_DIR/scripts/lint" "$FIXTURE_DIR/tests/mutations"

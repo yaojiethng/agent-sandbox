@@ -1,9 +1,4 @@
 #!/usr/bin/env bash
-# scripts/check_pins.sh
-# The build-input pin gate: every input carries a pin at the strictest form its
-# class supports, and src/build/pins.json records what it resolved to. The
-# comparison lives in src/build/pins.mjs; this script is the gate wrapper.
-#
 #   (no flag)   local: read the tree, block on a finding
 #   --remote    re-resolve against the registries and report what moved
 #   --write     with --remote, record the moved resolutions into pins.json

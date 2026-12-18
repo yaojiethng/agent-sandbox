@@ -1,19 +1,3 @@
-// scripts/lint/numbering.mjs
-// The numbering rule's cheap check: one document at a time, plus the documents
-// it names.
-//
-// The rule is stated in .agents/skills/numbering/SKILL.md. A document class
-// declares whether its units take a number or an identity name, and the check
-// reads the class's own document. Nothing here holds a registry, a baseline or
-// a counter: a number is contiguous from 1 within its own scope, so a gap is the
-// whole defect signal.
-//
-// Checks, all from one pass:
-//   gaps     --  numbered units of one kind are 1..n in document order
-//   sections --  dotted section numbers are siblings-incrementing, with a parent
-//   refs     --  a qualified reference `<document id>/<unit>` names a document
-//                that exists and a unit that exists in it
-//
 // Usage: node numbering.mjs [--root DIR]
 
 import fs from 'node:fs';

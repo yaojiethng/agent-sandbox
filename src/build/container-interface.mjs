@@ -1,26 +1,3 @@
-// src/build/container-interface.mjs
-// The container interface, read once and served to every check that needs it.
-//
-// `src/build/container-interface.json` declares the interface. This module is
-// its only reader: the checks call it rather than parsing the manifest
-// themselves, so there is one parse, one derivation and one resolution rule.
-// The truth the manifest claims is the provider dockerfiles' `COPY`, `ENV`,
-// `WORKDIR` and `CMD` lines and the entrypoint's provisioning, and
-// `scripts/check_container_layout.sh` holds them equal in both directions.
-//
-// Two halves of the manifest need different treatment. The `image`, `provision`
-// and `env` rows describe the container, and their truth is the dockerfiles.
-// The `session` and `cells` rows describe what an agent reads: the session rows
-// are the environment every surface is read from, and a cell is one instruction
-// surface whose folder set is derived from the image and provision rows rather
-// than declared a second time.
-//
-// A source directory can land in more than one place, and does: the provider
-// config is copied to `/opt/workflow/agent/config/` by a `COPY` line, and the
-// entrypoint copies that template into `$AGENT_HOME/` at every start. Both
-// destinations exist in the container, so the map carries both and a consumer
-// accepts any of them. `sources_of` inverts the relation the same way.
-//
 // CLI:
 //   node container-interface.mjs pairs   [--root DIR]  TSV: layer, provider, source, destination
 //   node container-interface.mjs session [--root DIR]  one session path per line
@@ -44,9 +21,6 @@ const INSTRUCTION_TREE = "/opt/workflow/agent/";
 const SETTINGS_REL = "src/reasoning/agent-runtime/pi/config/agent/settings.json";
 const SETTINGS_ROOTS = ["prompts", "skills"];
 
-// provider_names ROOT -- the provider directories that carry a dockerfile,
-// sorted. The set is read from the tree rather than declared, so a new provider
-// is reported as a manifest gap instead of being silently unseen.
 export function provider_names(root) {
   const dir = join(root, PROVIDERS_REL);
   let names;
@@ -83,7 +57,6 @@ export function parse_copies(file) {
   return rows;
 }
 
-// parse_envs FILE -- the `ENV NAME=VALUE` lines, as { name, value }.
 export function parse_envs(file) {
   const rows = [];
   for (const line of read_lines(file)) {
@@ -93,20 +66,10 @@ export function parse_envs(file) {
   return rows;
 }
 
-// compose_path ROOT PROVIDER -- the provider's compose overlay, the file that
-// declares its host-side bind mounts. Absent for a provider that mounts none.
 export function compose_path(root, provider) {
   return join(root, PROVIDERS_REL, provider, `docker-compose.${provider}.yml`);
 }
 
-// parse_mounts FILE -- the bind mounts a compose overlay declares, as
-// { source, target }. The overlay writes each one as a `- type: bind` item with
-// a `source:` and a `target:` line, so the scan is three lines per item and
-// stops when the next item begins. A row missing either half is skipped, and
-// the equality check then reports the mount as one the manifest does not
-// declare.
-// A compose scalar may be written quoted, so the value it declares can carry a
-// space or a `#`. The scan reads the scalar's content either way.
 function unquote(value) {
   if (value.length >= 2 && value.startsWith("'") && value.endsWith("'")) {
     return value.slice(1, -1).replaceAll("''", "'");
@@ -149,8 +112,6 @@ function read_lines(file) {
   }
 }
 
-// load_manifest ROOT -- the parsed manifest, or undefined when it is absent or
-// does not parse. The caller turns undefined into a finding.
 export function load_manifest_text(text) {
   try {
     return JSON.parse(text);
@@ -187,10 +148,6 @@ export function manifest_rows(manifest, name) {
   return out;
 }
 
-// source_roots ROOT KIND -- the repository directories whose payload seeds a
-// cell whose runtime path is that kind's root, deduplicated. `kind` is the
-// folder name the loader scans, `skills` or `prompts`. A gate that resolves an
-// instruction by name reads its subjects here, so a new root is declared once.
 export function source_roots(root, kind) {
   const manifest = load_manifest(root) || {};
   const suffix = "/" + kind + "/";
@@ -203,7 +160,6 @@ export function source_roots(root, kind) {
   return [...new Set(out)];
 }
 
-// home_of MANIFEST PROVIDER -- the provider's `$AGENT_HOME` value, or empty.
 export function home_of(manifest, provider) {
   const row = manifest_rows(manifest, "env").find(
     (entry) => entry.provider === provider && entry.name === "AGENT_HOME",
@@ -211,9 +167,6 @@ export function home_of(manifest, provider) {
   return row ? row.value : "";
 }
 
-// resolve_home MANIFEST PROVIDER REF -- a provision row's `home` reference
-// resolved to an absolute path. `$AGENT_HOME/` becomes the provider's home with
-// a trailing slash, so a file beneath the template keeps the same suffix.
 export function resolve_home(manifest, provider, ref) {
   const home = home_of(manifest, provider);
   if (!home) return "";
@@ -221,10 +174,6 @@ export function resolve_home(manifest, provider, ref) {
   return home + suffix;
 }
 
-// pairs ROOT -- every repository-directory to image-directory pair a consumer
-// may need, as { layer, provider, source, destination }. The `image` layer is
-// the `COPY` destinations; the `provision` layer is the entrypoint's copy of
-// the config template into the provider home.
 export function pairs(root) {
   return pairs_of(load_manifest(root));
 }
@@ -254,14 +203,11 @@ export function pairs_of(manifest) {
   return out;
 }
 
-// copy_destinations ROOT -- the `image` layer rows, keyed for the check that
-// asks what destination a source directory has in each provider's image.
 export function copy_destinations(root, source) {
   return pairs(root)
     .filter((row) => row.layer === "image" && row.source === source)
     .map((row) => row.destination);
 }
-
 
 // session_paths MANIFEST -- the paths a session reads whatever surface it is
 // reading from, in declaration order. They describe the environment rather than
@@ -285,15 +231,6 @@ function check_cell_keys(where, cell, findings) {
   }
 }
 
-// check_cells ROOT MANIFEST PROVIDERS FINDINGS -- the declared instruction
-// surfaces checked against the artefacts and against the rules each carries.
-// A cell's folder set is derived from the `image` and `provision` rows, so a
-// `COPY` line added to an instruction root with no cell is a finding rather
-// than an undeclared surface. `runtime_path: none` means no image carries the
-// surface, and such a cell may name no image path at all: a surface that
-// travels with a project must not assume the container it is read in. A runtime
-// path inside a `session` row is read from the project tree, and the provider's
-// settings record must name it.
 function check_cells(root, manifest, providers, findings) {
   const cells = manifest_rows(manifest, "cells");
   const images = manifest_rows(manifest, "image");
@@ -400,9 +337,6 @@ export function image_source(root, imagePath) {
   return join(root, best.source, imagePath.slice(best.destination.length));
 }
 
-// check_scoping WHERE CELL PROVIDERS FINDINGS -- the two rules a cell's own row
-// carries. A surface no image carries names no image path. A surface that
-// belongs to no single provider names none.
 function check_scoping(where, cell, providers, findings) {
   if (cell.runtime_path === "none") {
     for (const value of strings_of(cell)) {
@@ -420,16 +354,6 @@ function check_scoping(where, cell, providers, findings) {
   }
 }
 
-// check_surface WHERE CELL IMAGES PROVISIONS ROOTS ROOT SESSION FINDINGS -- the
-// cell's runtime path against the artefacts that implement it. The folder set is
-// derived rather than trusted: an `/opt` path is a `COPY` destination, a
-// `$AGENT_HOME` path is the provision template with the home prefix removed,
-// and `none` is a folder no `COPY` line sends anywhere, directly or inside a
-// copied tree. An `/opt` path is also a prompt or skill root in the provider's
-// settings record, because a path the image carries and the agent cannot load
-// is the failure this check exists for. A path inside a `session` row is read
-// from the project tree, so no `COPY` line sends it and the provider whose
-// launch command names it must carry it there.
 function check_surface(where, cell, images, provisions, roots, root, session, findings) {
   const runtime = cell.runtime_path;
   const declared = cell.sources.map(normalize_dir);
@@ -468,12 +392,6 @@ function check_surface(where, cell, images, provisions, roots, root, session, fi
   findings.push(`${where}: runtime path '${runtime}' is neither an /opt path, a $AGENT_HOME path, a session path, nor 'none'`);
 }
 
-// check_no_copy WHERE KIND DECLARED IMAGES FINDINGS -- no `COPY` line may send a
-// declared source into an image, directly or as part of a copied tree. A
-// surface that travels with the project is read from where the project is, and
-// a `none` surface ships nowhere at all, so either way an image copying it
-// would be a second copy with no owner. KIND names the runtime path the cell
-// declares, for the finding's text.
 function check_no_copy(where, kind, declared, images, findings) {
   for (const source of declared) {
     const copied = images.find((row) => normalize_dir(row.source) === source);
@@ -486,10 +404,6 @@ function check_no_copy(where, kind, declared, images, findings) {
   }
 }
 
-// check_project_surface WHERE CELL DECLARED IMAGES ROOT FINDINGS -- a surface
-// read from the project tree the session mounts. No image row may send its
-// source anywhere, and the provider's settings record must name the path in its
-// `prompts` key: a root the record does not name is declared and never loaded,
 // and nothing reports the loss. A path the record does not name is also skipped
 // silently when it is absent, which is why the record is the carrier rather
 // than a launch flag that reports every project without the folder.
@@ -513,8 +427,6 @@ function check_project_surface(where, cell, declared, images, root, findings) {
   }
 }
 
-// compare_sources WHERE DECLARED DERIVED FINDINGS -- the two sets, each
-// direction named, because which side to fix is the whole finding.
 function compare_sources(where, declared, derived, findings) {
   for (const source of declared) {
     if (!derived.includes(source)) {
@@ -528,8 +440,6 @@ function compare_sources(where, declared, derived, findings) {
   }
 }
 
-// strings_of VALUE -- every string inside a cell row, so a rule about what a
-// row may name reads the whole row rather than one field.
 function strings_of(value) {
   if (typeof value === "string") return [value];
   if (Array.isArray(value)) return value.flatMap(strings_of);
@@ -562,22 +472,15 @@ export function settings_root_keys(root) {
   return out;
 }
 
-// strip_dir PATH -- a root as the settings record writes it, with no trailing
-// slash, which is the form a cell's runtime path is compared against.
 function strip_dir(path) {
   return path.replace(/\/+$/, "");
 }
 
-// settings_roots ROOT -- the same roots as one list, which is what a cell is
-// checked against.
 function settings_roots(root) {
   const keys = settings_root_keys(root);
   return keys === null ? null : SETTINGS_ROOTS.flatMap((key) => keys[key]);
 }
 
-// entry_names DIR KIND -- the names a root holds. A prompt is a Markdown file
-// and a skill is a directory holding `SKILL.md`, read from the source folder the
-// image copies, so the check sees what the loader will see.
 function entry_names(dir, kind) {
   const names = [];
   const walk = (current) => {
@@ -634,9 +537,6 @@ function check_names(root, manifest, keys, findings) {
   }
 }
 
-// check_build_rows MANIFEST ROOT FINDINGS -- a `build` row names a source the
-// tree carries. The layer declares what the build reads and no image copies, so
-// a row pointing at nothing would own a context path that does not exist.
 function check_build_rows(manifest, root, findings) {
   const rows = Array.isArray(manifest?.build) ? manifest.build : [];
   for (const [index, row] of rows.entries()) {
@@ -649,10 +549,6 @@ function check_build_rows(manifest, root, findings) {
   }
 }
 
-// check_row_forms MANIFEST PROVIDERS FINDINGS -- a provider row of the `image`,
-// `env` or `provision` layer names its providers with one `provider` key or one
-// `providers` list, never both and never neither, and every name is a provider
-// whose dockerfile the tree carries.
 function check_row_forms(manifest, providers, findings) {
   for (const layer of ["image", "env", "provision"]) {
     const rows = manifest && Array.isArray(manifest[layer]) ? manifest[layer] : [];
@@ -675,9 +571,6 @@ function check_row_forms(manifest, providers, findings) {
   }
 }
 
-// check ROOT -- findings against the provider dockerfiles. The manifest and the
-// `COPY` and `ENV` lines must hold the same set in both directions: a row no
-// line carries is a finding, and a line no row carries is a finding.
 export function check(root) {
   const findings = [];
   const manifest = load_manifest(root);
@@ -806,7 +699,6 @@ function compare(
   }
   return findings;
 }
-
 
 // report ROOT -- the instruction surface as declared, one line per fact, in
 // the manifest's own order. Nothing here reads the environment, the clock or a

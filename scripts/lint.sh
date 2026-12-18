@@ -1,11 +1,4 @@
 #!/usr/bin/env bash
-# scripts/lint.sh
-# Per-file gate. Runs the rules that hold one file to a rule by itself, with a
-# shared exemption source (the manifest or the record layout) as config, and
-# calls the repository-level gate (scripts/check_repo.sh) for the rules whose
-# verdict needs world granularity: the whole tree, the manifest, the record
-# layout, another document or git history.
-#
 # BLOCKING: exits 1 when any gate reports findings or cannot run.
 
 set -uo pipefail
@@ -49,8 +42,6 @@ if ! wait "$repo_pid"; then
 fi
 cat "$OUT_DIR/repo"
 
-# Each gate reports its own wall time in a bracket; the umbrella adds a total
-# so a whole-lint run shows one number alongside the per-gate numbers.
 if (( rc == 0 )); then
   echo "Lint: clean in ${SECONDS}s across ${#GATES[@]} per-file gates and the repository gates"
 else

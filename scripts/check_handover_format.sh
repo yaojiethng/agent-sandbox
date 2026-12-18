@@ -1,19 +1,4 @@
 #!/usr/bin/env bash
-# scripts/check_handover_format.sh
-# Handover format gate over the handovers dated on or after the cutover, and
-# over any file named on the command line.
-#
-# Enforces the work-log convention's record shape: the frontmatter fields, the
-# section set, and the track folder agreeing with the `milestone` field. The
-# scanner is scripts/lint/handover-format.mjs.
-#
-# Scope: the default scan reads the live handover folder, which holds only the
-# records a track claims. A live record that lacks the block is a finding. A
-# file named on the command line is enforced regardless of date, which is the
-# on-demand audit mode the `work-log` handover runbook uses. `--staged` enforces
-# the handovers staged for commit but keeps the cutover, so a commit correcting
-# an old record is not blocked.
-#
 # Test seam: HANDOVER_FORMAT_SCAN_ROOT points the scan at a fixture root, and
 # HANDOVER_FORMAT_CUTOVER moves the cutover the default scan applies.
 #
@@ -60,10 +45,8 @@ cd "$REPO_ROOT" || exit 1
 
 if (( ${#FILES[@]} > 0 )); then
   if (( STAGED )); then
-    # The cutover still applies: a corrected old record stays exempt.
     node "$SCAN_SCRIPT" --root="$SCAN_ROOT" "${FILES[@]}"
   else
-    # A named file is the on-demand audit: enforce it whatever its date.
     node "$SCAN_SCRIPT" --root="$SCAN_ROOT" --force "${FILES[@]}"
   fi
   rc=$?

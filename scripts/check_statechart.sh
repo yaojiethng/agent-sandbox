@@ -1,18 +1,4 @@
 #!/usr/bin/env bash
-# scripts/check_statechart.sh
-# The statechart gate: the state declarations in
-# `docs/reference/workflow_statechart.md`'s Mermaid chart and the id and region
-# columns of its `## States` table must name the same states in the same order.
-#
-# The unit is the column, not the table. The two columns are derived from the
-# chart; the gloss column is authored prose and is not compared. A state edited
-# into the chart alone, or a region moved in the table alone, is the drift the
-# gate reports. The scanner is `scripts/lint/statechart.mjs`.
-#
-# `--write` rebuilds the two derived columns from the chart and keeps every
-# existing gloss, so a declared state is added to the table by re-running this
-# script rather than by hand.
-#
 # Test seam: --doc=<path> points the scan at a fixture. Value flags use the
 # tree's equal-separated form.
 #
@@ -46,9 +32,6 @@ for arg in "$@"; do
     --discussion-model=*) has_model=1 ;;
   esac
 done
-# The default document is the tree's chart and the default model is its home.
-# A caller may replace either for a fixture; a doc-only fixture keeps reading its
-# own chart, so the legacy seam still works.
 if (( has_doc == 0 && has_model == 0 )); then
   ARGS=(--doc="$REPO_ROOT/docs/reference/workflow_statechart.md" --model="$REPO_ROOT/tests/model/workflow_statechart/chart.mmd" --discussion-model="$REPO_ROOT/tests/model/workflow_statechart/discussion.mmd" "${ARGS[@]}")
 elif (( has_doc == 0 )); then

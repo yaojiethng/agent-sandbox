@@ -1,65 +1,5 @@
 #!/usr/bin/env bash
-# tests/test_linking.sh
 # TEST_DEADLINE: 30
-# Behavioural tests for scripts/lint/linking.mjs -- the link-target and
-# heading-fragment custom markdownlint rule. The real markdownlint-cli2 runs
-# against fixture files with a temp config that imports the repo rule; the
-# repo's own .markdownlint-cli2.mjs is never discovered because the fixture dir
-# sits outside the repo tree.
-#
-# Covers:
-#   a target that exists        --  clean
-#   a directory target         --  clean (several documents point at a tree)
-#   a same-file fragment        --  clean when the heading yields it
-#   a missing target            --  flagged, naming the target
-#   an unknown fragment         --  flagged, naming the target
-#   a heading suffix            --  the suffix is part of the fragment
-#   external targets            --  skipped (http, mailto)
-#   a link in a fenced block    --  skipped
-#   no recordTrees key         --  nothing is exempt; the rule holds no list
-#   a configured carve-out      --  the named trees are exempt
-#   an active record            --  checked, so a dead link is flagged
-#   a closed record             --  exempt, keeping the links it was written with
-#   an active record in archive/ -- exempt: a frozen archive is history
-#   an unreadable target        --  flagged as a missing target, never a pass
-#   an image path, from a shipped file -- clean when the image path maps back to
-#                                 a populated repository source
-#   a repository path, from a shipped file -- flagged: the file runs in the image
-#   a target that ships nowhere -- flagged, from an instruction root
-#   a repository path, from a bundled document -- flagged: a bundled document
-#                                 ships too, so its links resolve in the image
-#   a link between two bundled documents -- clean: their destinations keep the
-#                                 repository's shape, so the relative link
-#                                 survives the move
-#   the provider config root    -- its links resolve in the image too: the
-#                                 repository-relative form fails, the image path
-#                                 passes, so the root is a registered root
-#   a link between two instruction roots -- clean: both are declared image
-#                                 destinations, so neither surface fences the
-#                                 other off
-#   a repository link, from an instruction root -- flagged: the repository tree
-#                                 is the reader's working directory, not the
-#                                 document's path space, so name the record
-#   a repository path, from a bundled document -- clean: only the instruction
-#                                 roots resolve in the image's path space
-#   a convention subfolder, unseeded -- flagged: the unit is the convention
-#                                 directory, not one file inside it
-#   a shipped document naming an unseeded convention -- flagged: the name is
-#                                 derived from the `initialize` corpus, so a
-#                                 convention it does not seed cannot be read
-#   a shipped document naming a seeded convention -- clean
-#   a shipped document using the generic `<name>` form -- clean: it claims no
-#                                 specific convention
-#   a project-scoped document naming its own convention -- clean
-#
-# The image-space cases need a fixture that looks like the repository from the
-# rule's point of view, because the rule keys on the file's repository-relative
-# path. Each one builds a fake root, changes into it, and runs markdownlint from
-# there, so `<!-- cwd -->/workflow/coding-agent/prompts/` is a shipped root.
-#
-# The rule's live whole-tree behaviour is the Markdown gate's job
-# (`check_markdown.sh`), not a fixture unit test's: see
-# .agents/skills/testing/patterns/assertions.md, the whole-tree scan pattern.
 
 set -uo pipefail
 
@@ -71,8 +11,6 @@ test_setup
 
 RULE="$REPO_ROOT/scripts/lint/linking.mjs"
 
-# make_cfg [IGNORED_ROOTS_CSV] -- a temp config enabling linking over the
-# fixture dir. The CSV, when given, overrides the rule's default carve-outs.
 make_cfg() {
   local cfg="$FIXTURE_DIR/mdlconfig-$RANDOM.mjs"
   {
@@ -89,8 +27,6 @@ make_cfg() {
   printf '%s' "$cfg"
 }
 
-# make_cfg_with_archives TREES_CSV ARCHIVES_CSV -- a temp config that also names
-# the frozen archives, so an archived record stays exempt whatever its status.
 make_cfg_with_archives() {
   local cfg="$FIXTURE_DIR/mdlconfig-$RANDOM.mjs"
   {
@@ -103,14 +39,11 @@ make_cfg_with_archives() {
   printf '%s' "$cfg"
 }
 
-# mdl_run DIR CFG -- run markdownlint-cli2 over the fixture dir.
 mdl_run() {
   local dir="$1" cfg="$2"
   (cd "$dir" && markdownlint-cli2 --config "$cfg" 2>&1)
 }
 
-# fixture_root NAME -- an empty fixture dir with a target document whose only
-# heading is given by the caller.
 fixture_root() {
   local name="$1"
   local dir="$FIXTURE_DIR/$name"
@@ -174,7 +107,6 @@ test_heading_suffix_is_part_of_the_fragment() {
   local dir cfg out
   dir="$(fixture_root suffix)"
   printf '# M1.4 - Image Staleness Detection [SUPERSEDED/REMOVED in M2.1]\n' > "$dir/target.md"
-  # The suffix belongs to the fragment, so the short form must be flagged.
   printf '[bad](target.md#m14---image-staleness-detection)\n' > "$dir/doc.md"
   cfg="$(make_cfg)"
   out="$(mdl_run "$dir" "$cfg")"
@@ -211,8 +143,6 @@ test_no_carve_out_exempts_nothing() {
   printf '[live](nope.md)\n' > "$dir/doc.md"
   cfg="$(make_cfg)"
   out="$(mdl_run "$dir" "$cfg")"
-  # The rule carries no list: without recordTrees every file is checked, which
-  # is what makes the repository's carve-out visible in the config file.
   assert_eq_num 2 "$(grep -c 'linking' <<< "$out")" 'no recordTrees key exempts nothing'
 }
 
@@ -228,7 +158,6 @@ test_configured_carve_out_exempts_the_named_trees() {
   assert_eq_num 1 "$(grep -c 'linking' <<< "$out")" 'only the uncarved file is checked'
 }
 
-# write_record PATH STATUS LINK -- a record under a carved tree, with frontmatter.
 write_record() {
   local path="$1" status="$2" link="$3"
   mkdir -p "$(dirname "$path")"
@@ -281,16 +210,9 @@ test_unreadable_target_is_flagged() {
   printf '[dir](target.md#frag)\n' > "$dir/doc.md"
   cfg="$(make_cfg)"
   out="$(mdl_run "$dir" "$cfg")"
-  # A directory exists, so the fragment check runs against a file that has no
-  # headings: the fragment is reported rather than passed.
   assert_contains "$out" 'missing-fragment' 'a fragment into a headingless target is flagged'
 }
 
-# shipped_root NAME -- a fixture root shaped like the repository, with one
-# prompt in a shipped instruction root and one bundled policy document.
-# write_fixture_manifest DIR -- copy the repository's manifest into the fixture
-# root and plant the seeded convention corpus, so the fixture root declares the
-# same surface the repository does rather than borrowing it.
 write_fixture_manifest() {
   local dir="$1"
   mkdir -p "$dir/src/build" "$dir/workflow/coding-agent/skills/initialize/assets/conventions"
@@ -334,8 +256,6 @@ test_repository_path_from_a_shipped_file_is_flagged() {
   printf '[policy](../../../docs/reference/iteration_protocol.md)\n' > "$dir/workflow/coding-agent/prompts/doc.md"
   cfg="$(make_cfg)"
   out="$(mdl_run "$dir" "$cfg")"
-  # The target exists in the repository, and the file never runs there: the old
-  # form is the defect this rule now catches.
   assert_contains "$out" 'outside-context-root' 'the repository-relative form is flagged from a shipped file'
   assert_contains "$out" 'in 1 of 1 context(s)' 'the finding raises the scope question and the name form'
 }
@@ -348,8 +268,6 @@ test_repository_path_from_a_bundled_document_is_flagged() {
   printf '[adr](../adr/x.md)\n' > "$dir/docs/reference/iteration_protocol.md"
   cfg="$(make_cfg)"
   out="$(mdl_run "$dir" "$cfg")"
-  # A bundled document ships as well, so its own tree's relative links face the
-  # same test: the ADR is absent from the image, and the link is a finding.
   assert_contains "$out" 'outside-context-root' 'a bundled document resolves its links in the image too'
 }
 
@@ -361,8 +279,6 @@ test_link_between_two_bundled_documents_is_clean() {
   printf '[page](../reference/page.md)\n' > "$dir/docs/reference/iteration_protocol.md"
   cfg="$(make_cfg)"
   out="$(mdl_run "$dir" "$cfg")"
-  # The two destinations keep the repository's shape, so a relative link between
-  # two bundled documents resolves in the image unchanged.
   assert_eq_num 0 "$(grep -c 'linking' <<< "$out")" 'a relative link between two bundled documents is clean'
 }
 
@@ -374,8 +290,6 @@ test_sibling_instruction_root_link_is_clean() {
   printf '[skill](../skills/grill-me/SKILL.md)\n' > "$dir/src/reasoning/agent/prompts/doc.md"
   cfg="$(make_cfg)"
   out="$(mdl_run "$dir" "$cfg")"
-  # The two prompt roots and the skill root meet in the image, so a link between
-  # them resolves as a sibling link rather than by source-tree depth.
   assert_eq_num 0 "$(grep -c 'linking' <<< "$out")" 'a link between instruction roots resolves in the image'
 }
 
@@ -386,9 +300,6 @@ test_link_resolves_in_every_context_of_the_file() {
   mkdir -p "$dir/src/reasoning/agent/skills/writing-for-agents"
   printf '# Skill\n' > "$dir/src/reasoning/agent/skills/writing-for-agents/SKILL.md"
   local file="$dir/src/reasoning/agent-runtime/pi/config/agent/AGENTS.md"
-  # The provider config lands at two destinations of different depths. This
-  # relative target reaches the image copy and misses the seeded home, so the
-  # file must be flagged: one context passing is not the rule.
   printf '# Layer\n\n[skills](../../skills/writing-for-agents/SKILL.md)\n' > "$file"
   cfg="$(make_cfg)"
   out="$(mdl_run "$dir" "$cfg")"
@@ -414,9 +325,6 @@ test_provider_config_root_resolves_in_the_image() {
   assert_eq_num 0 "$(grep -c 'linking' <<< "$out")" 'the image path passes from the provider config root'
 }
 
-# provision_root NAME -- a fixture root with a prompt in a shipped module root
-# and a file in the provider config template, which is a second declared image
-# destination.
 provision_root() {
   local name="$1"
   local dir="$FIXTURE_DIR/$name"
@@ -429,9 +337,6 @@ provision_root() {
 test_link_between_two_instruction_roots_is_clean() {
   local dir cfg out
   dir="$(provision_root two_roots)"
-  # One declared image destination linked from another. No surface fences off
-  # a sibling any more: both are roots the manifest declares, and the reader in
-  # either one holds the image.
   printf '# Doc\n' > "$dir/workflow/coding-agent/prompts/doc.md"
   printf '[tpl](/opt/workflow/agent/config/agent/template.md)\n' >> "$dir/workflow/coding-agent/prompts/doc.md"
   cfg="$(make_cfg)"
@@ -444,15 +349,11 @@ test_repository_link_from_an_instruction_root_is_flagged() {
   dir="$(shipped_root repository_link)"
   mkdir -p "$dir/devlog"
   printf '# Roadmap\n' > "$dir/devlog/roadmap.md"
-  # The file exists in the repository, and the prompt's reader holds the working
-  # tree, but the document is read at its image path, where the target is absent:
-  # the record is named rather than linked.
   printf '[roadmap](../../../devlog/roadmap.md)\n' > "$dir/workflow/coding-agent/prompts/doc.md"
   cfg="$(make_cfg)"
   out="$(mdl_run "$dir" "$cfg")"
   assert_contains "$out" 'outside-context-root' 'a repository-only target is flagged from an instruction root'
 }
-
 
 run_test test_existing_target_is_clean
 run_test test_directory_target_is_clean
@@ -479,9 +380,6 @@ run_test test_provider_config_root_resolves_in_the_image
 run_test test_link_resolves_in_every_context_of_the_file
 run_test test_link_between_two_instruction_roots_is_clean
 run_test test_repository_link_from_an_instruction_root_is_flagged
-
-# The seeded-convention cases. The fixture plants the repository's convention
-# directories, so `work-log` is seeded and `numbering` is not.
 
 test_shipped_document_naming_an_unseeded_convention_is_flagged() {
   local dir cfg out

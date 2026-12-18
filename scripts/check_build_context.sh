@@ -1,11 +1,4 @@
 #!/usr/bin/env bash
-# scripts/check_build_context.sh
-# Holds the build context equal to the inputs the build declares: every
-# manifest source and every Dockerfile COPY source survives `.dockerignore`,
-# and every included path is one of those, a dockerfile, or the ignore file
-# itself. The walk and the comparison live in src/build/build-context.mjs; this
-# script is the gate wrapper.
-#
 # Test seam: BUILD_CONTEXT_SCAN_ROOT points the scan at a fixture root.
 #
 # Exit codes: 0 = clean, 1 = findings or the gate could not run.

@@ -1,54 +1,5 @@
 #!/usr/bin/env bash
 # TEST_DEADLINE: 120
-# tests/test_container_layout.sh
-# Behavioural tests for src/build/container-interface.mjs -- the single reader
-# of the interface manifest -- and the scripts/check_container_layout.sh gate
-# it wraps.
-#
-# Covers the two halves of that gate: the container rows against what implements
-# them (the provider dockerfiles, the entrypoint's provisioning template and the
-# provider settings record), and each instruction surface's folder set against
-# the one the images and the provisioning derive.
-#
-#   a conforming tree                        --  rc 0
-#   a manifest row no COPY line carries      --  rc 1; the row is named
-#   a COPY line no manifest row carries      --  rc 1; the line is named
-#   an ENV line no manifest row carries      --  rc 1; the line is named
-#   a template the entrypoint disagrees with --  rc 1; both values are named
-#   a missing manifest                       --  rc 1 (fails closed)
-#   no provider dockerfile                   --  rc 1 (fails closed)
-#   a missing settings record                --  rc 1 (a finding, not agreement)
-#   a cell source no image sends there       --  rc 1; the source is named
-#   a destination no cell declares           --  rc 1; the destination is named
-#   a copied folder declared as `none`       --  rc 1; the copy is named
-#   an /opt path outside the settings roots  --  rc 1; the record is named
-#   a $AGENT_HOME cell with no provision row --  rc 1; the home is named
-#   one source landing in two places         --  rc 1; both are named
-#   two cells claiming one folder            --  rc 1; the other cell is named
-#   a `none` cell naming an image path       --  rc 1; the path is named
-#   a project-tree cell the record names   --  rc 0
-#   a project-tree cell the record omits    --  rc 1; the record and the path are
-#                                                named
-#   a project-tree cell named elsewhere      --  rc 1; the declared path is named
-#   a project-tree cell naming no provider   --  rc 1; the cell is named
-#   a project-tree cell for a copied folder  --  rc 1; the copy is named
-#   a providerless cell naming a provider    --  rc 1; the provider is named
-#   a cell with no loader                    --  rc 1; the field is named
-#   a module root named by a package entry   --  rc 0 (the entry enables it)
-#   a module root with no package entry      --  rc 1; the record is named
-#   two prompt roots holding one file name   --  rc 1; both roots are named
-#   two skill roots holding one skill name   --  rc 1; both roots are named
-#   a cell carrying a retired key             --  a finding, so the key stays gone
-#   a row naming the installed runtime        --  left to its condition, no finding
-#   the `report` CLI                          --  the whole surface, twice, identical
-#   the `pairs` CLI                          --  the image rows and the
-#                                                provisioning row, the latter
-#                                                resolved through AGENT_HOME
-#   the `session` CLI                        --  the declared session paths
-#
-# The fixtures sit under $FIXTURE_DIR, outside the repo tree, and the scan is
-# pointed at them with CONTAINER_INTERFACE_SCAN_ROOT, so the repository's own
-# manifest is never the subject.
 #
 # Run:   bash tests/test_container_layout.sh
 # Exit:  0 = all passed, non-zero = failure count
@@ -65,8 +16,6 @@ GATE="$REPO_ROOT/scripts/check_container_layout.sh"
 MODULE="$REPO_ROOT/src/build/container-interface.mjs"
 MANIFEST_REL="src/build/container-interface.json"
 
-# write_settings ROOT  --  the pi settings record, holding the two /opt roots
-# the gate looks for. Its shape is pi's: a list per root kind.
 write_settings() {
   local root="$1"
   local path="$root/src/reasoning/agent-runtime/pi/config/agent/settings.json"
@@ -80,8 +29,6 @@ write_settings() {
 EOF
 }
 
-# write_provider_dockerfile ROOT NAME LINE...  --  one provider dockerfile
-# holding the given lines, verbatim.
 write_provider_dockerfile() {
   local root="$1" name="$2"
   shift 2
@@ -93,10 +40,6 @@ write_provider_dockerfile() {
   } > "$path"
 }
 
-# write_manifest ROOT  --  a conforming manifest for the tree
-# write_default_tree builds: four image rows, one provision row, one provider's
-# environment, two session rows, and one cell per surface form -- an `/opt` cell,
-# a `$AGENT_HOME` cell, and a `none` cell.
 write_manifest() {
   local root="$1"
   local path="$root/$MANIFEST_REL"
@@ -166,9 +109,6 @@ write_manifest() {
 EOF
 }
 
-# write_compose ROOT NAME ITEM...  --  one provider's compose overlay. Each ITEM
-# is "source=>target", written as the overlay writes it: a `type: bind` item
-# with a source and a target line.
 write_compose() {
   local root="$1" name="$2"
   shift 2
@@ -187,9 +127,6 @@ write_compose() {
   } > "$path"
 }
 
-# write_default_tree ROOT  --  the dockerfile, entrypoint, settings record and
-# manifest that agree, plus the two files the layout check does not read but a
-# repository has.
 write_default_tree() {
   local root="$1"
   write_settings "$root"
@@ -212,8 +149,6 @@ write_default_tree() {
   printf 'PROVISION_TEMPLATE="/opt/workflow/agent/config"\n' > "$root/src/reasoning/entrypoint.sh"
 }
 
-# manifest_edit ROOT SCRIPT  --  runs SCRIPT against the fixture's manifest with
-# node, with the manifest path as argv[1].
 manifest_edit() {
   local root="$1" script="$2"
   node -e "$script" "$root/$MANIFEST_REL"
@@ -233,10 +168,6 @@ run_module() {
   MODULE_OUT=$(node "$MODULE" "$@" 2>&1) || MODULE_RC=$?
 }
 
-# add_project_cell ROOT  --  a cell whose runtime path sits inside the fixture's
-# session project-tree row, which is the form a surface read from the project
-# takes instead of from an image path. The fixture's settings record names the
-# path in its `prompts` key, which is the carrier the gate holds it to.
 add_project_cell() {
   local root="$1"
   manifest_edit "$root" '
@@ -256,8 +187,6 @@ add_project_cell() {
   mkdir -p "$root/.agents/prompts"
 }
 
-# settings_edit ROOT SCRIPT  --  runs SCRIPT against the fixture's pi settings
-# record with node, with `settings` bound and written back at the end.
 settings_edit() {
   local root="$1" script="$2"
   node -e "
@@ -395,8 +324,6 @@ test_none_cell_for_a_copied_folder_flagged() {
   assert_contains "$GATE_OUT" "runtime path 'none' while pi copies" 'the copy is named'
 }
 
-# When: the settings record names the harness roots only through its package entries
-# Then: the gate reads the same roots from them and the tree still passes
 test_roots_from_the_package_entries_alone_pass() {
   local root="$FIXTURE_DIR/packages-only"
   write_default_tree "$root"
@@ -409,8 +336,6 @@ EOF
   assert_rc 0 "$GATE_RC" 'the package entries alone name the roots'
 }
 
-# When: an /opt path sits outside every root the settings record names
-# Then: the gate reports it and names the settings record
 test_opt_path_outside_settings_roots_flagged() {
   local root="$FIXTURE_DIR/notroot"
   write_default_tree "$root"
@@ -574,8 +499,6 @@ test_pairs_cli_emits_both_layers() {
   run_module pairs --root "$root"
   assert_rc 0 "$MODULE_RC" 'the pairs command succeeds'
   assert_contains "$MODULE_OUT" 'image	pi	src/reasoning/agent/prompts/	/opt/workflow/agent/prompts/' 'the image pair is emitted'
-  # The provision row resolves through the provider's AGENT_HOME, so a file
-  # beneath the template has a second destination.
   assert_contains "$MODULE_OUT" 'provision	pi	src/reasoning/agent-runtime/pi/config/	/home/agentuser/.pi/' 'the provision pair is resolved'
 }
 
@@ -684,9 +607,6 @@ test_skill_name_in_two_roots_flagged() {
   assert_contains "$GATE_OUT" "skills: 'check-in' is held by" 'both roots are named'
 }
 
-# When: a cell's runtime path is inside the session's project-tree row, nothing
-# copies it, and the provider's settings record names it
-# Then: the tree passes, because the declaration and the record agree
 test_project_tree_cell_named_by_the_settings_passes() {
   local root="$FIXTURE_DIR/projecttree"
   write_default_tree "$root"
@@ -695,8 +615,6 @@ test_project_tree_cell_named_by_the_settings_passes() {
   assert_rc 0 "$GATE_RC" 'a project-tree cell the settings record names passes'
 }
 
-# When: the cell declares a project-tree surface and the settings record omits it
-# Then: the gate reports it, because the surface is declared and never loaded
 test_project_tree_cell_missing_from_settings_flagged() {
   local root="$FIXTURE_DIR/projecttree-nokey"
   write_default_tree "$root"
@@ -709,9 +627,6 @@ test_project_tree_cell_missing_from_settings_flagged() {
   assert_contains "$GATE_OUT" "names no '/home/agentuser/sandbox/.agents/prompts' in its prompts key" 'the record and the path are named'
 }
 
-# When: the settings record names a different path from the one the cell declares
-# Then: the gate reports both, because the cell names one and the record loads
-#       the other
 test_project_tree_cell_named_at_another_path_flagged() {
   local root="$FIXTURE_DIR/projecttree-elsewhere"
   write_default_tree "$root"
@@ -724,8 +639,6 @@ test_project_tree_cell_named_at_another_path_flagged() {
   assert_contains "$GATE_OUT" "names no '/home/agentuser/sandbox/.agents/prompts'" 'the declared path is named'
 }
 
-# When: a project-tree cell names no provider
-# Then: no settings record can carry it, and the gate says so
 test_project_tree_cell_with_no_provider_flagged() {
   local root="$FIXTURE_DIR/projecttree-noprovider"
   write_default_tree "$root"
@@ -741,8 +654,6 @@ test_project_tree_cell_with_no_provider_flagged() {
   assert_contains "$GATE_OUT" 'names no provider whose settings record reads it' 'the cell is named'
 }
 
-# When: an image row sends a folder a project-tree cell declares
-# Then: the surface has two homes, and the gate names the copy
 test_project_tree_cell_for_a_copied_folder_flagged() {
   local root="$FIXTURE_DIR/projecttree-copied"
   write_default_tree "$root"
@@ -772,10 +683,6 @@ run_test test_destination_no_cell_declares_flagged
 run_test test_none_cell_for_a_copied_folder_flagged
 run_test test_opt_path_outside_settings_roots_flagged
 run_test test_provisioned_cell_without_provision_row_flagged
-# Given: a manifest build row naming a source the tree does not carry
-# When:  the layout gate runs
-# Then:  it fails and names the row and the path
-# Asserts: the build layer cannot declare a context path that does not exist
 test_a_build_row_naming_a_missing_source_fails() {
   local root="$FIXTURE_DIR/buildrow"
   write_default_tree "$root"
@@ -790,10 +697,6 @@ test_a_build_row_naming_a_missing_source_fails() {
   assert_contains "$GATE_OUT" "is not in the tree" 'the missing source is named'
 }
 
-# Given: a manifest build row whose source the tree carries
-# When:  the layout gate runs
-# Then:  the row passes and the gate stays clean
-# Asserts: the check's positive branch, so the negative above is not vacuous
 test_a_build_row_with_a_real_source_passes() {
   local root="$FIXTURE_DIR/buildrow_ok"
   write_default_tree "$root"

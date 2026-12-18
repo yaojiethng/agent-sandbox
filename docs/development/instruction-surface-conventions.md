@@ -165,7 +165,7 @@ A fact held as data is read from the tree, not from prose here:
 
 ## The gates
 
-Gates read the declaration through [`src/build/container-interface.mjs`](../../src/build/container-interface.mjs), which is its only reader. Each script's header states the rule it holds and the document that owns it; `bash scripts/lint.sh` runs them.
+Gates read the declaration through [`src/build/container-interface.mjs`](../../src/build/container-interface.mjs), which is its only reader. `bash scripts/lint.sh` runs them.
 
 | Script | What it reads |
 |---|---|

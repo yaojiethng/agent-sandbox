@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-# scripts/check_repo.sh
-# Repository-level gate. Runs the gates whose verdict depends on world
-# granularity: the whole tree, the manifest, the record layout, another
-# document or git history; a gate that holds one file to a rule by itself
-# stays in scripts/lint.sh.
-#
 # BLOCKING: exits 1 when any gate reports findings or cannot run.
 
 set -uo pipefail

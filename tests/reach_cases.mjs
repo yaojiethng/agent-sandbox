@@ -1,8 +1,3 @@
-// The reach gate's cases, one row per behaviour. A pure row builds an index
-// from literal trees and documents and calls the rule function; a CLI row
-// writes its fixture into the directory the bash runner hands it and spawns
-// `scripts/check_reach.sh`.
-//
 // Usage: node tests/reach_cases.mjs <case-id> <fixture-dir>
 
 import { execFileSync } from "node:child_process";

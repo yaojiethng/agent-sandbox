@@ -1,15 +1,5 @@
 #!/usr/bin/env bash
-# scripts/mutations_run.sh
 # The mutation tier: replays the mutation catalog against the tree.
-#
-# The read-through's bite sweeps (2026-09-24/25) are kept here as a maintained
-# catalog (`tests/mutations/catalog.jsonl`), one row per mutation. Each row
-# names the subject file, the old text to replace (first occurrence, exact
-# bytes, multi-line safe), and the replacement. The runner applies each
-# mutation to the subject, checks the mutation is real (mutant differs, and the
-# mutant still parses in the subject's own language: `bash -n` for a script,
-# `node --check` for a module), runs the subject's own test files, and records
-# the verdict.
 #
 # Verdicts:
 #   PROVEN   - the mutation bit: a targeted test failed against the mutant.
@@ -74,9 +64,6 @@ restore_mutant() {
 }
 trap restore_mutant EXIT INT TERM
 
-# The subject-to-tests lookup. The test-file naming rule in the `testing`
-# skill ("the file is named for its subject") is the source: each test file
-# is named for the subject it covers. Where a subject has more than one suite, list them all.
 declare -A SUBJECT_TESTS=(
   [scripts/agent-sandbox.sh]="test_agent_cli_dispatch.sh test_resolution_contract.sh"
   [scripts/build.sh]="test_build_context.sh"

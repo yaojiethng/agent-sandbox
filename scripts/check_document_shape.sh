@@ -1,24 +1,8 @@
 #!/usr/bin/env bash
-# scripts/check_document_shape.sh
-# The instruction-frontmatter gate: every prompt, skill and policy block parses;
-# a skill's `disable-model-invocation` is a boolean; every shipping document
-# declares its reader. The principle body shape is a convention, not this gate's
-# subject.
-#
-# The checks share one file set, one walk and one parser, so they share one
-# gate. Enforced documents are `.agents/skills/instruction-authoring/references/`
-# `skill-conventions.md` `## Frontmatter`, its `prompt-conventions.md`
-# `## Frontmatter`, `.agents/skills/project-documentation/SKILL.md`
-# `## How a document opens`, and the decision in docs/adr/principle_skill_shape.md.
-# The scanner is scripts/lint/document-shape.mjs.
-#
 # A prompt whose frontmatter does not parse is dropped by pi at load time with no
 # message in the session, so it simply never appears in the command list. That is
 # why the parse is a gate rather than an authoring rule alone.
 #
-# Scope: the instruction roots a manifest cell declares, the project's own
-# `.agents/` trees, and the policy files. Every set is derived, so a new surface,
-# a new policy file or a new principle enters with no second edit.
 #
 # Test seams: DOCUMENT_SHAPE_SCAN_ROOT points the tree scan at a fixture,
 # DOCUMENT_SHAPE_MANIFEST_ROOT points the declaration read elsewhere, and

@@ -1,19 +1,4 @@
 #!/usr/bin/env bash
-# scripts/check_record_names.sh
-# Exploration-record name gate over the live discussions folder, and over any
-# file named on the command line.
-#
-# Enforces the work-log convention's name for an exploration record:
-# YYYYMMDD-{type}-{status}-{description}.md. The handover record carries a
-# per-day index and this one does not, and a discussion record that copies the
-# index starts a second sequence under one date. The scanner is
-# scripts/lint/record-name.mjs.
-#
-# Scope: the default scan reads devlog/discussions/. Every live record is held
-# to the shape: no date exempts one. A file
-# named on the command line is the on-demand audit mode, and `--staged`
-# enforces the records staged for commit.
-#
 # Test seam: RECORD_NAME_SCAN_ROOT points the scan at a fixture root.
 #
 # Exit codes: 0 = no findings, 1 = findings or the gate could not run. The

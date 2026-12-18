@@ -1,7 +1,3 @@
-// scripts/lint/vocabulary.mjs
-// The vocabulary scanner: the shipping instruction surfaces against the
-// reserved vocabulary. The gate wrapper is scripts/check_vocabulary.sh.
-//
 // Usage: node vocabulary.mjs [--root DIR]
 
 import { readFileSync, readdirSync, statSync } from "node:fs";

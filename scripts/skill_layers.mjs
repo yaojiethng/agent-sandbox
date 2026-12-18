@@ -1,19 +1,4 @@
 #!/usr/bin/env node
-// scripts/skill_layers.mjs
-//
-// The skill layers and the primitives every reader of them shares.
-//
-// `LAYERS` is the one declaration of which directory is a layer, in what
-// precedence. A layer's image path is not restated
-// here: `layerRoots` reads it from the container manifest's image and provision
-// rows, which own every destination, so a moved destination moves the graph with
-// it; a shipped layer no row reaches is reported rather than skipped.
-//
-// The primitives are the ones four callers used to carry a copy of each: pi's
-// no-recurse discovery rule, the Markdown link grammar, the containment test,
-// which layer owns a path, the file walk, and the resolution of pi's own package
-// entry.
-//
 // Usage:
 //   node scripts/skill_layers.mjs [--list] [--root DIR]
 //
@@ -40,7 +25,6 @@ export function inside(path, root) {
   return rel === "" || (rel !== ".." && !rel.startsWith(`..${sep}`) && !rel.startsWith(sep));
 }
 
-// layerOf -- the layer whose source directory holds a path, or null.
 export function layerOf(path, root) {
   for (const layer of LAYERS) {
     if (inside(path, resolve(root, layer.source))) return layer;
@@ -64,7 +48,6 @@ function entriesOf(dir) {
   }
 }
 
-// discoverSkillDirs -- pi's no-recurse rule: a directory holding SKILL.md is a
 // skill root, and discovery stops there.
 export function discoverSkillDirs(dir, out = []) {
   if (!isDirectory(dir)) return out;
@@ -145,7 +128,6 @@ export function piModuleEntry() {
   }
   throw new Error("pi's package could not be resolved; set PI_PACKAGE_DIR");
 }
-
 
 function main(args) {
   let root = process.cwd();
