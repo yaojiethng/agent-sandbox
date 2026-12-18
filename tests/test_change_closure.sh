@@ -149,6 +149,26 @@ test_an_untracked_file_is_an_added_change() {
   assert_eq "$out" "added" "an untracked file joins the change set as added"
 }
 
+test_a_url_in_a_code_span_is_not_a_repository_path() {
+  local out
+  out="$(run_closure \
+    '{"a.md":"see `https://e.test/docs/guide.md`","https:/e.test/docs/guide.md":"# guide"}' \
+    '{"a.md":"see `https://e.test/docs/guide.md`","https:/e.test/docs/guide.md":"# guide\n\nmore"}' \
+    '[{"path":"https:/e.test/docs/guide.md","status":"modified"}]' \
+    change)"
+  assert_eq "$out" "https:/e.test/docs/guide.md" "a URL inside a code span names no repository path"
+}
+
+test_a_code_span_token_drops_trailing_punctuation() {
+  local out
+  out="$(run_closure \
+    '{"a.md":"see `docs/guide.md,` for more","docs/guide.md":"# guide"}' \
+    '{"a.md":"see `docs/guide.md,` for more","docs/guide.md":"# guide\n\nmore"}' \
+    '[{"path":"docs/guide.md","status":"modified"}]' \
+    change)"
+  assert_eq "$out" $'a.md\ndocs/guide.md' "a code-span path written with punctuation beside it still reaches the closure"
+}
+
 run_test test_a_fenced_mention_is_outside_the_closure
 run_test test_an_untracked_file_is_an_added_change
 run_test test_a_relative_link_in_a_subdirectory_reaches_the_closure
@@ -159,5 +179,7 @@ run_test test_ref_a_changed_path_is_in_the_closure
 run_test test_deleted_path_is_in_the_closure_and_out_of_the_evaluation_set
 run_test test_the_closure_is_not_the_whole_tree
 run_test test_a_backticked_mention_is_in_the_closure
+run_test test_a_url_in_a_code_span_is_not_a_repository_path
+run_test test_a_code_span_token_drops_trailing_punctuation
 
 test_done "change closure"

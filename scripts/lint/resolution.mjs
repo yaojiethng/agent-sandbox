@@ -4,28 +4,9 @@ import { dirname, resolve } from "node:path";
 import { context_of_file } from "../../src/build/placements.mjs";
 import { document } from "./markdown.mjs";
 import { has_path } from "./index.mjs";
+import { path_token, references_of } from "./references.mjs";
 
-const EXTERNAL = /^(https?:|mailto:|tel:|data:)/;
 const CONVENTION = /\.agents\/skills\/([a-z0-9][a-z0-9-]*)\//g;
-const MENTION_INVOCATION = /`([a-z0-9][a-z0-9-]{2,})`\s+skill\b|skill\s+`([a-z0-9][a-z0-9-]{2,})`/g;
-
-export function parse_links(text) {
-  const out = [];
-  for (const { line, number } of document(text).lines) {
-    for (const match of line.matchAll(/\]\(([^)\s]+)\)/g)) {
-      const target = match[1].replace(/^</, "").replace(/>$/, "");
-      if (EXTERNAL.test(target)) continue;
-      const hashAt = target.indexOf("#");
-      out.push({
-        line: number,
-        target,
-        path: hashAt === -1 ? target : target.slice(0, hashAt),
-        fragment: hashAt === -1 ? "" : target.slice(hashAt + 1),
-      });
-    }
-  }
-  return out;
-}
 
 export function finding(file, line, name, detail, target = "", failed = []) {
   return { file, line, target, name, failed, detail: file + ":" + line + ": " + name + ": " + detail };
@@ -71,30 +52,23 @@ export function check_mentions(file, text, sets) {
   const add = (line, name, detail) => findings.push(finding(file, line, name, detail));
   const in_zone = (token) => sets.zones.some((zone) => token.startsWith(zone));
   const declared = (token) => sets.roots.some((root_) => token.startsWith(root_) || root_.startsWith(token));
-  const doc = document(text);
-  for (const { line, number } of doc.lines) {
-    for (const match of line.matchAll(MENTION_INVOCATION)) {
-      const name = match[1] || match[2];
-      if (!sets.skillNames.has(name)) {
-        add(number, "absent-skill", "names `" + name + "` as a skill, and no `*/SKILL.md` in the tree provides it");
-      }
+  const refs = references_of(text);
+  for (const { name, line } of refs.invocations) {
+    if (!sets.skillNames.has(name)) {
+      add(line, "absent-skill", "names `" + name + "` as a skill, and no `*/SKILL.md` in the tree provides it");
     }
   }
-  for (const { text: span, line: number } of doc.spans) {
-    const token = span.trim().split(/\s+/)[0];
+  for (const { text: raw, line } of refs.tokens) {
+    const token = path_token(raw);
     if (token.length < 2 || !(token.startsWith("/") || token.startsWith("$AGENT_HOME/"))) continue;
     if (/^\/[a-z0-9][a-z0-9-]*$/.test(token)) continue;
     if (!in_zone(token)) continue;
     if (!declared(token)) {
-      add(number, "undeclared-root", "names '" + token + "', inside a zone the manifest declares and under no root it names");
+      add(line, "undeclared-root", "names '" + token + "', inside a zone the manifest declares and under no root it names");
     }
   }
   return findings;
 }
-
-
-
-
 
 function resolve_in_index(ix, context, path) {
   const target = path.startsWith("/") ? path : resolve(dirname(context.file), path);
@@ -117,7 +91,7 @@ export function check_file_index(ix, file, text, contexts) {
     );
   }
   const anchors = (path) => ix.anchors.get(path) || [];
-  for (const link of parse_links(text)) {
+  for (const link of references_of(text).links) {
     if (link.path === "") {
       if (link.fragment !== "" && !anchors(file).includes(link.fragment)) {
         findings.push(link_finding(file, link, "missing-fragment", contexts, []));

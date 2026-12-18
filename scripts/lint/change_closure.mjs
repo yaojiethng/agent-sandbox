@@ -1,26 +1,18 @@
 import { posix } from "node:path";
 
-import { document } from "./markdown.mjs";
-import { parse_links } from "./resolution.mjs";
-
-function normalize_ref(raw, base) {
-  const path = raw.split("#")[0];
-  const joined = base === undefined ? path : posix.join(base, path);
-  return posix.normalize(joined).replace(/^\.\//, "");
-}
+import { normalize_ref, path_token, references_of } from "./references.mjs";
 
 export function referenced_paths(file, text) {
   const out = new Set();
-  const add_relative = (raw) => out.add(normalize_ref(raw, posix.dirname(file)));
-  const add_repo_path = (raw) => out.add(normalize_ref(raw));
-  for (const link of parse_links(text)) {
-    if (link.path) add_relative(link.path);
+  const refs = references_of(text);
+  for (const link of refs.links) {
+    if (link.path) out.add(normalize_ref(link.path, posix.dirname(file)));
   }
-  for (const { text: span } of document(text).spans) {
-    const token = span.trim().split(/\s+/)[0];
+  for (const { text: raw } of refs.tokens) {
+    const token = path_token(raw);
     if (!token.includes("/") || token.startsWith("/") || token.startsWith("$")) continue;
-    if (token.startsWith("./") || token.startsWith("../")) add_relative(token);
-    else add_repo_path(token);
+    if (token.startsWith("./") || token.startsWith("../")) out.add(normalize_ref(token, posix.dirname(file)));
+    else out.add(normalize_ref(token));
   }
   return out;
 }
