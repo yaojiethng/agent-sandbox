@@ -1,6 +1,6 @@
 # The reach findings
 
-The finding set the model closes over. Each row names the rule, the fixture that decides it, and the mutation id that proves the fixture bites: `scripts/check_reach.sh` holds this table to the finding names the gate emits, requires every cell, and requires every mutation id to exist in `tests/mutations/catalog.jsonl`.
+The finding set the model closes over. Each row names the rule, the fixture that decides it, and the mutation id that proves the fixture bites: `scripts/check_reach.sh` requires every cell, requires every mutation id to exist in `tests/mutations/catalog.jsonl`, and holds the taxonomy's rendered table equal to this one.
 
 <!-- BEGIN GENERATED: reach-findings -->
 | Finding | Rule | Fixture | Mutation |

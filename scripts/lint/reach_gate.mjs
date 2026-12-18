@@ -22,19 +22,6 @@ const CATALOG_REL = "tests/mutations/catalog.jsonl";
 const FINDINGS_BEGIN = "<!-- BEGIN GENERATED: reach-findings -->";
 const FINDINGS_END = "<!-- END GENERATED: reach-findings -->";
 
-// FINDING_NAMES -- every finding name the gate emits. `check_model` holds this set equal
-// to the source's declared set, so a name added here without a row, or a row
-// added without a name, is a finding.
-export const FINDING_NAMES = [
-  "absent-skill",
-  "missing-fragment",
-  "missing-target",
-  "outside-context-root",
-  "route",
-  "undeclared-root",
-  "unseeded-convention",
-];
-
 function block_of(text, begin, end) {
   const start = text.indexOf(begin);
   if (start < 0) return undefined;
@@ -44,7 +31,7 @@ function block_of(text, begin, end) {
   return text.slice(from, stop).replace(/^\n/, "").replace(/\n+$/, "");
 }
 
-export function finding_rows(text) {
+function finding_rows(text) {
   const rows = [];
   for (const line of text.split("\n")) {
     const trimmed = line.trim();
@@ -60,7 +47,7 @@ export function finding_rows(text) {
   return rows;
 }
 
-export function render_findings(rows) {
+function render_findings(rows) {
   const lines = ["| Finding | Rule | Fixture | Mutation |", "|---|---|---|---|"];
   for (const row of rows) {
     lines.push("| `" + row.name + "` | " + row.rule + " | " + row.fixture + " | `" + row.mutation + "` |");
@@ -81,7 +68,7 @@ function catalog_ids(text) {
   return ids;
 }
 
-export function check_model({ names: source, catalog, taxonomy, labels }) {
+function check_model({ names: source, catalog, taxonomy, labels }) {
   const where = labels.names;
   const catalog_label = labels.catalog;
   const taxonomy_label = labels.taxonomy;
@@ -93,13 +80,6 @@ export function check_model({ names: source, catalog, taxonomy, labels }) {
   if (rows.length === 0) {
     add(where, "declares no finding row inside its generated block");
     return { findings, names: 0 };
-  }
-  const declared = rows.map((row) => row.name);
-  for (const name of FINDING_NAMES) {
-    if (!declared.includes(name)) add(where, "the gate emits `" + name + "` and no row declares it");
-  }
-  for (const name of declared) {
-    if (!FINDING_NAMES.includes(name)) add(where, "declares `" + name + "`, which the gate never emits");
   }
   const ids = catalog_ids(catalog);
   for (const row of rows) {

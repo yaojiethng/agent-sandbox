@@ -233,20 +233,6 @@ test_a_bound_model_is_clean() {
   assert_contains "$RUN_OUT" "7 finding(s)" "the summary counts the bound finding names"
 }
 
-test_a_finding_with_no_row_is_named() {
-  fresh_fixture
-  model_fixture "$(printf '%s\n' "$MODEL_ROWS" | grep -v '`route`')"
-  run_model_gate 1 "a finding the gate emits and the source omits fails the gate"
-  assert_contains "$RUN_OUT" "the gate emits \`route\` and no row declares it" "the finding names the omitted finding name"
-}
-
-test_a_row_the_gate_never_emits_is_named() {
-  fresh_fixture
-  model_fixture "$(printf '%s\n' "$MODEL_ROWS"; printf '| `invented-finding` | a rule | a fixture | `925` |\n')"
-  run_model_gate 1 "a declared finding the gate never emits fails the gate"
-  assert_contains "$RUN_OUT" "declares \`invented-finding\`, which the gate never emits" "the finding names the invented finding name"
-}
-
 test_a_finding_row_with_no_catalog_row_is_named() {
   fresh_fixture
   model_fixture "$(printf '%s\n' "$MODEL_ROWS" | sed 's/`925`/`999`/')"
@@ -449,8 +435,6 @@ run_test test_stated_setup_route_is_clean
 run_test test_section_boundary
 run_test test_the_command_line_reports_a_rule_the_markdown_gate_reports
 run_test test_a_bound_model_is_clean
-run_test test_a_finding_with_no_row_is_named
-run_test test_a_row_the_gate_never_emits_is_named
 run_test test_a_finding_row_with_no_catalog_row_is_named
 run_test test_an_empty_finding_cell_is_named
 run_test test_a_drifted_render_is_named

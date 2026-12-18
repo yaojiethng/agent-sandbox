@@ -1,6 +1,6 @@
 # Instruction Surface Declaration
 
-**Current:** 2026-12-03
+**Current:** 2026-12-17
 
 ## Requirements
 
@@ -9,8 +9,24 @@
 | R1 | A reference resolves in every context its reader holds | a file's reach is a set of contexts, and the quantifier is every, not some (2026-11-28) |
 | R2 | Contexts have one derivation | `placements_of_manifest` projects the manifest and `context_of_file` maps a file; no second projection exists (2026-11-28) |
 | R3 | One rule set serves every entry point | the Markdown gate's adapter and the command line run one function, so no rule can join one entry alone (2026-12-03) |
-| R4 | The finding set is closed and every finding is bitten | the emitted findings equal the declared findings, and each finding names a fixture and a mutation row that returns PROVEN (2026-12-03) |
+| R4 | Every finding row is bound | each finding row names a fixture and a mutation id the catalog carries, and the taxonomy renders the table (2026-12-17) |
 | R5 | A model has one source and the document renders it | `tests/model/reach/` states the model, `## Reach` renders its finding table, and a gate holds the render equal (2026-12-03) |
+
+## 2026-12-17 -- The finding set has one carrier, the findings table
+
+**Decision:** `tests/model/reach/findings.md` is the only carrier of the finding names. `FINDING_NAMES` in `scripts/lint/reach_gate.mjs` is deleted, so `check_model` no longer holds a code-side list equal to the table; the rows it parses are the set. The render check stays: `documentation_taxonomy.md` `## Reach` must equal `render_findings(rows)`, which is the drift check for the generated block, and each row's mutation id must resolve in `tests/mutations/catalog.jsonl`.
+
+**Evidence:** `FINDING_NAMES` was a hand-written copy of the table's `Finding` column and was not compared to the emit sites either, so a new emitted name passed the gate until someone edited both lists; the two tests that bound the lists asserted only the comparison's own message. The render check is the repository's generated-block pattern (same as `surface_table`), which no other check replaces.
+
+**Rejected alternatives:**
+
+- *Derive `FINDING_NAMES` from the rows* - intent. The list is the only consumer's input; deriving it in `reach_gate.mjs` from the same text it checks adds a step and no check.
+- *Scan the emit sites for the literal names* - execution. A source-text scan of `resolution.mjs` and `agreement.mjs` is a second parser for a fact the row already states, and the tables are bound to mutations that fail when a rule is wrong.
+- *Drop the taxonomy render check* - execution. Without it a hand edit of the rendered block drifts from the source with nothing reporting it.
+
+**Edge cases / drivers:** a fixture root that carries no model source still skips the model check; the `model` finding name `check_model` itself emits was never in the table, and is not a rule finding.
+
+**Reason superseded by 2026-12-17:** the 2026-12-03 entry made the finding set closed by a code-side list equal to the table; that list was a second carrier and its check compared two hand-written lists, not the emitted names.
 
 ## 2026-12-03 -- The reach model has a source, and every gate binds to it
 
