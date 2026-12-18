@@ -288,6 +288,16 @@ Object.assign(CASES, {
     expect_run(gate(["--root", root, "--scope", "change", "--base", "HEAD"]), 1, "/opt/elsewhere/data/");
     return "change scope drops the route finding until the manifest or taxonomy changes";
   },
+  closed_record_citing_an_active_status_is_exempt: (root) => {
+    write_fixture(root, {
+      files: {
+        "src/build/record-layout.json": JSON.stringify({ recordTrees: ["devlog/handovers/"] }),
+        "devlog/handovers/20260101-01-report.md": "---\nstatus: Closed\n---\n\nThe body quoted:\n\nstatus: Active\n\n[gone](nope.md)\n",
+      },
+    });
+    expect_run(gate(["--root", root]), 0);
+    return "a closed record whose prose names status: Active is exempt";
+  },
   change_scope_model: (root) => {
     const f = write_fixture(root, { files: { "src/libs/notes.md": "# notes\n" } });
     append(root, TAXONOMY_REL, rendered_block(MODEL_ROWS.replace("the routes and the mounts disagree", "the routes agree")));

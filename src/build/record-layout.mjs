@@ -75,8 +75,19 @@ function git_time(root, file) {
 }
 
 function frontmatter(text) {
-  const match = /^---\n([\s\S]*?)\n---/.exec(text);
+  const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
   return match ? match[1] : "";
+}
+
+function is_active_record(text) {
+  return /^status:\s*Active\s*$/m.test(frontmatter(text));
+}
+
+export function record_exempt(layout, file, text) {
+  const archives = Array.isArray(layout.recordArchives) ? layout.recordArchives : record_archives(layout);
+  if (archives.some((tree) => file.startsWith(tree))) return true;
+  if (!record_trees(layout).some((tree) => file.startsWith(tree))) return false;
+  return !is_active_record(text);
 }
 
 function field(block, name) {

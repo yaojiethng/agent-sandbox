@@ -23,7 +23,9 @@
 // home: neither list is repeated here, and neither uses a per-file disable
 // comment (the `doc-maintenance` skill's `### The lint rule set`).
 
+import { readFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
+import { record_exempt } from "../../src/build/record-layout.mjs";
 
 export default [
   {
@@ -41,11 +43,16 @@ export default [
       const enforced = (process.env.DOC_WRAP_ENFORCE ?? "")
         .split(",")
         .filter((entry) => entry.length > 0);
-      const trees = Array.isArray(opts.recordTrees) ? opts.recordTrees : [];
       // markdownlint hands the rule the absolute path it resolved the glob to, so a
       // tree test compares against the path relative to the working directory.
       const fn = relative(process.cwd(), resolve(String(params.name || ""))).replace(/\\/g, "/");
-      if (trees.some((root) => fn.startsWith(root))) {
+      let file_text;
+      try {
+        file_text = readFileSync(resolve(String(params.name)), "utf8");
+      } catch {
+        return;
+      }
+      if (record_exempt(opts, fn, file_text)) {
         return;
       }
       if (legacy.some((pattern) => fn.endsWith(pattern)) && !enforced.includes(fn)) {

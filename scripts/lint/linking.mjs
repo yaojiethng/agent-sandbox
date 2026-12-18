@@ -5,17 +5,7 @@ import { relative, resolve } from "node:path";
 
 import { check_file_index_rules } from "./resolution.mjs";
 import { repo_index } from "./index.mjs";
-
-function is_active_record(file) {
-  let text;
-  try {
-    text = readFileSync(resolve(file), "utf8");
-  } catch {
-    return false;
-  }
-  const block = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
-  return Boolean(block && /^status:\s*Active\s*$/m.test(block[1]));
-}
+import { record_exempt } from "../../src/build/record-layout.mjs";
 
 export default [
   {
@@ -23,15 +13,15 @@ export default [
     description: "A link resolves in every context its file is read in",
     tags: ["links"],
     function: function rule(params, onError) {
-      const recordTrees = params.config.recordTrees ?? [];
-      const recordArchives = params.config.recordArchives ?? [];
       const root = resolve(process.cwd());
       const name = relative(root, resolve(params.name)).replace(/\\/g, "/");
-      const inRecordTree = recordTrees.some((root) => name.startsWith(root));
-      const inArchive = recordArchives.some((root) => name.startsWith(root));
-      if (inRecordTree && (inArchive || !is_active_record(params.name))) {
+      let file_text;
+      try {
+        file_text = readFileSync(resolve(params.name), "utf8");
+      } catch {
         return;
       }
+      if (record_exempt(params.config, name, file_text)) return;
       const text = params.lines.join("\n");
       const ix = repo_index(root);
       for (const finding of check_file_index_rules(ix, name, text)) {

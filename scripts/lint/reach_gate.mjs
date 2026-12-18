@@ -15,6 +15,7 @@ import { tree as fs_tree } from "./tree.mjs";
 import { changes as git_changes, tree_at } from "./git_tree.mjs";
 import { reach_closure } from "./change_closure.mjs";
 import { load_manifest_text, MANIFEST_REL } from "../../src/build/container-interface.mjs";
+import { record_exempt } from "../../src/build/record-layout.mjs";
 
 const MODEL_DIR_REL = "tests/model/reach";
 const FINDINGS_REL = MODEL_DIR_REL + "/findings.md";
@@ -165,12 +166,8 @@ function main(argv) {
   const ix = index(snap, root);
 
   const routes = check_routes_index(ix);
-  const { recordTrees = [], recordArchives = [] } = layout_of(fsTree);
-  const skip = (file) => {
-    if (recordArchives.some((tree) => file.startsWith(tree))) return true;
-    if (!recordTrees.some((tree) => file.startsWith(tree))) return false;
-    return !/^status:\s*Active\s*$/m.test(ix.files.get(file) || "");
-  };
+  const layout = layout_of(fsTree);
+  const skip = (file) => record_exempt(layout, file, ix.files.get(file) || "");
   const markdown = (paths) => [...paths].filter((path) => path.endsWith(".md"));
   const corpus = closure === null ? [...ix.files.keys()] : markdown(closure);
   const links = check_root_index(ix, corpus, skip);
