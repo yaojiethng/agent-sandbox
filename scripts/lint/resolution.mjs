@@ -121,18 +121,9 @@ export function placements_of(root) {
   return placements(root);
 }
 
-function dirs_of(snapshot) {
-  const dirs = new Set(snapshot.dirs || []);
-  for (const path of snapshot.paths) {
-    const parts = path.split("/");
-    for (let i = 1; i < parts.length; i += 1) dirs.add(parts.slice(0, i).join("/"));
-  }
-  return [...dirs].sort();
-}
-
 export function index(snapshot, root, seeded) {
   const prefix = String(root).replace(/\/+$/, "") + "/";
-  const dirs = dirs_of(snapshot);
+  const dirs = snapshot.dirs || [];
   const paths = new Set(snapshot.paths);
   for (const dir of dirs) {
     paths.add(dir);
