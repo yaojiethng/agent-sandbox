@@ -174,4 +174,4 @@ Gates read the declaration through [`src/build/container-interface.mjs`](../../s
 | [`scripts/check_vocabulary.sh`](../../scripts/check_vocabulary.sh) | the shipping instruction surfaces against the reserved vocabulary, derived from the manifest rather than a hand list |
 | [`scripts/check_surface_table.sh`](../../scripts/check_surface_table.sh) | the generated mapping inside the reference document's marked block, and a table row naming a declared source outside it |
 | [`scripts/check_reach.sh`](../../scripts/check_reach.sh) | a link resolving in every context its file is read in, a skill invocation naming a skill the tree provides, an absolute mention inside a built zone naming a declared root, and the manifest's mount rows against `documentation_taxonomy.md` `## Reach` |
-| [`scripts/lint/linking.mjs`](../../scripts/lint/linking.mjs) | the Markdown gate's adapter over `scripts/lint/reach_gate.mjs` |
+| [`scripts/lint/linking.mjs`](../../scripts/lint/linking.mjs) | the Markdown gate's adapter over `scripts/lint/resolution.mjs`, the same rule set `scripts/check_reach.sh` runs |

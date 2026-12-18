@@ -83,7 +83,7 @@
 - *Require `leitwort`, `intent` and `mechanism` now.* **Execution failure**: the corpus does not carry them uniformly; the field row makes them required.
 - *Gate the frontmatter but leave the body as it was.* **Neither**: the machine contract is the part with a parser, and the body rule is what the operator asked to trim.
 
-**Edge cases / drivers:** The gate is provider-only, matching the principle definition in the terminology registry; a project `principle-` skill is outside the corpus. The body can drift with no mechanical check, and the review and the exemplar carry it; that is the accepted cost. The conditional fields are checked for presence and type only, because the operator's value lives in the admission record. The gate rename keeps the document gate's name, `check_document_shape.sh`, because the frontmatter is still a shape, and its header states which one.
+**Edge cases / drivers:** The gate is provider-only, matching the principle definition in the terminology registry; a project `principle-` skill is outside the corpus. The body can drift with no mechanical check, and the review and the exemplar carry it; that is the accepted cost. The conditional fields are checked for presence and type only, because the operator's value lives in the admission record. The gate rename keeps the document gate's name, `check_document_shape.sh`, because the frontmatter is still a shape.
 
 ## 2026-11-16 -- The principle body gives its parts roles, not fixed labels
 
