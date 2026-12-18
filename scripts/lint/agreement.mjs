@@ -19,12 +19,12 @@ function reach_section(taxonomy) {
   return next < 0 ? rest : rest.slice(0, next);
 }
 
- export function check_routes_index(ix, texts = {}) {
+export function check_routes_index(ix) {
   const findings = [];
   const add = (subject, message) => findings.push({ file: subject, line: 0, target: subject, name: "route", failed: [], detail: subject + ": " + message });
-  const manifest = texts.manifest === undefined ? ix.manifest : texts.manifest;
+  const manifest = ix.manifest;
   if (!manifest) throw new Error("agreement: cannot read the manifest: the snapshot carries none");
-  const taxonomy = texts.taxonomy === undefined ? ix.files.get(TAXONOMY_REL) : texts.taxonomy;
+  const taxonomy = ix.files.get(TAXONOMY_REL);
   if (taxonomy === undefined) throw new Error("agreement: cannot read " + TAXONOMY_REL + ": the snapshot carries none");
   const section = reach_section(taxonomy);
   if (section === undefined) throw new Error("agreement: " + TAXONOMY_REL + " has no `## Reach` section");

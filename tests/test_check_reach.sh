@@ -414,6 +414,18 @@ test_a_manifest_override_reaches_routes_and_placements() {
   assert_contains "$RUN_OUT" "3 placement(s)" "the summary counts the override manifest's placements, not the in-root manifest's"
 }
 
+test_an_override_taxonomy_is_the_document_the_rules_read() {
+  fresh_fixture
+  mkdir -p "$FIXTURE_ROOT_DIR/src/libs" "$FIXTURE_ROOT_DIR/devlog"
+  FOLDER="devlog/"
+  write_manifest "/opt/sandbox/lib/"
+  write_taxonomy "/opt/sandbox/"
+  local override="$FIXTURE_DIR/override-tax.md"
+  sed 's/^| the image, as a module payload/| the image, as a module payload [x](absent-target.md)/' "$TAXONOMY" > "$override"
+  assert_run 1 "$GATE --manifest $MANIFEST --taxonomy $override --root $FIXTURE_ROOT_DIR" "an override taxonomy's link is checked through the index"
+  assert_contains "$RUN_OUT" "missing-target" "the override taxonomy's broken link is reported"
+}
+
 test_a_root_with_no_manifest_does_not_borrow_one() {
   local out
   mkdir -p "$FIXTURE_DIR/empty-root"
@@ -450,6 +462,7 @@ run_test test_an_unknown_scope_is_refused
 run_test test_the_index_computes_seeded_from_directories
 run_test test_check_file_index_rules_reads_seeded_from_the_index
 run_test test_a_manifest_override_reaches_routes_and_placements
+run_test test_an_override_taxonomy_is_the_document_the_rules_read
 run_test test_a_root_with_no_manifest_does_not_borrow_one
 
 test_done "reach gate"

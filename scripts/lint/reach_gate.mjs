@@ -14,8 +14,10 @@ import { snapshot } from "./snapshot.mjs";
 import { tree as fs_tree } from "./tree.mjs";
 import { changes as git_changes, tree_at } from "./git_tree.mjs";
 import { reach_closure } from "./change_closure.mjs";
+import { load_manifest_text } from "../../src/build/container-interface.mjs";
 
 const MODEL_DIR_REL = "tests/model/reach";
+const FINDINGS_REL = MODEL_DIR_REL + "/findings.md";
 const CATALOG_REL = "tests/mutations/catalog.jsonl";
 const FINDINGS_BEGIN = "<!-- BEGIN GENERATED: reach-findings -->";
 const FINDINGS_END = "<!-- END GENERATED: reach-findings -->";
@@ -79,12 +81,10 @@ function catalog_ids(text) {
   return ids;
 }
 
-export function check_model(model) {
-  const { names: source = "", catalog = "", taxonomy = "" } = model;
-  const labels = model.labels || {};
-  const where = labels.names || MODEL_DIR_REL + "/findings.md";
-  const catalog_label = labels.catalog || CATALOG_REL;
-  const taxonomy_label = labels.taxonomy || TAXONOMY_REL;
+export function check_model({ names: source, catalog, taxonomy, labels }) {
+  const where = labels.names;
+  const catalog_label = labels.catalog;
+  const taxonomy_label = labels.taxonomy;
   if (source === "") return { findings: [], names: 0 };
   const findings = [];
   const add = (subject, message) =>
@@ -161,6 +161,15 @@ function main(argv) {
     throw new Error("reach: --scope '" + scope + "' is not tree or change");
   }
 
+  const override = (flag) => {
+    const value = value_of(flag, "");
+    return value ? resolve(root, value) : "";
+  };
+  const manifestOverride = override("--manifest");
+  const taxonomyOverride = override("--taxonomy");
+  const modelOverride = override("--model");
+  const catalogOverride = override("--catalog");
+
   const fsTree = fs_tree(root);
   const snap = snapshot(fsTree);
   let closure = null;
@@ -169,14 +178,13 @@ function main(argv) {
     const changed = git_changes(root, base);
     closure = new Set(reach_closure(before, snap, changed));
   }
-  const manifestOverride = value_of("--manifest", "");
-  if (manifestOverride) snap.manifest = JSON.parse(require_text(resolve(root, manifestOverride), "--manifest"));
+  if (manifestOverride) snap.manifest = load_manifest_text(require_text(manifestOverride, "--manifest"));
+  const findings_path = modelOverride ? resolve(modelOverride, "findings.md") : resolve(root, FINDINGS_REL);
+  if (modelOverride) snap.files.set(FINDINGS_REL, require_text(findings_path, "--model"));
+  if (taxonomyOverride) snap.files.set(TAXONOMY_REL, require_text(taxonomyOverride, "--taxonomy"));
   const ix = index(snap, root);
 
-  const routeTexts = {};
-  const taxonomyOverride = value_of("--taxonomy", "");
-  if (taxonomyOverride) routeTexts.taxonomy = require_text(resolve(root, taxonomyOverride), "--taxonomy");
-  const routes = check_routes_index(ix, routeTexts);
+  const routes = check_routes_index(ix);
   const { recordTrees = [], recordArchives = [] } = layout_of(fsTree);
   const skip = (file) => {
     if (recordArchives.some((tree) => file.startsWith(tree))) return true;
@@ -195,36 +203,19 @@ function main(argv) {
     if (text === undefined) continue;
     links.push(...check_mentions(file, text, sets));
   }
-  const modelOverride = value_of("--model", "");
-  const catalogOverride = value_of("--catalog", "");
-  const taxonomyOverrideModel = value_of("--taxonomy", "");
-  const modelPaths = {
-    model: resolve(root, modelOverride || MODEL_DIR_REL),
-    catalog: resolve(root, catalogOverride || CATALOG_REL),
-    taxonomy: resolve(root, taxonomyOverrideModel || TAXONOMY_REL),
-  };
   const label_of = (path) => {
     const rel = relative(root, path).replace(/\\/g, "/");
     return rel.startsWith("..") ? path : rel;
   };
-  const textAt = (path, flag, required) => {
-    const rel = relative(root, path).replace(/\\/g, "/");
-    const from_index = ix.files.has(rel) ? ix.files.get(rel) : undefined;
-    const text = from_index === undefined ? read_text(path) : from_index;
-    if (required && (text === null || text === undefined)) {
-      throw new Error("reach: " + flag + " names " + path + ", which cannot be read");
-    }
-    return text === null || text === undefined ? "" : text;
-  };
-  const findings_path = resolve(modelPaths.model, "findings.md");
+  const catalog_path = catalogOverride || resolve(root, CATALOG_REL);
   const model = check_model({
-    names: textAt(findings_path, "--model", modelOverride !== ""),
-    catalog: textAt(modelPaths.catalog, "--catalog", catalogOverride !== ""),
-    taxonomy: textAt(modelPaths.taxonomy, "--taxonomy", taxonomyOverrideModel !== ""),
+    names: ix.files.get(FINDINGS_REL) ?? "",
+    catalog: read_text(catalog_path) ?? "",
+    taxonomy: ix.files.get(TAXONOMY_REL) ?? "",
     labels: {
       names: label_of(findings_path),
-      catalog: label_of(modelPaths.catalog),
-      taxonomy: label_of(modelPaths.taxonomy),
+      catalog: label_of(catalog_path),
+      taxonomy: label_of(taxonomyOverride || resolve(root, TAXONOMY_REL)),
     },
   });
   const findings = [...routes.findings, ...links, ...model.findings];
