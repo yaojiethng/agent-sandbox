@@ -1,6 +1,6 @@
 import { manifest_rows, pairs_of, resolve_home } from "./container-interface.mjs";
 
-export function placements_of_manifest(manifest, tree) {
+export function placements_of_manifest(manifest, project_root) {
   if (!manifest) return [];
   const out = [];
   const seen = new Set();
@@ -30,11 +30,11 @@ export function placements_of_manifest(manifest, tree) {
       add({ via: "cell", provider: cell.provider || "", source: String(source), root: String(resolved) });
     }
   }
-  add({ via: "worktree", provider: "", source: "", root: tree });
+  add({ via: "worktree", provider: "", source: "", root: project_root });
   return out;
 }
 
-function readers_of_placements(placements, tree) {
+function readers_of_placements(placements, project_root) {
   const by = new Map();
   const add = (id, via, provider, row) => {
     if (!by.has(id)) by.set(id, { id, via, provider, roots: [] });
@@ -44,26 +44,26 @@ function readers_of_placements(placements, tree) {
   };
   for (const row of placements) {
     if (row.via === "worktree") continue;
-    const inside = row.root.startsWith(tree);
+    const inside = row.root.startsWith(project_root);
     if (inside) {
-      add("worktree", "worktree", "", { root: tree, source: "" });
+      add("worktree", "worktree", "", { root: project_root, source: "" });
       continue;
     }
     add(`container:${row.provider}`, "container", row.provider, row);
   }
-  add("worktree", "worktree", "", { root: tree, source: "" });
+  add("worktree", "worktree", "", { root: project_root, source: "" });
   return [...by.values()];
 }
 
-export function context_of_file(placements, tree, file) {
+export function context_of_file(placements, project_root, file) {
   const rel = String(file).replace(/^\.\//, "");
-  const all = readers_of_placements(placements, tree);
+  const all = readers_of_placements(placements, project_root);
   const out = [];
   const seen = new Set();
   for (const row of placements) {
     if (row.via === "worktree" || row.source === "" || !rel.startsWith(row.source)) continue;
     const at = row.root + rel.slice(row.source.length);
-    const id = row.root.startsWith(tree) ? "worktree" : `container:${row.provider}`;
+    const id = row.root.startsWith(project_root) ? "worktree" : `container:${row.provider}`;
     const reader = all.find((entry) => entry.id === id);
     if (!reader || seen.has(at)) continue;
     seen.add(at);

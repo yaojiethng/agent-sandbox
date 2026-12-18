@@ -120,8 +120,8 @@ function setup_from_dirs(dirs) {
   return { seeded: new Set(names), setup_roots: [...roots] };
 }
 
-export function index(snapshot, root) {
-  const prefix = String(root).replace(/\/+$/, "") + "/";
+export function index(snapshot, project_root) {
+  const prefix = String(project_root).replace(/\/+$/, "") + "/";
   const dirs = snapshot.dirs || [];
   const path_set = new Set(snapshot.paths);
   for (const dir of dirs) path_set.add(dir);
@@ -131,7 +131,7 @@ export function index(snapshot, root) {
   const placements = placements_of_manifest(snapshot.manifest, prefix);
   return {
     manifest: snapshot.manifest,
-    tree: prefix,
+    project_root: prefix,
     files: snapshot.files,
     path_set,
     anchors,
@@ -232,7 +232,7 @@ export function mention_sets_index(ix) {
 }
 
 export function check_file_index_rules(ix, file, text) {
-  const contexts = context_of_file(ix.placements, ix.tree, file);
+  const contexts = context_of_file(ix.placements, ix.project_root, file);
   const findings = check_file_index(ix, file, text, contexts);
   if (!ix.has_corpus) return findings;
   return findings.concat(unseeded_conventions(file, contexts, text, ix.seeded));

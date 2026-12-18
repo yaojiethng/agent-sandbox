@@ -284,10 +284,9 @@ test_every_file_has_a_context() {
   out="$(node --input-type=module -e '
     import { context_of_file, placements_of_manifest } from "'"$REPO_ROOT"'/src/build/placements.mjs";
     import { load_manifest } from "'"$REPO_ROOT"'/src/build/container-interface.mjs";
-    const root = process.argv[1];
-    const tree = root.replace(/\/+$/, "") + "/";
-    const placements = placements_of_manifest(load_manifest(root), tree);
-    const held = context_of_file(placements, tree, process.argv[2]);
+    const project_root = process.argv[1].replace(/\/+$/, "") + "/";
+    const placements = placements_of_manifest(load_manifest(project_root), project_root);
+    const held = context_of_file(placements, project_root, process.argv[2]);
     process.stdout.write(held.length > 0 ? "held" : "none");
   ' "$FIXTURE_ROOT_DIR" "src/libs/notes.md")"
   assert_eq "$out" "held" "a file under no delivery placement is still held by the working-tree reader"
