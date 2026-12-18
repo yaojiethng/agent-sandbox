@@ -174,6 +174,20 @@ CASES.fenced_table_row_is_not_a_route = () => {
   assert(!details(check_routes_index(ix).findings).includes("/opt/elsewhere/data/"), "a table row inside a fence is not read as a route");
   return "a table row inside a fence is not read as a route";
 };
+CASES.convention_inside_a_fence_is_not_flagged = () => {
+  const manifest = { image: [{ provider: "pi", source: "src/libs/", destination: "/opt/sandbox/lib/" }], provision: [], env: [], mounts: [], session: [], cells: [] };
+  const ix = index({ paths: ["src/libs/notes.md"], dirs: [SETUP + "work-log"], files: new Map(), manifest }, "/root");
+  const text = "Prose\n\n```md\nSee `.agents/skills/numbering/SKILL.md`.\n```\n";
+  const out = check_file_index_rules(ix, "src/libs/notes.md", text).map((finding) => finding.detail).join("\n");
+  assert(!out.includes("unseeded-convention"), "a convention named inside a fence is not flagged: " + out);
+  return "a convention named inside a fence is not flagged";
+};
+CASES.heading_inside_a_fence_is_not_an_anchor = () => {
+  const text = "# Real\n\n```\n## Fake\n```\n\n[fake](#fake)\n";
+  const ix = index_of({ [MANIFEST_REL]: manifest_text(["/opt/sandbox/lib/"]), "src/libs/notes.md": text });
+  expect_findings(check_file_index_rules(ix, "src/libs/notes.md", text), "missing-fragment");
+  return "a heading inside a fence is not an anchor";
+};
 
 CASES.section_boundary = () => {
   assert(!details(check_routes_index(route_index({})).findings).includes("/opt/not/a/root/"), "a root outside the section is not read");

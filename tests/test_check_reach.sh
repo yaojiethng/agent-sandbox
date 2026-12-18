@@ -31,6 +31,8 @@ test_setup_route_is_named() { run_case setup_route; }
 test_stated_setup_route_is_clean() { run_case stated_setup_route; }
 test_section_boundary() { run_case section_boundary; }
 test_a_fenced_table_row_is_not_a_route() { run_case fenced_table_row_is_not_a_route; }
+test_a_convention_inside_a_fence_is_not_flagged() { run_case convention_inside_a_fence_is_not_flagged; }
+test_a_heading_inside_a_fence_is_not_an_anchor() { run_case heading_inside_a_fence_is_not_an_anchor; }
 test_the_command_line_reports_a_rule_the_markdown_gate_reports() { run_case command_line_rule; }
 test_a_bound_model_is_clean() { run_case bound_model; }
 test_a_finding_row_with_no_catalog_row_is_named() { run_case model_missing_catalog_row; }
@@ -63,6 +65,8 @@ run_test test_setup_route_is_named
 run_test test_stated_setup_route_is_clean
 run_test test_section_boundary
 run_test test_a_fenced_table_row_is_not_a_route
+run_test test_a_convention_inside_a_fence_is_not_flagged
+run_test test_a_heading_inside_a_fence_is_not_an_anchor
 run_test test_the_command_line_reports_a_rule_the_markdown_gate_reports
 run_test test_a_bound_model_is_clean
 run_test test_a_finding_row_with_no_catalog_row_is_named

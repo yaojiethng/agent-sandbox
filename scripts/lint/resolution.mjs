@@ -49,13 +49,13 @@ export function unseeded_conventions(file, contexts, text, seeded) {
   const shipped = contexts.some((context) => context.via !== "worktree");
   if (!shipped) return [];
   const out = [];
-  for (const line of text.split("\n").entries()) {
-    for (const match of line[1].matchAll(CONVENTION)) {
+  for (const { line, number } of lines_outside_fences(text)) {
+    for (const match of line.matchAll(CONVENTION)) {
       if (!seeded.has(match[1])) {
         out.push(
           finding(
             file,
-            line[0] + 1,
+            number,
             "unseeded-convention",
             match[0] + " -- shipped document names a convention the seeded corpus lacks",
             match[0],
