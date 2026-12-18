@@ -33,11 +33,12 @@ source "$TEST_DIR/libs/test_common.sh"
 test_setup
 
 LINT="$REPO_ROOT/scripts/lint.sh"
+REPO_GATE="$REPO_ROOT/scripts/check_repo.sh"
 
-# read_gate_names -- print the umbrella's GATES members as one space-separated
+# read_gate_names FILE -- print FILE's GATES members as one space-separated
 # line, read from the wrapped array with sed so the umbrella is not executed.
 read_gate_names() {
-  sed -n '/^GATES=(/,/^)/p' "$LINT" \
+  sed -n '/^GATES=(/,/^)/p' "$1" \
     | sed -e 's/^GATES=(//' -e 's/)$//' \
     | tr '\n' ' '
 }
@@ -423,13 +424,16 @@ run_test test_markdown_singular_lint_count_passes
 # Asserts: a new check script cannot be silently absent from the umbrella.
 test_lint_gate_set_is_complete() {
   local gates g base f
-  gates=$(read_gate_names)
+  gates="$(read_gate_names "$LINT") $(read_gate_names "$REPO_GATE")"
   for g in check_shell.sh check_lib_contract.sh check_markdown.sh; do
     assert_contains "$gates" "$g" "GATES includes $g"
   done
+  for g in check_reach.sh check_surface_table.sh; do
+    assert_contains "$(read_gate_names "$REPO_GATE")" "$g" "the repository gate includes $g"
+  done
   # check_*.sh invoked by other entry points (the repo Makefile, `/commit`),
-  # never by the lint umbrella.
-  local non_umbrella="check_lib_liveness.sh check_test_coverage.sh check_test_liveness.sh check_test_smoke.sh check_commit_message.sh"
+  # never by either umbrella; check_repo.sh is the repository umbrella.
+  local non_umbrella="check_lib_liveness.sh check_test_coverage.sh check_test_liveness.sh check_test_smoke.sh check_commit_message.sh check_repo.sh"
   for f in "$REPO_ROOT"/scripts/check_*.sh; do
     base=$(basename "$f")
     if [[ " $gates " == *" $base "* || " $non_umbrella " == *" $base "* ]]; then
@@ -453,8 +457,9 @@ test_lint_forwards_gate_output() {
   # The count is read from the GATES array rather than hardcoded, so adding a
   # gate does not fail this test and tempt an author into deleting the check.
   local declared
-  declared=$(read_gate_names | wc -w)
-  assert_contains "$LINT_OUT" "across $declared gates" "clean summary names the gate count"
+  declared=$(read_gate_names "$LINT" | wc -w)
+  assert_contains "$LINT_OUT" "across $declared per-file gates" "clean summary names the gate count"
+  assert_contains "$LINT_OUT" "Repo: clean in" "the repository gate's summary reaches the output"
 }
 
 # Given: a markdownlint stub that prints a finding line and exits 0
