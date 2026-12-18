@@ -121,6 +121,15 @@ export function placements_of(root) {
   return placements(root);
 }
 
+function seeded_from_dirs(dirs) {
+  const names = [];
+  for (const dir of dirs) {
+    const match = /^workflow\/[^/]+\/skills\/initialize\/assets\/conventions\/([^/]+)$/.exec(dir);
+    if (match) names.push(match[1]);
+  }
+  return names.length === 0 ? null : new Set(names);
+}
+
 export function index(snapshot, root, seeded) {
   const prefix = String(root).replace(/\/+$/, "") + "/";
   const dirs = snapshot.dirs || [];
@@ -131,7 +140,15 @@ export function index(snapshot, root, seeded) {
   }
   const anchors = new Map();
   for (const [path, text] of snapshot.files) anchors.set(path, anchors_of_text(text));
-  return { manifest: snapshot.manifest, tree: prefix, files: snapshot.files, present: paths, anchors, dirs, seeded };
+  return {
+    manifest: snapshot.manifest,
+    tree: prefix,
+    files: snapshot.files,
+    present: paths,
+    anchors,
+    dirs,
+    seeded: seeded === undefined ? seeded_from_dirs(dirs) : seeded,
+  };
 }
 
 export function anchors_of_text(text) {
@@ -188,19 +205,9 @@ export function check_file_index(ix, file, text) {
   return findings;
 }
 
-export function seeded_conventions_index(ix) {
-  if (ix.seeded !== undefined) return ix.seeded;
-  const names = [];
-  for (const path of [...ix.present, ...(ix.dirs || [])]) {
-    const match = /^workflow\/[^/]+\/skills\/initialize\/assets\/conventions\/([^/]+)$/.exec(path);
-    if (match) names.push(match[1]);
-  }
-  return names.length === 0 ? null : new Set(names);
-}
-
 export function mention_sets_index(ix) {
   const skillNames = new Set();
-  for (const path of ix.present) {
+  for (const path of ix.files.keys()) {
     const match = /(?:^|\/)([^/]+)\/SKILL\.md$/.exec(path);
     if (match) skillNames.add(match[1]);
   }
@@ -229,20 +236,19 @@ export function mention_sets_index(ix) {
   return { skillNames, roots, zones };
 }
 
-export function check_file_index_rules(ix, file, text, seeded) {
+export function check_file_index_rules(ix, file, text) {
   const findings = check_file_index(ix, file, text);
-  if (seeded === null) return findings;
-  return findings.concat(unseeded_conventions(file, context_of_file(ix.manifest, ix.tree, file), text, seeded));
+  if (ix.seeded === null) return findings;
+  return findings.concat(unseeded_conventions(file, context_of_file(ix.manifest, ix.tree, file), text, ix.seeded));
 }
 
 export function check_root_index(ix, files, skip = () => false) {
   const out = [];
-  const seeded = seeded_conventions_index(ix);
   for (const file of [...files].sort()) {
     if (skip(file)) continue;
     const text = ix.files.get(file);
     if (text === undefined) continue;
-    out.push(...check_file_index_rules(ix, file, text, seeded));
+    out.push(...check_file_index_rules(ix, file, text));
   }
   return out;
 }
@@ -252,8 +258,8 @@ export function mention_files_index(ix) {
   const out = new Set();
   for (const cell of manifest_rows(ix.manifest, "cells")) {
     for (const source of cell.sources || []) {
-      for (const path of ix.present) {
-        if (!path.startsWith(source) || !path.endsWith(".md")) continue;
+      for (const path of ix.files.keys()) {
+        if (!path.startsWith(source)) continue;
         out.add(path);
       }
     }

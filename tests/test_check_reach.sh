@@ -369,6 +369,35 @@ test_an_unknown_scope_is_refused() {
   assert_contains "$RUN_OUT" "bogus" "the error names the unknown scope"
 }
 
+test_the_index_computes_seeded_from_directories() {
+  local out
+  out="$(node --input-type=module -e '
+    import { index } from "'"$REPO_ROOT"'/scripts/lint/resolution.mjs";
+    const dirs = ["workflow/coding-agent/skills/initialize/assets/conventions/work-log"];
+    const paths = ["workflow/coding-agent/skills/initialize/assets/conventions/stray-file"];
+    const ix = index({ paths, dirs, files: new Map(), manifest: undefined }, "/root");
+    process.stdout.write([...(ix.seeded || [])].join(",") || "none");
+  ')"
+  assert_eq "$out" "work-log" "the index stores seeded from directories only, not a file named like a convention"
+}
+
+test_check_file_index_rules_reads_seeded_from_the_index() {
+  local out
+  out="$(node --input-type=module -e '
+    import { index, check_file_index_rules } from "'"$REPO_ROOT"'/scripts/lint/resolution.mjs";
+    const manifest = { image: [{ provider: "pi", source: "src/libs/", destination: "/opt/sandbox/lib/" }], provision: [], env: [], mounts: [], session: [], cells: [] };
+    const dirs = ["workflow/coding-agent/skills/initialize/assets/conventions/work-log"];
+    const ix = index({ paths: ["src/libs/notes.md"], dirs, files: new Map(), manifest }, "/root");
+    const text = "Read `.agents/skills/work-log/SKILL.md` and `.agents/skills/numbering/SKILL.md`.\n";
+    const findings = check_file_index_rules(ix, "src/libs/notes.md", text);
+    process.stdout.write(findings.map((f) => f.detail).join("\n"));
+  ')"
+  assert_contains "$out" "unseeded-convention: .agents/skills/numbering/" "an unseeded convention is flagged without a passed seeded set"
+  if [[ "$out" == *"unseeded-convention: .agents/skills/work-log/"* ]]; then
+    fail "a seeded convention must not be flagged"
+  fi
+}
+
 run_test test_a_case_may_leave_a_file_behind
 run_test test_the_next_case_starts_with_an_empty_root
 run_test test_clean
@@ -391,5 +420,7 @@ run_test test_every_file_has_a_context
 run_test test_a_missing_model_override_is_named
 run_test test_a_missing_taxonomy_override_names_the_supplied_path
 run_test test_an_unknown_scope_is_refused
+run_test test_the_index_computes_seeded_from_directories
+run_test test_check_file_index_rules_reads_seeded_from_the_index
 
 test_done "reach gate"

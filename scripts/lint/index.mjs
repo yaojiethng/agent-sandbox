@@ -1,5 +1,5 @@
 import { load_manifest_text } from "../../src/build/container-interface.mjs";
-import { index, seeded_conventions_index } from "./resolution.mjs";
+import { index } from "./resolution.mjs";
 import { MANIFEST_PATH, snapshot } from "./snapshot.mjs";
 import { tree } from "./tree.mjs";
 import { resolve } from "node:path";
@@ -15,7 +15,7 @@ export function repo_index(root) {
     if (snap.manifest === undefined) {
       const repo = snapshot(tree(repoRoot));
       snap.manifest = repo.manifest;
-      const repoSeeded = seeded_conventions_index(index(repo, repoRoot));
+      const repoSeeded = index(repo, repoRoot).seeded;
       if (repoSeeded !== null) seeded = repoSeeded;
     }
     memo.set(key, index(snap, key, seeded));

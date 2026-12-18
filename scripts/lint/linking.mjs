@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { check_file_index_rules, seeded_conventions_index } from "./resolution.mjs";
+import { check_file_index_rules } from "./resolution.mjs";
 import { repo_index } from "./index.mjs";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -37,7 +37,7 @@ export default [
       }
       const text = params.lines.join("\n");
       const ix = repo_index(root);
-      for (const finding of check_file_index_rules(ix, name, text, seeded_conventions_index(ix))) {
+      for (const finding of check_file_index_rules(ix, name, text)) {
         onError({ lineNumber: finding.line, detail: finding.detail });
       }
     },
