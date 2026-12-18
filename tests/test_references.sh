@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # tests/test_references.sh
 # TEST_DEADLINE: 30
-# Behavioural tests for `scripts/lint/references.mjs`, the two reference rules
+# Behavioural tests for the two reference rules in `scripts/lint/resolution.mjs`,
 # over the files the manifest declares: a skill invocation names a skill the
 # tree provides, and an absolute mention inside a declared zone names a declared
 # root.
