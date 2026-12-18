@@ -3,7 +3,7 @@ import { dirname, resolve } from "node:path";
 
 import { manifest_rows } from "../../src/build/container-interface.mjs";
 import { context_of_file } from "../../src/build/placements.mjs";
-import { code_spans, lines_outside_fences } from "./markdown.mjs";
+import { document } from "./markdown.mjs";
 import { has_path } from "./index.mjs";
 
 const EXTERNAL = /^(https?:|mailto:|tel:|data:)/;
@@ -12,7 +12,7 @@ const MENTION_INVOCATION = /`([a-z0-9][a-z0-9-]{2,})`\s+skill\b|skill\s+`([a-z0-
 
 export function parse_links(text) {
   const out = [];
-  for (const { line, number } of lines_outside_fences(text)) {
+  for (const { line, number } of document(text).lines) {
     for (const match of line.matchAll(/\]\(([^)\s]+)\)/g)) {
       const target = match[1].replace(/^</, "").replace(/>$/, "");
       if (EXTERNAL.test(target)) continue;
@@ -49,7 +49,7 @@ export function unseeded_conventions(file, contexts, text, seeded) {
   const shipped = contexts.some((context) => context.via !== "worktree");
   if (!shipped) return [];
   const out = [];
-  for (const { line, number } of lines_outside_fences(text)) {
+  for (const { line, number } of document(text).lines) {
     for (const match of line.matchAll(CONVENTION)) {
       if (!seeded.has(match[1])) {
         out.push(
@@ -72,21 +72,22 @@ export function check_mentions(file, text, sets) {
   const add = (line, name, detail) => findings.push(finding(file, line, name, detail));
   const in_zone = (token) => sets.zones.some((zone) => token.startsWith(zone));
   const declared = (token) => sets.roots.some((root_) => token.startsWith(root_) || root_.startsWith(token));
-  for (const { line, number } of lines_outside_fences(text)) {
+  const doc = document(text);
+  for (const { line, number } of doc.lines) {
     for (const match of line.matchAll(MENTION_INVOCATION)) {
       const name = match[1] || match[2];
       if (!sets.skillNames.has(name)) {
         add(number, "absent-skill", "names `" + name + "` as a skill, and no `*/SKILL.md` in the tree provides it");
       }
     }
-    for (const span of code_spans(line)) {
-      const token = span.trim().split(/\s+/)[0];
-      if (token.length < 2 || !(token.startsWith("/") || token.startsWith("$AGENT_HOME/"))) continue;
-      if (/^\/[a-z0-9][a-z0-9-]*$/.test(token)) continue;
-      if (!in_zone(token)) continue;
-      if (!declared(token)) {
-        add(number, "undeclared-root", "names '" + token + "', inside a zone the manifest declares and under no root it names");
-      }
+  }
+  for (const { text: span, line: number } of doc.spans) {
+    const token = span.trim().split(/\s+/)[0];
+    if (token.length < 2 || !(token.startsWith("/") || token.startsWith("$AGENT_HOME/"))) continue;
+    if (/^\/[a-z0-9][a-z0-9-]*$/.test(token)) continue;
+    if (!in_zone(token)) continue;
+    if (!declared(token)) {
+      add(number, "undeclared-root", "names '" + token + "', inside a zone the manifest declares and under no root it names");
     }
   }
   return findings;

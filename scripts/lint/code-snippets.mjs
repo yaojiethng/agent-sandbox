@@ -4,7 +4,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fenced_blocks } from './markdown.mjs';
+import { document } from './markdown.mjs';
 
 const argv = process.argv.slice(2);
 const rootArg = argv.indexOf('--root');
@@ -49,7 +49,7 @@ const blocks = [];
 for (const file of markdownFiles(path.join(ROOT, 'docs'))) {
   const text = fs.readFileSync(file, 'utf8');
   const lines = text.split('\n');
-  for (const { start, end } of fenced_blocks(text)) {
+  for (const { start, end } of document(text).fences) {
     let marker = null;
     let markerLine = 0;
     for (let j = start - 1; j >= 0; j -= 1) {

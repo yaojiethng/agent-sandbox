@@ -1,7 +1,7 @@
 import { manifest_rows } from "../../src/build/container-interface.mjs";
 import { placements_of_manifest, readers_of_placements } from "../../src/build/placements.mjs";
 import { read, walk } from "./tree.mjs";
-import { lines_outside_fences } from "./markdown.mjs";
+import { document } from "./markdown.mjs";
 
 function anchor_of(heading) {
   return heading
@@ -55,7 +55,7 @@ export function has_path(ix, path) {
 
 export function anchors_of_text(text) {
   const out = [];
-  for (const { line } of lines_outside_fences(text)) {
+  for (const { line } of document(text).lines) {
     if (!/^#+[ \t]/.test(line)) continue;
     out.push(anchor_of(line.replace(/^#+[ \t]*/, "").replace(/[ \t]*#*$/, "")));
   }

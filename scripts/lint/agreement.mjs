@@ -1,15 +1,13 @@
-import { code_spans, lines_outside_fences, table_rows } from "./markdown.mjs";
+import { document } from "./markdown.mjs";
 import { subject_finding } from "./resolution.mjs";
 import { has_path } from "./index.mjs";
 
 export const TAXONOMY_REL = "docs/reference/documentation_taxonomy.md";
 
 function spans(text) {
-  return lines_outside_fences(text).flatMap(({ line }) =>
-    code_spans(line)
-      .map((span) => span.trim())
-      .filter((value) => value.endsWith("/") && !value.includes("<")),
-  );
+  return document(text)
+    .spans.map((span) => span.text.trim())
+    .filter((value) => value.endsWith("/") && !value.includes("<"));
 }
 
 function reach_section(taxonomy) {
@@ -37,7 +35,7 @@ export function check_routes_index(ix) {
     .filter((value) => typeof value === "string" && !value.startsWith("/"))
     .map((value) => value.replace(/\/?$/, "/"));
 
-  const rows = table_rows(section)
+  const rows = document(section).rows
     .map((row) => row.cells)
     .filter((cells) => cells.length >= 3);
   const mountPoints = [...new Set(rows.flatMap((cells) => spans(cells[1] ?? "").filter((value) => value.startsWith("/"))))];

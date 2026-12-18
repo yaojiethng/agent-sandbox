@@ -1,4 +1,4 @@
-import { table_rows } from "./markdown.mjs";
+import { document } from "./markdown.mjs";
 import { subject_finding } from "./resolution.mjs";
 
 export const FINDINGS_BEGIN = "<!-- BEGIN GENERATED: reach-findings -->";
@@ -15,7 +15,7 @@ function block_of(text, begin, end) {
 
 function finding_rows(text) {
   const rows = [];
-  for (const { cells: raw } of table_rows(text)) {
+  for (const { cells: raw } of document(text).rows) {
     const cells = raw.map((cell) => (/^`[^`]*`$/.test(cell) ? cell.slice(1, -1) : cell));
     if (cells[0] === "Finding" || cells.length < 4) continue;
     rows.push({ name: cells[0], rule: cells[1], fixture: cells[2], mutation: cells[3] });

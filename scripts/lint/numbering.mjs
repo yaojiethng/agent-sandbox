@@ -2,7 +2,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { lines_outside_fences } from './markdown.mjs';
+import { document } from './markdown.mjs';
 
 const rootArg = process.argv.indexOf('--root');
 const ROOT = rootArg > -1 ? process.argv[rootArg + 1] : process.cwd();
@@ -27,7 +27,7 @@ const units = new Map(); // file -> Map(prefix -> [{n, line}])
 const sections = new Map(); // file -> [{depth, num, line}]
 
 for (const f of files) {
-  for (const { line, number } of lines_outside_fences(fs.readFileSync(f, 'utf8'))) {
+  for (const { line, number } of document(fs.readFileSync(f, 'utf8')).lines) {
     const u = line.match(unitLine);
     if (u) {
       if (!units.has(f)) units.set(f, new Map());
