@@ -31,15 +31,9 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SCAN_SCRIPT="$REPO_ROOT/scripts/lint/record-lifecycle.mjs"
 SCAN_ROOT="${RECORD_LIFECYCLE_SCAN_ROOT:-$REPO_ROOT}"
 
-if ! command -v node >/dev/null 2>&1; then
-  echo "Record lifecycle gate: node is not on PATH; cannot scan." >&2
-  exit 1
-fi
-
-if [[ ! -f "$SCAN_SCRIPT" ]]; then
-  echo "Record lifecycle gate: $SCAN_SCRIPT is missing; cannot run." >&2
-  exit 1
-fi
+source "$REPO_ROOT/src/libs/gate.sh"
+require_node "Record lifecycle gate" "scan" || exit 1
+require_scanner "Record lifecycle gate" "$SCAN_SCRIPT" "run" || exit 1
 
 cd "$REPO_ROOT" || exit 1
 

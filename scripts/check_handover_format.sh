@@ -29,15 +29,9 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SCAN_SCRIPT="$REPO_ROOT/scripts/lint/handover-format.mjs"
 SCAN_ROOT="${HANDOVER_FORMAT_SCAN_ROOT:-$REPO_ROOT}"
 CUTOVER="${HANDOVER_FORMAT_CUTOVER:-20261001}"
-if ! command -v node >/dev/null 2>&1; then
-  echo "Handover format gate: node is not on PATH; cannot parse frontmatter." >&2
-  exit 1
-fi
-
-if [[ ! -f "$SCAN_SCRIPT" ]]; then
-  echo "Handover format gate: $SCAN_SCRIPT is missing; cannot run." >&2
-  exit 1
-fi
+source "$REPO_ROOT/src/libs/gate.sh"
+require_node "Handover format gate" "parse frontmatter" || exit 1
+require_scanner "Handover format gate" "$SCAN_SCRIPT" "run" || exit 1
 
 HANDOVER_ROOT="$(node "$REPO_ROOT/src/build/record-layout.mjs" path handover --root "$SCAN_ROOT")" || {
   echo "Handover format gate: record-layout.json does not declare the handover root." >&2

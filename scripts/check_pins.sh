@@ -44,15 +44,9 @@ for arg in "$@"; do
   esac
 done
 
-if ! command -v node >/dev/null 2>&1; then
-  echo "Pin gate: node is not on PATH; cannot read the pins file." >&2
-  exit 1
-fi
-
-if [[ ! -f "$SCAN_MODULE" ]]; then
-  echo "Pin gate: $SCAN_MODULE is missing; cannot read the pins file." >&2
-  exit 1
-fi
+source "$REPO_ROOT/src/libs/gate.sh"
+require_node "Pin gate" "read the pins file" || exit 1
+require_scanner "Pin gate" "$SCAN_MODULE" "read the pins file" || exit 1
 
 if [[ "$report" == true ]]; then
   node "$SCAN_MODULE" report --root "$SCAN_ROOT"

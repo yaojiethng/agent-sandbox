@@ -38,15 +38,9 @@ SCAN_MODULE="$REPO_ROOT/src/build/container-interface.mjs"
 SCAN_ROOT="${CONTAINER_INTERFACE_SCAN_ROOT:-$REPO_ROOT}"
 MANIFEST_REL="src/build/container-interface.json"
 
-if ! command -v node >/dev/null 2>&1; then
-  echo "Container-layout gate: node is not on PATH; cannot read the manifest." >&2
-  exit 1
-fi
-
-if [[ ! -f "$SCAN_MODULE" ]]; then
-  echo "Container-layout gate: $SCAN_MODULE is missing; cannot read the manifest." >&2
-  exit 1
-fi
+source "$REPO_ROOT/src/libs/gate.sh"
+require_node "Container-layout gate" "read the manifest" || exit 1
+require_scanner "Container-layout gate" "$SCAN_MODULE" "read the manifest" || exit 1
 
 if [[ ! -f "$SCAN_ROOT/$MANIFEST_REL" ]]; then
   echo "Container-layout gate: $MANIFEST_REL is missing; the interface is undeclared." >&2

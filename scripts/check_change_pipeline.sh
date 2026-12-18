@@ -19,15 +19,9 @@ SECONDS=0
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SCAN_SCRIPT="$REPO_ROOT/scripts/lint/change_pipeline.mjs"
 
-if ! command -v node >/dev/null 2>&1; then
-  echo "Change pipeline gate: node is not on PATH; cannot read the chart." >&2
-  exit 1
-fi
-
-if [[ ! -f "$SCAN_SCRIPT" ]]; then
-  echo "Change pipeline gate: $SCAN_SCRIPT is missing; cannot run." >&2
-  exit 1
-fi
+source "$REPO_ROOT/src/libs/gate.sh"
+require_node "Change pipeline gate" "read the chart" || exit 1
+require_scanner "Change pipeline gate" "$SCAN_SCRIPT" "run" || exit 1
 
 set +e
 ARGS=("$@")

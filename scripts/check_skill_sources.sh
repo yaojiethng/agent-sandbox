@@ -22,15 +22,9 @@ SECONDS=0
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SCANNER="$REPO_ROOT/scripts/lint/skill_sources.mjs"
 
-if ! command -v node >/dev/null 2>&1; then
-  echo "Skill source gate: node is not on PATH; cannot read the records." >&2
-  exit 1
-fi
-
-if [[ ! -f "$SCANNER" ]]; then
-  echo "Skill source gate: $SCANNER is missing; cannot run." >&2
-  exit 1
-fi
+source "$REPO_ROOT/src/libs/gate.sh"
+require_node "Skill source gate" "read the records" || exit 1
+require_scanner "Skill source gate" "$SCANNER" "run" || exit 1
 
 cd "$REPO_ROOT" || exit 1
 

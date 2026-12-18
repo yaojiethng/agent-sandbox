@@ -39,15 +39,9 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SCAN_SCRIPT="$REPO_ROOT/scripts/lint/document-shape.mjs"
 SCAN_ROOT="${DOCUMENT_SHAPE_SCAN_ROOT:-$REPO_ROOT}"
 
-if ! command -v node >/dev/null 2>&1; then
-  echo "Document shape gate: node is not on PATH; cannot parse frontmatter." >&2
-  exit 1
-fi
-
-if [[ ! -f "$SCAN_SCRIPT" ]]; then
-  echo "Document shape gate: $SCAN_SCRIPT is missing; cannot run." >&2
-  exit 1
-fi
+source "$REPO_ROOT/src/libs/gate.sh"
+require_node "Document shape gate" "parse frontmatter" || exit 1
+require_scanner "Document shape gate" "$SCAN_SCRIPT" "run" || exit 1
 
 cd "$REPO_ROOT" || exit 1
 

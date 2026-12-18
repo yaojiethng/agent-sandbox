@@ -28,15 +28,9 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SCAN_SCRIPT="$REPO_ROOT/scripts/lint/record-name.mjs"
 SCAN_ROOT="${RECORD_NAME_SCAN_ROOT:-$REPO_ROOT}"
 
-if ! command -v node >/dev/null 2>&1; then
-  echo "Record name gate: node is not on PATH; cannot scan names." >&2
-  exit 1
-fi
-
-if [[ ! -f "$SCAN_SCRIPT" ]]; then
-  echo "Record name gate: $SCAN_SCRIPT is missing; cannot run." >&2
-  exit 1
-fi
+source "$REPO_ROOT/src/libs/gate.sh"
+require_node "Record name gate" "scan names" || exit 1
+require_scanner "Record name gate" "$SCAN_SCRIPT" "run" || exit 1
 
 FILES=()
 STAGED=0

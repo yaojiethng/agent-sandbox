@@ -20,15 +20,9 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SCANNER="$REPO_ROOT/scripts/skill_map.mjs"
 SCAN_ROOT="${SKILL_MAP_SCAN_ROOT:-$REPO_ROOT}"
 
-if ! command -v node >/dev/null 2>&1; then
-  echo "Skill layer gate: node is not on PATH; cannot read the layers." >&2
-  exit 1
-fi
-
-if [[ ! -f "$SCANNER" ]]; then
-  echo "Skill layer gate: $SCANNER is missing; cannot run." >&2
-  exit 1
-fi
+source "$REPO_ROOT/src/libs/gate.sh"
+require_node "Skill layer gate" "read the layers" || exit 1
+require_scanner "Skill layer gate" "$SCANNER" "run" || exit 1
 
 node "$SCANNER" --root "$SCAN_ROOT"
 rc=$?

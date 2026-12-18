@@ -18,15 +18,9 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SCAN_MODULE="$REPO_ROOT/src/build/build-context.mjs"
 SCAN_ROOT="${BUILD_CONTEXT_SCAN_ROOT:-$REPO_ROOT}"
 
-if ! command -v node >/dev/null 2>&1; then
-  echo "Build-context gate: node is not on PATH; cannot read the manifest." >&2
-  exit 1
-fi
-
-if [[ ! -f "$SCAN_MODULE" ]]; then
-  echo "Build-context gate: $SCAN_MODULE is missing; cannot read the manifest." >&2
-  exit 1
-fi
+source "$REPO_ROOT/src/libs/gate.sh"
+require_node "Build-context gate" "read the manifest" || exit 1
+require_scanner "Build-context gate" "$SCAN_MODULE" "read the manifest" || exit 1
 
 out="$(node "$SCAN_MODULE" check --root "$SCAN_ROOT")"
 rc=$?

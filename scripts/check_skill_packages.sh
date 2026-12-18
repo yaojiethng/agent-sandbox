@@ -21,15 +21,9 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SCAN_SCRIPT="$REPO_ROOT/scripts/lint/skill_packages.mjs"
 SCAN_ROOT="${SKILL_PACKAGES_SCAN_ROOT:-$REPO_ROOT}"
 
-if ! command -v node >/dev/null 2>&1; then
-  echo "Skill package gate: node is not on PATH; cannot read the manifest." >&2
-  exit 1
-fi
-
-if [[ ! -f "$SCAN_SCRIPT" ]]; then
-  echo "Skill package gate: $SCAN_SCRIPT is missing; cannot run." >&2
-  exit 1
-fi
+source "$REPO_ROOT/src/libs/gate.sh"
+require_node "Skill package gate" "read the manifest" || exit 1
+require_scanner "Skill package gate" "$SCAN_SCRIPT" "run" || exit 1
 
 cd "$REPO_ROOT" || exit 1
 
