@@ -1,5 +1,6 @@
-
 import { execFileSync } from "node:child_process";
+
+import { MANIFEST_REL } from "../../src/build/container-interface.mjs";
 import { IGNORE } from "./tree.mjs";
 
 function git(root, args) {
@@ -15,9 +16,8 @@ function git(root, args) {
   }
 }
 
-export function changes(root, base, head = "") {
+export function changes(root, base) {
   const args = ["diff", "--name-status", "--no-renames", base];
-  if (head) args.push(head);
   const out = [];
   for (const line of git(root, args).split("\n")) {
     if (line.trim() === "") continue;
@@ -27,7 +27,37 @@ export function changes(root, base, head = "") {
     const status = code.startsWith("A") ? "added" : code.startsWith("D") ? "deleted" : "modified";
     out.push({ path, status });
   }
+  const seen = new Set(out.map((change) => change.path));
+  for (const path of git(root, ["ls-files", "--others", "--exclude-standard"]).split("\n")) {
+    if (path.trim() === "") continue;
+    if (IGNORE.has(path.split("/")[0])) continue;
+    if (seen.has(path)) continue;
+    out.push({ path, status: "added" });
+  }
   return out.sort((a, b) => a.path.localeCompare(b.path));
+}
+
+function read_blobs(root, rev, paths) {
+  const input = paths.map((path) => rev + ":" + path).join("\n") + "\n";
+  const output = execFileSync("git", ["-C", root, "cat-file", "--batch"], {
+    input,
+    encoding: "utf8",
+    stdio: ["pipe", "pipe", "pipe"],
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  const blobs = new Map();
+  let at = 0;
+  for (const path of paths) {
+    const header = output.indexOf("\n", at);
+    if (header < 0) break;
+    const [, kind, size] = output.slice(at, header).split(" ");
+    at = header + 1;
+    if (kind === "missing") continue;
+    const end = at + Number(size);
+    blobs.set(path, output.slice(at, end));
+    at = end + 1;
+  }
+  return blobs;
 }
 
 export function tree_at(root, rev) {
@@ -36,12 +66,15 @@ export function tree_at(root, rev) {
     .filter((line) => line.trim() !== "")
     .filter((path) => !path.split("/").some((part) => IGNORE.has(part)))
     .sort();
+  const read_paths = paths.filter((path) => path.endsWith(".md") || path === MANIFEST_REL);
+  const blobs = read_blobs(root, rev, read_paths);
   const set = new Set(paths);
   return {
     paths,
     read(path) {
+      if (blobs.has(path)) return blobs.get(path);
       if (!set.has(path)) return null;
-      return git(root, ["show", `${rev}:${path}`]);
+      return git(root, ["show", rev + ":" + path]);
     },
   };
 }

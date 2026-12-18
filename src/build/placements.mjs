@@ -1,9 +1,5 @@
 import { manifest_rows, pairs_of, resolve_home } from "./container-interface.mjs";
 
-function prefix_of(path) {
-  return String(path).endsWith("/") ? String(path) : String(path);
-}
-
 export function placements_of_manifest(manifest, tree) {
   if (!manifest) return [];
   const out = [];
@@ -18,8 +14,8 @@ export function placements_of_manifest(manifest, tree) {
     add({
       via: row.layer,
       provider: row.provider,
-      source: prefix_of(row.source),
-      root: prefix_of(row.destination),
+      source: String(row.source),
+      root: String(row.destination),
     });
   }
   for (const cell of manifest_rows(manifest, "cells")) {
@@ -31,7 +27,7 @@ export function placements_of_manifest(manifest, tree) {
       : runtime;
     if (!resolved) continue;
     for (const source of sources) {
-      add({ via: "cell", provider: cell.provider || "", source: prefix_of(String(source)), root: prefix_of(resolved) });
+      add({ via: "cell", provider: cell.provider || "", source: String(source), root: String(resolved) });
     }
   }
   add({ via: "worktree", provider: "", source: "", root: tree });

@@ -1,8 +1,7 @@
 import { posix } from "node:path";
 
+import { code_spans, lines_outside_fences } from "./markdown.mjs";
 import { parse_links } from "./resolution.mjs";
-
-const MENTION_PATH = /`([^`\n]+)`/g;
 
 function normalize_ref(raw, base) {
   const path = raw.split("#")[0];
@@ -17,11 +16,13 @@ export function referenced_paths(file, text) {
   for (const link of parse_links(text)) {
     if (link.path) add_relative(link.path);
   }
-  for (const match of text.matchAll(MENTION_PATH)) {
-    const token = match[1].trim().split(/\s+/)[0];
-    if (!token.includes("/") || token.startsWith("/") || token.startsWith("$")) continue;
-    if (token.startsWith("./") || token.startsWith("../")) add_relative(token);
-    else add_repo_path(token);
+  for (const { line } of lines_outside_fences(text)) {
+    for (const span of code_spans(line)) {
+      const token = span.trim().split(/\s+/)[0];
+      if (!token.includes("/") || token.startsWith("/") || token.startsWith("$")) continue;
+      if (token.startsWith("./") || token.startsWith("../")) add_relative(token);
+      else add_repo_path(token);
+    }
   }
   return out;
 }

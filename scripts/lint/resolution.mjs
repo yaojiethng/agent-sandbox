@@ -3,6 +3,7 @@ import { dirname, resolve } from "node:path";
 
 import { manifest_rows } from "../../src/build/container-interface.mjs";
 import { context_of_file } from "../../src/build/placements.mjs";
+import { code_spans, lines_outside_fences } from "./markdown.mjs";
 
 const EXTERNAL = /^(https?:|mailto:|tel:|data:)/;
 const CONVENTION = /\.agents\/skills\/([a-z0-9][a-z0-9-]*)\//g;
@@ -17,25 +18,19 @@ function anchor_of(heading) {
 
 export function parse_links(text) {
   const out = [];
-  let inFence = false;
-  text.split("\n").forEach((line, index) => {
-    if (/^[ \t]*(```|~~~)/.test(line)) {
-      inFence = !inFence;
-      return;
-    }
-    if (inFence) return;
+  for (const { line, number } of lines_outside_fences(text)) {
     for (const match of line.matchAll(/\]\(([^)\s]+)\)/g)) {
       const target = match[1].replace(/^</, "").replace(/>$/, "");
       if (EXTERNAL.test(target)) continue;
       const hashAt = target.indexOf("#");
       out.push({
-        line: index + 1,
+        line: number,
         target,
         path: hashAt === -1 ? target : target.slice(0, hashAt),
         fragment: hashAt === -1 ? "" : target.slice(hashAt + 1),
       });
     }
-  });
+  }
   return out;
 }
 
@@ -57,7 +52,7 @@ function finding(file, link, name, contexts, failed) {
   return { file, line: link.line, target: link.target, name, failed, detail };
 }
 
-export function unseeded_conventions(file, contexts, text, seeded = new Set()) {
+export function unseeded_conventions(file, contexts, text, seeded) {
   if (contexts.length === 0) return [];
   const shipped = contexts.some((context) => context.via !== "worktree");
   if (!shipped) return [];
@@ -91,39 +86,38 @@ export function check_mentions(file, text, sets) {
     findings.push({ file, line, target: "", name, failed: [], detail: file + ":" + line + ": " + name + ": " + detail });
   const in_zone = (token) => sets.zones.some((zone) => token.startsWith(zone));
   const declared = (token) => sets.roots.some((root_) => token.startsWith(root_) || root_.startsWith(token));
-  let in_fence = false;
-  text.split("\n").forEach((line, index) => {
-    if (/^[ \t]*(```|~~~)/.test(line)) {
-      in_fence = !in_fence;
-      return;
-    }
-    if (in_fence) return;
+  for (const { line, number } of lines_outside_fences(text)) {
     for (const match of line.matchAll(MENTION_INVOCATION)) {
       const name = match[1] || match[2];
       if (!sets.skillNames.has(name)) {
-        add(index + 1, "absent-skill", "names `" + name + "` as a skill, and no `*/SKILL.md` in the tree provides it");
+        add(number, "absent-skill", "names `" + name + "` as a skill, and no `*/SKILL.md` in the tree provides it");
       }
     }
-    for (const match of line.matchAll(/`([^`\n]+)`/g)) {
-      const token = match[1].trim().split(/\s+/)[0];
+    for (const span of code_spans(line)) {
+      const token = span.trim().split(/\s+/)[0];
       if (token.length < 2 || !(token.startsWith("/") || token.startsWith("$AGENT_HOME/"))) continue;
       if (/^\/[a-z0-9][a-z0-9-]*$/.test(token)) continue;
       if (!in_zone(token)) continue;
       if (!declared(token)) {
-        add(index + 1, "undeclared-root", "names '" + token + "', inside a zone the manifest declares and under no root it names");
+        add(number, "undeclared-root", "names '" + token + "', inside a zone the manifest declares and under no root it names");
       }
     }
-  });
+  }
   return findings;
 }
 
-function seeded_from_dirs(dirs) {
+const SETUP_CORPUS = /^(workflow\/[^/]+\/skills\/initialize\/assets\/conventions)(?:\/([^/]+))?$/;
+
+function setup_from_dirs(dirs) {
   const names = [];
+  const roots = new Set();
   for (const dir of dirs) {
-    const match = /^workflow\/[^/]+\/skills\/initialize\/assets\/conventions\/([^/]+)$/.exec(dir);
-    if (match) names.push(match[1]);
+    const match = SETUP_CORPUS.exec(dir);
+    if (!match) continue;
+    roots.add(match[1] + "/");
+    if (match[2]) names.push(match[2]);
   }
-  return new Set(names);
+  return { seeded: new Set(names), setup_roots: [...roots] };
 }
 
 export function index(snapshot, root) {
@@ -133,7 +127,7 @@ export function index(snapshot, root) {
   for (const dir of dirs) path_set.add(dir);
   const anchors = new Map();
   for (const [path, text] of snapshot.files) anchors.set(path, anchors_of_text(text));
-  const seeded_set = seeded_from_dirs(dirs);
+  const { seeded: seeded_set, setup_roots } = setup_from_dirs(dirs);
   return {
     manifest: snapshot.manifest,
     tree: prefix,
@@ -142,6 +136,7 @@ export function index(snapshot, root) {
     anchors,
     dirs,
     seeded: seeded_set,
+    setup_roots,
     has_corpus: seeded_set.size > 0,
   };
 }

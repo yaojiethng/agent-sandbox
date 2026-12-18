@@ -9,7 +9,7 @@ import {
   mention_sets_index,
   index,
 } from "./resolution.mjs";
-import { check_routes_index } from "./agreement.mjs";
+import { check_routes_index, TAXONOMY_REL } from "./agreement.mjs";
 import { snapshot } from "./snapshot.mjs";
 import { tree as fs_tree } from "./tree.mjs";
 import { changes as git_changes, tree_at } from "./git_tree.mjs";
@@ -18,7 +18,6 @@ import { placements_of_manifest } from "../../src/build/placements.mjs";
 
 const MODEL_DIR_REL = "tests/model/reach";
 const CATALOG_REL = "tests/mutations/catalog.jsonl";
-const TAXONOMY_REL = "docs/reference/documentation_taxonomy.md";
 const FINDINGS_BEGIN = "<!-- BEGIN GENERATED: reach-findings -->";
 const FINDINGS_END = "<!-- END GENERATED: reach-findings -->";
 

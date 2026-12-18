@@ -1,7 +1,5 @@
 
-import { load_manifest_text } from "../../src/build/container-interface.mjs";
-
-export const MANIFEST_PATH = "src/build/container-interface.json";
+import { MANIFEST_REL, load_manifest_text } from "../../src/build/container-interface.mjs";
 
 export function snapshot(tree) {
   const files = new Map();
@@ -10,7 +8,7 @@ export function snapshot(tree) {
     const text = tree.read(path);
     if (text !== null) files.set(path, text);
   }
-  const manifest_text = tree.read(MANIFEST_PATH);
+  const manifest_text = tree.read(MANIFEST_REL);
   return {
     paths: tree.paths,
     dirs: tree.dirs || [],

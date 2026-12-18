@@ -1,11 +1,14 @@
+import { code_spans, lines_outside_fences } from "./markdown.mjs";
 import { has_path } from "./resolution.mjs";
 
-const TAXONOMY_REL = "docs/reference/documentation_taxonomy.md";
+export const TAXONOMY_REL = "docs/reference/documentation_taxonomy.md";
 
 function spans(text) {
-  return [...text.matchAll(/`([^`\n]+)`/g)]
-    .map((match) => match[1].trim())
-    .filter((value) => value.endsWith("/") && !value.includes("<"));
+  return lines_outside_fences(text).flatMap(({ line }) =>
+    code_spans(line)
+      .map((span) => span.trim())
+      .filter((value) => value.endsWith("/") && !value.includes("<")),
+  );
 }
 
 function reach_section(taxonomy) {
@@ -64,18 +67,9 @@ function reach_section(taxonomy) {
       add(folder, "`## Reach` names it as a delivered folder and the tree has no such directory");
     }
   }
-  for (const setup of project_setup_roots_index(ix)) {
+  for (const setup of ix.setup_roots || []) {
     if (!delivered.includes(setup)) add(setup, "the tree carries the project-setup corpus and `## Reach` names no route to it");
   }
   return { findings, mountPoints: mountPoints.length, folders: repositoryOnly.length + delivered.length };
-}
-
-function project_setup_roots_index(ix) {
-  const out = [];
-  for (const dir of ix.dirs || []) {
-    const match = /^workflow\/[^/]+\/skills\/initialize\/assets\/conventions$/.exec(dir);
-    if (match) out.push(dir + "/");
-  }
-  return out;
 }
 

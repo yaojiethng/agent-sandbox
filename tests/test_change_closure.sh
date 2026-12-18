@@ -114,6 +114,37 @@ test_a_relative_backticked_mention_reaches_the_closure() {
   assert_eq "$out" $'devlog/a.md\ndocs/b.md' "a relative backticked mention resolves against the referring file's directory"
 }
 
+test_a_fenced_mention_is_outside_the_closure() {
+  local out
+  out="$(run_closure \
+    '{"a.md":"```\nsee `docs/guide.md`\n```","docs/guide.md":"# guide","z.md":"# z"}' \
+    '{"a.md":"```\nsee `docs/guide.md`\n```","docs/guide.md":"# guide\n\nmore","z.md":"# z"}' \
+    '[{"path":"docs/guide.md","status":"modified"}]' \
+    change)"
+  assert_eq "$out" "docs/guide.md" "a backticked path inside a fenced block does not reach the closure"
+}
+
+test_an_untracked_file_is_an_added_change() {
+  local repo out
+  repo="$FIXTURE_DIR/repo"
+  mkdir -p "$repo"
+  git -C "$repo" init -q -b main
+  git -C "$repo" config user.email t@t.local
+  git -C "$repo" config user.name t
+  printf '# x\n' > "$repo/x.md"
+  git -C "$repo" add -A
+  git -C "$repo" commit -qm init
+  printf '# new\n' > "$repo/new.md"
+  out="$(node --input-type=module -e '
+    import { changes } from "'"$REPO_ROOT"'/scripts/lint/git_tree.mjs";
+    const list = changes(process.argv[1], "HEAD");
+    process.stdout.write(list.filter((change) => change.path === "new.md").map((change) => change.status).join(","));
+  ' "$repo")"
+  assert_eq "$out" "added" "an untracked file joins the change set as added"
+}
+
+run_test test_a_fenced_mention_is_outside_the_closure
+run_test test_an_untracked_file_is_an_added_change
 run_test test_a_relative_link_in_a_subdirectory_reaches_the_closure
 run_test test_a_relative_backticked_mention_reaches_the_closure
 run_test test_a_bad_rev_is_an_error_from_the_git_edge
