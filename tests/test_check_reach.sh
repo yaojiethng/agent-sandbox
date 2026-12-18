@@ -35,6 +35,7 @@ test_a_convention_inside_a_fence_is_not_flagged() { run_case convention_inside_a
 test_a_heading_inside_a_fence_is_not_an_anchor() { run_case heading_inside_a_fence_is_not_an_anchor; }
 test_a_git_tree_carries_its_directories() { run_case git_tree_carries_dirs; }
 test_the_command_line_reports_a_rule_the_markdown_gate_reports() { run_case command_line_rule; }
+test_index_field_set() { run_case index_field_set; }
 test_a_bound_model_is_clean() { run_case bound_model; }
 test_a_finding_row_with_no_catalog_row_is_named() { run_case model_missing_catalog_row; }
 test_an_empty_finding_cell_is_named() { run_case model_empty_cell; }
@@ -70,6 +71,7 @@ run_test test_a_convention_inside_a_fence_is_not_flagged
 run_test test_a_heading_inside_a_fence_is_not_an_anchor
 run_test test_a_git_tree_carries_its_directories
 run_test test_the_command_line_reports_a_rule_the_markdown_gate_reports
+run_test test_index_field_set
 run_test test_a_bound_model_is_clean
 run_test test_a_finding_row_with_no_catalog_row_is_named
 run_test test_an_empty_finding_cell_is_named

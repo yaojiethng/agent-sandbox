@@ -1,7 +1,6 @@
 
 import { dirname, resolve } from "node:path";
 
-import { manifest_rows } from "../../src/build/container-interface.mjs";
 import { context_of_file } from "../../src/build/placements.mjs";
 import { document } from "./markdown.mjs";
 import { has_path } from "./index.mjs";
@@ -141,42 +140,12 @@ export function check_file_index(ix, file, text, contexts) {
   return findings;
 }
 
-export function mention_sets_index(ix) {
-  const skillNames = new Set();
-  for (const path of ix.files.keys()) {
-    const match = /(?:^|\/)([^/]+)\/SKILL\.md$/.exec(path);
-    if (match) skillNames.add(match[1]);
-  }
-  const rows = (key) => (ix.manifest && Array.isArray(ix.manifest[key]) ? ix.manifest[key] : []);
-  const homes = rows("env")
-    .filter((row) => row.name === "AGENT_HOME" && typeof row.value === "string")
-    .map((row) => row.value);
-  const roots = [
-    ...rows("image").map((row) => row.destination),
-    ...rows("provision").flatMap((row) => [row.template, row.home]),
-    ...rows("mounts").map((row) => row.target),
-    ...rows("env").map((row) => row.value),
-    ...rows("session").map((row) => row.path),
-  ]
-    .filter((path) => typeof path === "string" && (path.startsWith("/") || path.startsWith("$AGENT_HOME/")))
-    .flatMap((path) => [path, ...homes.map((home) => path.replace(/^\$AGENT_HOME/, home))]);
-  const zones = [
-    ...new Set(
-      roots
-        .map((declaredRoot) =>
-          declaredRoot.startsWith("$AGENT_HOME/") ? declaredRoot : declaredRoot.split("/").slice(0, 3).join("/") + "/",
-        )
-        .filter((zone) => zone !== "/"),
-    ),
-  ];
-  return { skillNames, roots, zones };
-}
-
 export function check_file_index_rules(ix, file, text) {
   const contexts = context_of_file(ix.placements, ix.project_root, file, ix.readers);
-  const findings = check_file_index(ix, file, text, contexts);
-  if (!ix.has_corpus) return findings;
-  return findings.concat(unseeded_conventions(file, contexts, text, ix.seeded));
+  let findings = check_file_index(ix, file, text, contexts);
+  if (ix.has_corpus) findings = findings.concat(unseeded_conventions(file, contexts, text, ix.seeded));
+  if (ix.mention_files.has(file)) findings = findings.concat(check_mentions(file, text, ix.mention_sets));
+  return findings;
 }
 
 export function check_root_index(ix, files, skip = () => false) {
@@ -188,20 +157,6 @@ export function check_root_index(ix, files, skip = () => false) {
     out.push(...check_file_index_rules(ix, file, text));
   }
   return out;
-}
-
-export function mention_files_index(ix) {
-  if (!ix.manifest) return [];
-  const out = new Set();
-  for (const cell of manifest_rows(ix.manifest, "cells")) {
-    for (const source of cell.sources || []) {
-      for (const path of ix.files.keys()) {
-        if (!path.startsWith(source)) continue;
-        out.add(path);
-      }
-    }
-  }
-  return [...out].sort();
 }
 
 export function subject_finding(name, subject, message) {

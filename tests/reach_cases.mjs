@@ -12,12 +12,14 @@ import { check_routes_index } from "../scripts/lint/agreement.mjs";
 import { check_model } from "../scripts/lint/model.mjs";
 import { context_of_file, placements_of_manifest } from "../src/build/placements.mjs";
 import { read_at, walk_at } from "../scripts/lint/git_tree.mjs";
+import { document } from "../scripts/lint/markdown.mjs";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const GATE = join(REPO_ROOT, "scripts/check_reach.sh");
 const MANIFEST_REL = "src/build/container-interface.json";
 const TAXONOMY_REL = "docs/reference/documentation_taxonomy.md";
 const FINDINGS_REL = "tests/model/reach/findings.md";
+const MODEL_REL = "tests/model/reach/model.md";
 const CATALOG_REL = "tests/mutations/catalog.jsonl";
 const SETUP = "workflow/coding-agent/skills/initialize/assets/conventions/";
 const ROUTE_DIRS = ["src", "src/libs", "src/build", "docs", "docs/reference", "devlog"];
@@ -382,6 +384,19 @@ Object.assign(CASES, {
     return "change scope drops the model finding until the findings table changes";
   },
 });
+
+CASES.index_field_set = () => {
+  const model = readFileSync(join(REPO_ROOT, MODEL_REL), "utf8");
+  const row = document(model).rows.find((r) => r.cells[0] === "`Index`");
+  assert(row, "the model's loaded-values table names an Index row");
+  const fields = [...row.cells[1].matchAll(/`([^`]+)`/g)].map((match) => match[1]).sort();
+  const keys = Object.keys(index(file_walk_of({}), file_read_of({}), "/root")).sort();
+  assert(
+    fields.join(",") === keys.join(","),
+    "the model names " + fields.join(", ") + "; index() has " + keys.join(", "),
+  );
+  return "the Index field list is the closed set";
+};
 
 const [id, fixture] = process.argv.slice(2);
 const run = CASES[id];

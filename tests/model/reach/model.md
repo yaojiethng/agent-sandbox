@@ -26,7 +26,7 @@ The rules read the `Index`; nothing below reads a file or git.
 |---|---|---|
 | the walk | `(paths, dirs)`, a pair | `walk(root)` in `scripts/lint/tree.mjs` (the filesystem) or `walk_at(root, rev)` in `scripts/lint/git_tree.mjs` (a git revision) |
 | the read | `(files, manifest)`, a pair | `read(root, walk)` or `read_at(root, rev, walk)`: every `.md` text and the manifest, read once by either edge |
-| `Index` | `manifest`, `project_root`, `files`, `path_set`, `anchors`, `dirs`, `seeded`, `has_corpus`, `setup_roots`, `placements`, `readers` | `index(walk, read, project_root)`: the lookup the rules read |
+| `Index` | `manifest`, `project_root`, `files`, `path_set`, `anchors`, `dirs`, `seeded`, `has_corpus`, `setup_roots`, `placements`, `readers`, `mention_sets`, `mention_files` | `index(walk, read, project_root)`: the lookup the rules read |
 
 A test builds both pairs from a literal map with `file_walk_of(entries, dirs)` and `file_read_of(entries)`. The edges are the two modules above, and `scripts/lint/index.mjs` memois the `Index` per run root for a per-file caller. Directories are a filesystem fact: the filesystem walk carries `dirs` (it sees empty directories), and the git walk derives `dirs` from the paths it lists. The git edge reads the `.md` texts and the manifest through `cat-file --batch`.
 
@@ -54,5 +54,6 @@ resolve(context, target):
 | L4 | each finding row names a fixture and a mutation id the catalog carries, and the taxonomy renders the table | `check_model` in `scripts/lint/model.mjs`, run by `scripts/check_reach.sh` |
 | L5 | a link whose from-file and target are both untouched by a change still resolves | `tests/test_change_closure.sh` `test_untouched_link_is_outside_the_closure` |
 | L6 | in change scope a finding is reported only when the closure holds a file its check reads: the reference rules read their own file, the route check reads the manifest and the taxonomy, the model check reads the findings table, the taxonomy and the catalog | `tests/test_change_closure.sh`; `tests/test_check_reach.sh` `test_a_change_scope_reports_only_the_closure_files_findings`, `test_a_change_scope_drops_a_route_finding_until_its_documents_change`, `test_a_change_scope_drops_a_model_finding_until_its_documents_change`; `scripts/lint/reach_gate.mjs` |
+| L7 | `index()` computes every derived value a rule reads: the `Index` field list is the closed set | `tests/test_check_reach.sh` `test_index_field_set` compares the model row's field names with `Object.keys(index(...))` |
 
 **What the model does not state.** Whether a writer should reach for a link at all, whether a pointer names the situation it fires in, and whether a clause gives the reader's gain or the writer's motive are judgements about a sentence rather than predicates over the tree. They live in `communication-principle-make-your-referents-reachable`, and the ADR records why the quantifier above beat the alternatives.

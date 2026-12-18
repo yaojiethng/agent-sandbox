@@ -3,10 +3,7 @@ import { relative, resolve } from "node:path";
 import { readFileSync } from "node:fs";
 
 import {
-  check_mentions,
   check_root_index,
-  mention_files_index,
-  mention_sets_index,
   subject_finding,
 } from "./resolution.mjs";
 import { index } from "./index.mjs";
@@ -88,15 +85,6 @@ function main(argv) {
   const markdown = (paths) => [...paths].filter((path) => path.endsWith(".md"));
   const corpus = closure === null ? [...ix.files.keys()] : markdown(closure);
   const links = check_root_index(ix, corpus, skip);
-  const sets = mention_sets_index(ix);
-  const mention_files = new Set(mention_files_index(ix));
-  const mention_corpus = closure === null ? [...mention_files] : markdown(closure).filter((file) => mention_files.has(file));
-  for (const file of mention_corpus) {
-    if (skip(file)) continue;
-    const text = ix.files.get(file);
-    if (text === undefined) continue;
-    links.push(...check_mentions(file, text, sets));
-  }
   const label_of = (path) => {
     const rel = relative(root, path).replace(/\\/g, "/");
     return rel.startsWith("..") ? path : rel;

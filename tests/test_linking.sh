@@ -447,11 +447,33 @@ test_shipped_document_naming_a_seeded_convention_subfolder_is_clean() {
   assert_eq_num 0 "$(grep -c 'linking' <<< "$out")" 'a seeded convention subfolder is clean'
 }
 
+test_shipped_document_naming_an_absent_skill_is_flagged() {
+  local dir cfg out
+  dir="$(shipped_root absent_skill)"
+  printf 'Use the `absent-skill` skill here.\n' > "$dir/workflow/coding-agent/prompts/doc.md"
+  cfg="$(make_cfg)"
+  out="$(mdl_run "$dir" "$cfg")"
+  assert_contains "$out" 'absent-skill' 'the Markdown gate reports a skill invocation the tree does not provide'
+}
+
+test_shipped_document_naming_a_provided_skill_is_clean() {
+  local dir cfg out
+  dir="$(shipped_root provided_skill)"
+  mkdir -p "$dir/workflow/coding-agent/skills/present"
+  printf '# Present\n' > "$dir/workflow/coding-agent/skills/present/SKILL.md"
+  printf 'Use the `present` skill here.\n' > "$dir/workflow/coding-agent/prompts/doc.md"
+  cfg="$(make_cfg)"
+  out="$(mdl_run "$dir" "$cfg")"
+  assert_eq_num 0 "$(grep -c 'linking' <<< "$out")" 'a skill the tree provides is clean'
+}
+
 run_test test_shipped_document_naming_a_convention_subfolder_is_flagged
 run_test test_shipped_document_naming_a_seeded_convention_subfolder_is_clean
 run_test test_shipped_document_naming_an_unseeded_convention_is_flagged
 run_test test_shipped_document_naming_a_seeded_convention_is_clean
 run_test test_shipped_document_with_the_generic_form_is_clean
 run_test test_project_scoped_document_naming_an_unseeded_convention_is_clean
+run_test test_shipped_document_naming_an_absent_skill_is_flagged
+run_test test_shipped_document_naming_a_provided_skill_is_clean
 
 test_done
