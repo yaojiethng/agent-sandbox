@@ -82,11 +82,14 @@ function is_active_record(text) {
   return /^status:\s*Active\s*$/m.test(frontmatter(text));
 }
 
-export function record_exempt(layout, file, text) {
-  const archives = Array.isArray(layout.recordArchives) ? layout.recordArchives : record_archives(layout);
-  if (archives.some((tree) => file.startsWith(tree))) return true;
-  if (!record_trees(layout).some((tree) => file.startsWith(tree))) return false;
+export function record_exempt(scope, file, text) {
+  if ((scope.recordArchives ?? []).some((tree) => file.startsWith(tree))) return true;
+  if (!(scope.recordTrees ?? []).some((tree) => file.startsWith(tree))) return false;
   return !is_active_record(text);
+}
+
+export function record_scope(layout) {
+  return { recordTrees: record_trees(layout), recordArchives: record_archives(layout) };
 }
 
 function field(block, name) {

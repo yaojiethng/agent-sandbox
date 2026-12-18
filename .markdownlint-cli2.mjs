@@ -20,10 +20,10 @@
 //   devlog/handovers/    -- closed handovers, written before the current paths
 //   devlog/discussions/  -- closed discussion records, pre-M1.5 restructure
 //   docs/adr/archive/    -- superseded ADRs, kept for the decision history
-import { load_layout, record_archives, record_trees } from "./src/build/record-layout.mjs";
+import { load_layout, record_scope } from "./src/build/record-layout.mjs";
 
-export const recordTrees = record_trees(load_layout());
-export const recordArchives = record_archives(load_layout());
+const recordScope = record_scope(load_layout());
+export const recordTrees = recordScope.recordTrees;
 
 export default {
   config: {
@@ -62,7 +62,7 @@ export default {
     // 800 files clean over an empty rule set. The list is passed because the
     // rule reads its carve-out from params.config, and a bare `true` would
     // exempt nothing and report every closed record.
-    "linking": { recordTrees, recordArchives },
+    "linking": recordScope,
     // doc-wrap: one paragraph per physical line, registered as of the
     // maintenance pass that found it enabled but never registered. The record
     // trees are exempt; legacyFiles names live files not yet reflowed, exempt
@@ -70,7 +70,7 @@ export default {
     // on the commit that next touches them, so an entry ends when its file is
     // edited rather than never.
     "doc-wrap": {
-      recordTrees,
+      ...recordScope,
       legacyFiles: [
         "docs/adr/agent_sandbox_two_container_separation.md",
         "docs/adr/container_host_correspondence_mechanism.md",

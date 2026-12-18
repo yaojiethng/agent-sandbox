@@ -17,7 +17,7 @@ import { tree as fs_tree } from "./tree.mjs";
 import { changes as git_changes, tree_at } from "./git_tree.mjs";
 import { reach_closure } from "./change_closure.mjs";
 import { load_manifest_text, MANIFEST_REL } from "../../src/build/container-interface.mjs";
-import { record_exempt } from "../../src/build/record-layout.mjs";
+import { record_exempt, record_scope, LAYOUT_REL } from "../../src/build/record-layout.mjs";
 
 const MODEL_DIR_REL = "tests/model/reach";
 const FINDINGS_REL = MODEL_DIR_REL + "/findings.md";
@@ -37,12 +37,12 @@ function require_text(path, flag) {
 }
 
 function layout_of(t) {
-  const text = t.read("src/build/record-layout.json");
+  const text = t.read(LAYOUT_REL);
   if (text === null) return {};
   try {
     return JSON.parse(text);
   } catch (error) {
-    throw new Error("reach: src/build/record-layout.json does not parse: " + error.message);
+    throw new Error("reach: " + LAYOUT_REL + " does not parse: " + error.message);
   }
 }
 
@@ -83,7 +83,8 @@ function main(argv) {
 
   const routes = check_routes_index(ix);
   const layout = layout_of(fsTree);
-  const skip = (file) => record_exempt(layout, file, ix.files.get(file) || "");
+  const records = record_scope(layout);
+  const skip = (file) => record_exempt(records, file, ix.files.get(file) || "");
   const markdown = (paths) => [...paths].filter((path) => path.endsWith(".md"));
   const corpus = closure === null ? [...ix.files.keys()] : markdown(closure);
   const links = check_root_index(ix, corpus, skip);
