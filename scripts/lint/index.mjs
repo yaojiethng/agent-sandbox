@@ -27,7 +27,7 @@ function setup_from_dirs(dirs) {
 
 export function index(snapshot, project_root) {
   const prefix = String(project_root).replace(/\/+$/, "") + "/";
-  const dirs = snapshot.dirs || [];
+  const dirs = snapshot.dirs;
   const path_set = new Set(snapshot.paths);
   for (const dir of dirs) path_set.add(dir);
   const anchors = new Map();

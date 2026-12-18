@@ -66,11 +66,16 @@ export function tree_at(root, rev) {
     .filter((line) => line.trim() !== "")
     .filter((path) => !path.split("/").some((part) => IGNORE.has(part)))
     .sort();
+  const dirs = [...new Set(paths.flatMap((path) => {
+    const parts = path.split("/").slice(0, -1);
+    return parts.map((_, index) => parts.slice(0, index + 1).join("/"));
+  }))].sort();
   const read_paths = paths.filter((path) => path.endsWith(".md") || path === MANIFEST_REL);
   const blobs = read_blobs(root, rev, read_paths);
   const set = new Set(paths);
   return {
     paths,
+    dirs,
     read(path) {
       if (blobs.has(path)) return blobs.get(path);
       if (!set.has(path)) return null;

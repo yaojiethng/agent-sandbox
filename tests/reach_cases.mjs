@@ -12,6 +12,7 @@ import { index, repo_index } from "../scripts/lint/index.mjs";
 import { check_routes_index } from "../scripts/lint/agreement.mjs";
 import { check_model } from "../scripts/lint/model.mjs";
 import { context_of_file, placements_of_manifest } from "../src/build/placements.mjs";
+import { tree_at } from "../scripts/lint/git_tree.mjs";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const GATE = join(REPO_ROOT, "scripts/check_reach.sh");
@@ -67,9 +68,7 @@ const findings_text = (rows) => "# Fixture findings\n\n" + FINDINGS_TABLE + rows
 const rendered_block = (rows) => "\n" + FINDINGS_TABLE + rows + FINDINGS_END;
 
 function index_of(files, dirs = ROUTE_DIRS) {
-  const tree = file_tree_of(files);
-  tree.dirs = dirs;
-  return index(snapshot(tree), "/root");
+  return index(snapshot(file_tree_of(files, dirs)), "/root");
 }
 
 function route_index({ destinations = ["/opt/sandbox/lib/"], mounts = ["/opt/sandbox/"], extra_source, folder, setup, dirs = ROUTE_DIRS } = {}) {
@@ -187,6 +186,18 @@ CASES.heading_inside_a_fence_is_not_an_anchor = () => {
   const ix = index_of({ [MANIFEST_REL]: manifest_text(["/opt/sandbox/lib/"]), "src/libs/notes.md": text });
   expect_findings(check_file_index_rules(ix, "src/libs/notes.md", text), "missing-fragment");
   return "a heading inside a fence is not an anchor";
+};
+CASES.git_tree_carries_dirs = (root) => {
+  write_fixture(root, {
+    dirs: [...ROUTE_DIRS, SETUP + "work-log"],
+    files: { [SETUP + "work-log/SKILL.md"]: "# work-log\n" },
+  });
+  git_commit(root);
+  const t = tree_at(root, "HEAD");
+  assert(t.dirs.includes(SETUP + "work-log"), "a git tree derives its directories from the paths it lists");
+  const ix = index(snapshot(t), root);
+  assert(ix.has_corpus, "a git-tree index sees the seeded corpus");
+  return "a git tree carries its directories";
 };
 
 CASES.section_boundary = () => {

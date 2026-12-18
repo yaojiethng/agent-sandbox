@@ -40,10 +40,11 @@ export function tree(dir) {
   };
 }
 
-export function file_tree_of(entries) {
+export function file_tree_of(entries, dirs = []) {
   const paths = Object.keys(entries).sort();
   return {
     paths,
+    dirs,
     read(path) {
       return Object.prototype.hasOwnProperty.call(entries, path) ? entries[path] : null;
     },
