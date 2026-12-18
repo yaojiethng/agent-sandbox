@@ -6,13 +6,6 @@
 # stays in scripts/lint.sh.
 #
 # BLOCKING: exits 1 when any gate reports findings or cannot run.
-#
-# All gates always run, so a failure in one never hides the others. The gates
-# run concurrently (background jobs), which cuts the wall time; each gate's
-# output is captured to a temp file and printed on completion, so the report is
-# deterministic despite the concurrency. The exit code is a verdict, not a
-# count: 0 = all clean, 1 = at least one failed (see
-# pattern p-14).
 
 set -uo pipefail
 

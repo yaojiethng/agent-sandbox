@@ -35,8 +35,7 @@ test_setup
 LINT="$REPO_ROOT/scripts/lint.sh"
 REPO_GATE="$REPO_ROOT/scripts/check_repo.sh"
 
-# read_gate_names FILE -- print FILE's GATES members as one space-separated
-# line, read from the wrapped array with sed so the umbrella is not executed.
+# read_gate_names FILE -- print FILE's GATES members as one space-separated line.
 read_gate_names() {
   sed -n '/^GATES=(/,/^)/p' "$1" \
     | sed -e 's/^GATES=(//' -e 's/)$//' \
@@ -432,7 +431,7 @@ test_lint_gate_set_is_complete() {
     assert_contains "$(read_gate_names "$REPO_GATE")" "$g" "the repository gate includes $g"
   done
   # check_*.sh invoked by other entry points (the repo Makefile, `/commit`),
-  # never by either umbrella; check_repo.sh is the repository umbrella.
+  # never by either umbrella.
   local non_umbrella="check_lib_liveness.sh check_test_coverage.sh check_test_liveness.sh check_test_smoke.sh check_commit_message.sh check_repo.sh"
   for f in "$REPO_ROOT"/scripts/check_*.sh; do
     base=$(basename "$f")

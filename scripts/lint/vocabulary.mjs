@@ -2,11 +2,6 @@
 // The vocabulary scanner: the shipping instruction surfaces against the
 // reserved vocabulary. The gate wrapper is scripts/check_vocabulary.sh.
 //
-// The prose of a surface is the lines outside a fence, with HTML comments and
-// inline code spans blanked, so a name carries no match. The subject set is the
-// `image` rows whose destination is the workflow agent tree or the shipped
-// docs, read through the manifest's one reader.
-//
 // Usage: node vocabulary.mjs [--root DIR]
 
 import { readFileSync, readdirSync, statSync } from "node:fs";

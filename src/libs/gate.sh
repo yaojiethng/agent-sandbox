@@ -20,8 +20,3 @@ require_scanner() {
     return 1
   fi
 }
-
-# gate_clean  --  print the wrapper's clean summary line.
-gate_clean() {
-  echo "Clean (${SECONDS}s)"
-}
