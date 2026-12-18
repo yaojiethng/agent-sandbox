@@ -14,7 +14,6 @@ import { snapshot } from "./snapshot.mjs";
 import { tree as fs_tree } from "./tree.mjs";
 import { changes as git_changes, tree_at } from "./git_tree.mjs";
 import { reach_closure } from "./change_closure.mjs";
-import { placements_of_manifest } from "../../src/build/placements.mjs";
 
 const MODEL_DIR_REL = "tests/model/reach";
 const CATALOG_REL = "tests/mutations/catalog.jsonl";
@@ -228,7 +227,6 @@ function main(argv) {
       taxonomy: label_of(modelPaths.taxonomy),
     },
   });
-  const placements = placements_of_manifest(ix.manifest, ix.tree);
   const findings = [...routes.findings, ...links, ...model.findings];
   for (const finding of findings) process.stdout.write(finding.detail + "\n");
   process.stdout.write(
@@ -240,7 +238,7 @@ function main(argv) {
           " folder(s), " +
           model.names +
           " finding(s), " +
-          placements.length +
+          ix.placements.length +
           " placement(s)" +
           (closure === null ? "" : ", " + closure.size + " file(s) in the change closure") +
           " and the reference walk\n"

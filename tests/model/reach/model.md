@@ -14,7 +14,7 @@
 **The two derivations.**
 
 - `placements_of_manifest(manifest, tree)` projects the manifest once: one row per `image` destination, per `provision` home, per `cells` runtime path, and one for the working tree the scan runs in.
-- `context_of_file(manifest, tree, file)` maps a file to the readers that hold it: one context per placement whose source holds the file, and the working-tree reader when no delivery placement does. Two placements that land the file at one path are one reader.
+- `context_of_file(placements, tree, file)` maps a file to the readers that hold it: one context per placement whose source holds the file, and the working-tree reader when no delivery placement does. Two placements that land the file at one path are one reader.
 
 Both live in `src/build/placements.mjs` and take the loaded index's manifest and tree; the gate holds no second projection and no root-taking wrapper.
 
@@ -26,7 +26,7 @@ The rules read three values, and nothing below reads a file or git.
 |---|---|---|
 | `Tree` | `paths`, `read(path)` | the filesystem (`scripts/lint/tree.mjs`) or a git revision (`scripts/lint/git_tree.mjs`) |
 | `Snapshot` | `paths`, `dirs`, `files`, `manifest` | `snapshot(tree)`: every `.md` text and the manifest, read once |
-| `Index` | `manifest`, `tree`, `files`, `path_set`, `anchors`, `dirs`, `seeded`, `has_corpus`, `setup_roots` | `index(snapshot, root)`: the lookup the rules read |
+| `Index` | `manifest`, `tree`, `files`, `path_set`, `anchors`, `dirs`, `seeded`, `has_corpus`, `setup_roots`, `placements` | `index(snapshot, root)`: the lookup the rules read |
 
 A `Tree` is the one value every edge produces; a test builds one from a literal map. The edges are the two modules above, and `scripts/lint/index.mjs` memois the `Index` per run root for a per-file caller. Directories are a filesystem fact: the filesystem edge carries `dirs` (its walk sees empty directories), the git edge carries none, and `snapshot` records them.
 

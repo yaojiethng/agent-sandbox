@@ -2,7 +2,7 @@
 import { dirname, resolve } from "node:path";
 
 import { manifest_rows } from "../../src/build/container-interface.mjs";
-import { context_of_file } from "../../src/build/placements.mjs";
+import { context_of_file, placements_of_manifest } from "../../src/build/placements.mjs";
 import { code_spans, lines_outside_fences } from "./markdown.mjs";
 
 const EXTERNAL = /^(https?:|mailto:|tel:|data:)/;
@@ -128,6 +128,7 @@ export function index(snapshot, root) {
   const anchors = new Map();
   for (const [path, text] of snapshot.files) anchors.set(path, anchors_of_text(text));
   const { seeded: seeded_set, setup_roots } = setup_from_dirs(dirs);
+  const placements = placements_of_manifest(snapshot.manifest, prefix);
   return {
     manifest: snapshot.manifest,
     tree: prefix,
@@ -137,6 +138,7 @@ export function index(snapshot, root) {
     dirs,
     seeded: seeded_set,
     setup_roots,
+    placements,
     has_corpus: seeded_set.size > 0,
   };
 }
@@ -167,8 +169,7 @@ function resolve_in_index(ix, context, path) {
   return { ok: false, name: "missing-target", why: target + " maps to no file in the tree" };
 }
 
-export function check_file_index(ix, file, text) {
-  const contexts = context_of_file(ix.manifest, ix.tree, file);
+export function check_file_index(ix, file, text, contexts) {
   const findings = [];
   if (contexts.length === 0) {
     throw new Error(
@@ -231,9 +232,10 @@ export function mention_sets_index(ix) {
 }
 
 export function check_file_index_rules(ix, file, text) {
-  const findings = check_file_index(ix, file, text);
+  const contexts = context_of_file(ix.placements, ix.tree, file);
+  const findings = check_file_index(ix, file, text, contexts);
   if (!ix.has_corpus) return findings;
-  return findings.concat(unseeded_conventions(file, context_of_file(ix.manifest, ix.tree, file), text, ix.seeded));
+  return findings.concat(unseeded_conventions(file, contexts, text, ix.seeded));
 }
 
 export function check_root_index(ix, files, skip = () => false) {

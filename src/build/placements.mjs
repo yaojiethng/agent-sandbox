@@ -34,7 +34,7 @@ export function placements_of_manifest(manifest, tree) {
   return out;
 }
 
-function readers_of_manifest(manifest, tree) {
+function readers_of_placements(placements, tree) {
   const by = new Map();
   const add = (id, via, provider, row) => {
     if (!by.has(id)) by.set(id, { id, via, provider, roots: [] });
@@ -42,7 +42,7 @@ function readers_of_manifest(manifest, tree) {
     if (reader.roots.some((held) => held.root === row.root)) return;
     reader.roots.push({ root: row.root, source: row.source });
   };
-  for (const row of placements_of_manifest(manifest, tree)) {
+  for (const row of placements) {
     if (row.via === "worktree") continue;
     const inside = row.root.startsWith(tree);
     if (inside) {
@@ -55,12 +55,12 @@ function readers_of_manifest(manifest, tree) {
   return [...by.values()];
 }
 
-export function context_of_file(manifest, tree, file) {
+export function context_of_file(placements, tree, file) {
   const rel = String(file).replace(/^\.\//, "");
-  const all = readers_of_manifest(manifest, tree);
+  const all = readers_of_placements(placements, tree);
   const out = [];
   const seen = new Set();
-  for (const row of placements_of_manifest(manifest, tree)) {
+  for (const row of placements) {
     if (row.via === "worktree" || row.source === "" || !rel.startsWith(row.source)) continue;
     const at = row.root + rel.slice(row.source.length);
     const id = row.root.startsWith(tree) ? "worktree" : `container:${row.provider}`;
