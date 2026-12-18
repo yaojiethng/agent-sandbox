@@ -17,7 +17,7 @@ run_closure() {
     const b = snapshot(tree_of(JSON.parse(before)));
     const a = snapshot(tree_of(JSON.parse(after)));
     const list = JSON.parse(changes);
-    const out = mode === "reach" ? reach_closure(b, a, list) : [...change_closure(b, a, list)].sort();
+    const out = mode === "reach" ? reach_closure(b, a, list) : [...change_closure(b, list)].sort();
     process.stdout.write(out.join("\n"));
   ' "$1" "$2" "$3" "$4"
 }
@@ -94,6 +94,28 @@ test_a_bad_rev_is_an_error_from_the_git_edge() {
   assert_not_contains "$out" "returned" "a bad revision does not return an empty change set"
 }
 
+test_a_relative_link_in_a_subdirectory_reaches_the_closure() {
+  local out
+  out="$(run_closure \
+    '{"devlog/a.md":"[to b](../docs/b.md)","docs/b.md":"# b","z.md":"# z"}' \
+    '{"devlog/a.md":"[to b](../docs/b.md)","docs/b.md":"# b\n\nmore","z.md":"# z"}' \
+    '[{"path":"docs/b.md","status":"modified"}]' \
+    change)"
+  assert_eq "$out" $'devlog/a.md\ndocs/b.md' "a relative link resolves against the referring file's directory"
+}
+
+test_a_relative_backticked_mention_reaches_the_closure() {
+  local out
+  out="$(run_closure \
+    '{"devlog/a.md":"see `../docs/b.md`","docs/b.md":"# b","z.md":"# z"}' \
+    '{"devlog/a.md":"see `../docs/b.md`","docs/b.md":"# b\n\nmore","z.md":"# z"}' \
+    '[{"path":"docs/b.md","status":"modified"}]' \
+    change)"
+  assert_eq "$out" $'devlog/a.md\ndocs/b.md' "a relative backticked mention resolves against the referring file's directory"
+}
+
+run_test test_a_relative_link_in_a_subdirectory_reaches_the_closure
+run_test test_a_relative_backticked_mention_reaches_the_closure
 run_test test_a_bad_rev_is_an_error_from_the_git_edge
 run_test test_untouched_link_is_outside_the_closure
 run_test test_ref_a_changed_path_is_in_the_closure
