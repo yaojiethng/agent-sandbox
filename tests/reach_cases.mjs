@@ -94,10 +94,10 @@ function route_index({ destinations = ["/opt/sandbox/lib/"], mounts = ["/opt/san
   );
 }
 
-function model_of({ rows = MODEL_ROWS, rendered = MODEL_ROWS } = {}) {
+function model_of({ rows = MODEL_ROWS, rendered = MODEL_ROWS, catalog = MODEL_CATALOG } = {}) {
   return check_model({
     findings_text: findings_text(rows),
-    catalog_text: MODEL_CATALOG,
+    catalog_text: catalog,
     taxonomy_text: taxonomy_text(["/opt/sandbox/"]) + rendered_block(rendered),
     labels: { findings: FINDINGS_REL, catalog: CATALOG_REL, taxonomy: TAXONOMY_REL },
   });
@@ -232,6 +232,17 @@ for (const [id, rows, rendered, needle] of MODEL_CASES) {
     return needle === null ? "a source the taxonomy renders and the catalog carries is clean" : "the model finding names " + needle;
   };
 }
+CASES.model_malformed_catalog_line = () => {
+  const model = model_of({ catalog: MODEL_CATALOG + "not json\n" });
+  expect_findings(model.findings, "line 8 does not parse");
+  return "a catalog line that does not parse is named with its line";
+};
+CASES.model_backticked_rule_cell_is_not_drift = () => {
+  const backticked = MODEL_ROWS.replace("a token beside \"skill\" names no provided skill", "`a token beside skill names no provided skill`");
+  const model = model_of({ rows: backticked, rendered: backticked });
+  expect_findings(model.findings, null);
+  return "a backticked rule cell renders as it was read";
+};
 
 Object.assign(CASES, {
   command_line_rule: (root) => {

@@ -20,7 +20,7 @@ function block_of(text, begin, end) {
 function finding_rows(text) {
   const rows = [];
   for (const { cells: raw } of document(text).rows) {
-    const cells = raw.map((cell) => (/^`[^`]*`$/.test(cell) ? cell.slice(1, -1) : cell));
+    const cells = raw.map((cell, i) => (i === 0 || i === 3 ? cell.replace(/^`([^`]*)`$/, "$1") : cell));
     if (cells[0] === "Finding" || cells.length < 4) continue;
     rows.push({ name: cells[0], rule: cells[1], fixture: cells[2], mutation: cells[3] });
   }
@@ -37,15 +37,17 @@ function render_findings(rows) {
 
 function catalog_ids(text) {
   const ids = new Set();
-  for (const line of text.split("\n")) {
+  const malformed = [];
+  for (const [index, line] of text.split("\n").entries()) {
     if (line.trim() === "") continue;
     try {
       const row = JSON.parse(line);
       if (row.id !== undefined) ids.add(String(row.id));
     } catch {
+      malformed.push(index + 1);
     }
   }
-  return ids;
+  return { ids, malformed };
 }
 
 export function check_model({ findings_text, catalog_text, taxonomy_text, labels }) {
@@ -60,7 +62,8 @@ export function check_model({ findings_text, catalog_text, taxonomy_text, labels
     add(where, "declares no finding row inside its generated block");
     return { findings, rowCount: 0 };
   }
-  const ids = catalog_ids(catalog_text);
+  const catalog = catalog_ids(catalog_text);
+  for (const line of catalog.malformed) add(catalog_label, "line " + line + " does not parse");
   for (const row of rows) {
     if (!row.rule || !row.fixture || !row.mutation) {
       add(where, "the row for `" + row.name + "` leaves a cell empty");
@@ -70,7 +73,7 @@ export function check_model({ findings_text, catalog_text, taxonomy_text, labels
       add(where, "the row for `" + row.name + "` names no mutation id");
       continue;
     }
-    if (!ids.has(row.mutation)) {
+    if (!catalog.ids.has(row.mutation)) {
       add(where, "the row for `" + row.name + "` names mutation " + row.mutation + ", which " + catalog_label + " does not carry");
     }
   }

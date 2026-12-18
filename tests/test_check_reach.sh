@@ -40,6 +40,8 @@ test_a_bound_model_is_clean() { run_case bound_model; }
 test_a_finding_row_with_no_catalog_row_is_named() { run_case model_missing_catalog_row; }
 test_an_empty_finding_cell_is_named() { run_case model_empty_cell; }
 test_a_drifted_render_is_named() { run_case model_drifted_render; }
+test_a_malformed_catalog_line_is_named() { run_case model_malformed_catalog_line; }
+test_a_backticked_rule_cell_is_not_drift() { run_case model_backticked_rule_cell_is_not_drift; }
 test_every_file_has_a_context() { run_case every_file_has_a_context; }
 test_a_root_without_a_trailing_slash_maps_the_same() { run_case root_without_a_trailing_slash; }
 test_a_missing_model_override_is_named() { run_case missing_model_override; }
@@ -76,6 +78,8 @@ run_test test_a_bound_model_is_clean
 run_test test_a_finding_row_with_no_catalog_row_is_named
 run_test test_an_empty_finding_cell_is_named
 run_test test_a_drifted_render_is_named
+run_test test_a_malformed_catalog_line_is_named
+run_test test_a_backticked_rule_cell_is_not_drift
 run_test test_every_file_has_a_context
 run_test test_a_root_without_a_trailing_slash_maps_the_same
 run_test test_a_missing_model_override_is_named
