@@ -480,10 +480,8 @@ run_test test_link_resolves_in_every_context_of_the_file
 run_test test_link_between_two_instruction_roots_is_clean
 run_test test_repository_link_from_an_instruction_root_is_flagged
 
-# The seeded-convention cases. The names are read from the repository's own
-# `initialize` corpus, so `work-log` is seeded and `numbering` is not. The
-# fixture supplies only the document and its shipped-ness; the corpus is the
-# real one the rule reads.
+# The seeded-convention cases. The fixture plants the repository's convention
+# directories, so `work-log` is seeded and `numbering` is not.
 
 test_shipped_document_naming_an_unseeded_convention_is_flagged() {
   local dir cfg out
