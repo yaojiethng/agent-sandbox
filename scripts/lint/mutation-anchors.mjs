@@ -17,13 +17,23 @@ function read_baseline() {
 
 function stale_rows() {
   const out = [];
-  for (const line of fs.readFileSync(CATALOG, "utf8").split("\n")) {
-    if (!line.trim() || line.includes('"schema"')) continue;
-    const row = JSON.parse(line);
-    if (row.control) continue;
-    const subject = path.join(ROOT, row.subject);
-    const found = fs.existsSync(subject) && fs.readFileSync(subject, "utf8").includes(row.old);
-    if (!found) out.push(row);
+  const subjects = new Map();
+  const lines = fs.readFileSync(CATALOG, "utf8").split("\n");
+  for (const [index, line] of lines.entries()) {
+    if (!line.trim()) continue;
+    let row;
+    try {
+      row = JSON.parse(line);
+    } catch (error) {
+      throw new Error("mutation-anchors: " + CATALOG + " line " + (index + 1) + " does not parse: " + error.message);
+    }
+    if (row.schema !== undefined || row.control) continue;
+    if (!subjects.has(row.subject)) {
+      const subject = path.join(ROOT, row.subject);
+      subjects.set(row.subject, fs.existsSync(subject) ? fs.readFileSync(subject, "utf8") : null);
+    }
+    const text = subjects.get(row.subject);
+    if (text === null || !text.includes(row.old)) out.push(row);
   }
   return out;
 }

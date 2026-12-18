@@ -15,7 +15,7 @@ write_fixture() {
   local line="$1"
   mkdir -p "$FIXTURE_DIR/scripts/lint" "$FIXTURE_DIR/tests/mutations"
   printf 'const anchor = "the old text";\n' > "$FIXTURE_DIR/scripts/lint/subject.mjs"
-  printf '"schema":1\n%s\n' "$line" > "$FIXTURE_DIR/tests/mutations/catalog.jsonl"
+  printf '{"schema":1}\n%s\n' "$line" > "$FIXTURE_DIR/tests/mutations/catalog.jsonl"
 }
 
 run_gate() {
@@ -69,11 +69,20 @@ test_this_repository_is_clean() {
   assert_rc 0 "$RUN_RC" "the shipped catalog passes its own anchor gate"
 }
 
+test_a_malformed_catalog_line_is_refused() {
+  write_fixture '{"id":1,"name":"R1","subject":"scripts/lint/subject.mjs","old":"const anchor = \"the old text\";","new":"const anchor = null;"}'
+  printf 'not json\n' >> "$FIXTURE_DIR/tests/mutations/catalog.jsonl"
+  run_gate
+  assert_rc 1 "$RUN_RC" "a catalog line that does not parse fails the gate"
+  assert_contains "$RUN_OUT" "does not parse" "the malformed line is named as unparseable"
+}
+
 run_test test_this_repository_is_clean
 run_test test_a_fresh_anchor_is_clean
 run_test test_a_stale_row_is_a_finding
 run_test test_a_baselined_stale_row_is_clean_until_it_is_repointed
 run_test test_a_repointed_row_leaves_the_baseline_as_pruinable
 run_test test_a_control_row_is_not_anchored
+run_test test_a_malformed_catalog_line_is_refused
 
 test_done "mutation anchors gate"
