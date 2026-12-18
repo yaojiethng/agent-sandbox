@@ -98,7 +98,7 @@ Every file serves one subject in one Diataxis mode. Two documents may serve one 
 
 See [`docs/reference/iteration_protocol.md`](docs/reference/iteration_protocol.md) for the criteria and the close mechanics.
 
-**Code** -- Consistent with the existing provider structure under `src/reasoning/agent-runtime/`. Language and style conventions are established incrementally.
+**Code** -- Consistent with the existing provider structure under `src/reasoning/agent-runtime/`. Language and style conventions are established incrementally. `node scripts/report_code_quality.mjs [path ...]` reports a path's code quality -- lines, comment weight, exports and params, cyclomatic complexity, ambient-state boundary and repeated blocks -- so a structural change is judged by two runs over one scope.
 
 ## Missing Documents
 
