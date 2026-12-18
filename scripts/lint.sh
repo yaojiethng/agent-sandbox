@@ -18,8 +18,8 @@
 # (check_skill_sources.sh), the skill-layer gate (check_skill_map.sh) and the
 # package-manifest gate (check_skill_packages.sh), the eval-layout gate
 # (check_eval_layout.sh), the surface-table gate
-# (check_surface_table.sh); the
-# Markdown gate carries the doc-wrap and linking
+# (check_surface_table.sh), the mutation-anchor gate
+# (check_mutation_anchors.sh); the Markdown gate carries the doc-wrap and linking
 # rules. BLOCKING: exits 1 when any gate reports findings or cannot run.
 #
 # All gates always run, so a failure in one never hides the others. The gates
@@ -40,6 +40,7 @@ GATES=(
   check_eval_layout.sh
   check_eval_entrypoint.sh
   check_code_snippets.sh
+  check_mutation_anchors.sh
   check_shell.sh
   check_lib_contract.sh
   check_markdown.sh

@@ -1,0 +1,25 @@
+# scripts/lint/mutation-anchors.baseline
+# Mutation rows whose `old` text no longer sits in its subject when the gate
+# landed. Regenerate with: bash scripts/check_mutation_anchors.sh --update
+# An entry leaving this file is the edit that repoints a row.
+15
+16
+26
+28
+31
+55
+60
+61
+71
+72
+116
+118
+171
+177
+215
+216
+217
+219
+222
+240
+247
