@@ -21,6 +21,7 @@ import { readFileSync, existsSync } from "fs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "path";
 import { fileURLToPath } from "url";
 import { loadPiFrontmatter } from "./pi-frontmatter.mjs";
+import { lines_outside_fences } from "./markdown.mjs";
 import { kind_archive, kind_root, load_layout, walk_kind } from "../../src/build/record-layout.mjs";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -97,16 +98,10 @@ function frontmatterOf(text) {
 /** Top-level section headings, ignoring fenced code blocks. */
 function headings(text) {
   const out = [];
-  let fence = false;
-  text.split("\n").forEach((line, i) => {
-    if (/^\s*```/.test(line)) {
-      fence = !fence;
-      return;
-    }
-    if (fence) return;
+  for (const { line, number } of lines_outside_fences(text)) {
     const match = /^## (.+?)\s*$/.exec(line);
-    if (match) out.push({ name: match[1], line: i + 1 });
-  });
+    if (match) out.push({ name: match[1], line: number });
+  }
   return out;
 }
 

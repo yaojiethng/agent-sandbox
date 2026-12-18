@@ -26,6 +26,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fenced_blocks } from './markdown.mjs';
 
 const argv = process.argv.slice(2);
 const rootArg = argv.indexOf('--root');
@@ -68,30 +69,22 @@ const MARKER = /^<!-- snippet: (.*?) -->$/;
 const blocks = [];
 
 for (const file of markdownFiles(path.join(ROOT, 'docs'))) {
-  const lines = fs.readFileSync(file, 'utf8').split('\n');
-  let open = -1;
-  let marker = null;
-  let markerLine = 0;
-  for (let i = 0; i < lines.length; i += 1) {
-    const fence = /^\s*```/.exec(lines[i]);
-    if (!fence) continue;
-    if (open === -1) {
-      open = i;
-      marker = null;
-      for (let j = i - 1; j >= 0; j -= 1) {
-        if (lines[j].trim() === '') continue;
-        const m = MARKER.exec(lines[j].trim());
-        if (m) {
-          marker = m[1].trim();
-          markerLine = j + 1;
-        }
-        break;
+  const text = fs.readFileSync(file, 'utf8');
+  const lines = text.split('\n');
+  for (const { start, end } of fenced_blocks(text)) {
+    let marker = null;
+    let markerLine = 0;
+    for (let j = start - 1; j >= 0; j -= 1) {
+      if (lines[j].trim() === '') continue;
+      const m = MARKER.exec(lines[j].trim());
+      if (m) {
+        marker = m[1].trim();
+        markerLine = j + 1;
       }
-    } else {
-      const body = normalize(lines.slice(open + 1, i));
-      blocks.push({ file: rel(file), line: open + 1, marker, markerLine, body, hash: hash(body) });
-      open = -1;
+      break;
     }
+    const body = normalize(lines.slice(start + 1, end));
+    blocks.push({ file: rel(file), line: start + 1, marker, markerLine, body, hash: hash(body) });
   }
 }
 

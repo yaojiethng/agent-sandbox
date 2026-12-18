@@ -105,6 +105,16 @@ numbering_prose_carries_no_units() {
   rm -rf "$d"
 }
 
+numbering_tilde_fence_carries_no_units() {
+  local d; d="$(mktemp -d)"
+  printf '# Doc\n\n~~~text\n### F9 in a tilde fenced block is not a unit\n~~~\n' > "$d/doc.md"
+  local out rc
+  out="$(run_in "$d")"; rc=$?
+  assert_eq "$rc" "0" "a tilde fenced block carries no units"
+  assert_contains "$out" "0 with numbered units" "the population is empty"
+  rm -rf "$d"
+}
+
 numbering_archive_is_not_checked() {
   local d; d="$(mktemp -d)"
   mkdir -p "$d/devlog/handovers/archive"
@@ -171,6 +181,7 @@ run_test numbering_reference_resolves
 run_test numbering_dangling_reference_fails
 run_test numbering_duplicate_handover_id_fails
 run_test numbering_prose_carries_no_units
+run_test numbering_tilde_fence_carries_no_units
 run_test numbering_archive_is_not_checked
 
 test_done

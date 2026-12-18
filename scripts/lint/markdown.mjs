@@ -15,6 +15,21 @@ export function lines_outside_fences(text) {
   return out;
 }
 
+export function fenced_blocks(text) {
+  const out = [];
+  let open = -1;
+  text.split("\n").forEach((line, index) => {
+    if (!FENCE.test(line)) return;
+    if (open === -1) {
+      open = index;
+      return;
+    }
+    out.push({ start: open, end: index });
+    open = -1;
+  });
+  return out;
+}
+
 export function code_spans(line) {
   return [...line.matchAll(SPAN)].map((match) => match[1]);
 }

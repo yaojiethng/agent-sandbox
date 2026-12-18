@@ -18,6 +18,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { lines_outside_fences } from './markdown.mjs';
 
 const rootArg = process.argv.indexOf('--root');
 const ROOT = rootArg > -1 ? process.argv[rootArg + 1] : process.cwd();
@@ -42,17 +43,13 @@ const units = new Map(); // file -> Map(prefix -> [{n, line}])
 const sections = new Map(); // file -> [{depth, num, line}]
 
 for (const f of files) {
-  const lines = fs.readFileSync(f, 'utf8').split('\n');
-  let fenced = false;
-  lines.forEach((line, i) => {
-    if (/^```/.test(line)) { fenced = !fenced; return; }
-    if (fenced) return;
+  for (const { line, number } of lines_outside_fences(fs.readFileSync(f, 'utf8'))) {
     const u = line.match(unitLine);
     if (u) {
       if (!units.has(f)) units.set(f, new Map());
       const m = units.get(f);
       if (!m.has(u[1])) m.set(u[1], []);
-      m.get(u[1]).push({ n: Number(u[2]), line: i + 1 });
+      m.get(u[1]).push({ n: Number(u[2]), line: number });
     }
     const h = line.match(/^(#{1,6})\s+(.*)$/);
     if (h) {
@@ -62,10 +59,10 @@ for (const f of files) {
         depth: h[1].length,
         numbered: Boolean(sm),
         num: sm ? sm[2].split('.').map(Number) : null,
-        line: i + 1,
+        line: number,
       });
     }
-  });
+  }
 }
 
 const findings = [];
