@@ -1,5 +1,6 @@
-import { code_spans, lines_outside_fences } from "./markdown.mjs";
-import { has_path } from "./resolution.mjs";
+import { code_spans, lines_outside_fences, table_rows } from "./markdown.mjs";
+import { subject_finding } from "./resolution.mjs";
+import { has_path } from "./index.mjs";
 
 export const TAXONOMY_REL = "docs/reference/documentation_taxonomy.md";
 
@@ -21,7 +22,7 @@ function reach_section(taxonomy) {
 
 export function check_routes_index(ix) {
   const findings = [];
-  const add = (subject, message) => findings.push({ file: subject, line: 0, target: subject, name: "route", failed: [], detail: subject + ": " + message });
+  const add = (subject, message) => findings.push(subject_finding("route", subject, message));
   const manifest = ix.manifest;
   if (!manifest) throw new Error("agreement: cannot read the manifest: the snapshot carries none");
   const taxonomy = ix.files.get(TAXONOMY_REL);
@@ -36,10 +37,8 @@ export function check_routes_index(ix) {
     .filter((value) => typeof value === "string" && !value.startsWith("/"))
     .map((value) => value.replace(/\/?$/, "/"));
 
-  const rows = section
-    .split("\n")
-    .filter((line) => line.trim().startsWith("|") && !/^\|[\s|:-]+\|$/.test(line.trim()))
-    .map((line) => line.trim().replace(/^\||\|$/g, "").split("|").map((cell) => cell.trim()))
+  const rows = table_rows(section)
+    .map((row) => row.cells)
     .filter((cells) => cells.length >= 3);
   const mountPoints = [...new Set(rows.flatMap((cells) => spans(cells[1] ?? "").filter((value) => value.startsWith("/"))))];
   const repositoryOnly = [...new Set(rows.filter((cells) => /^nothing$/i.test(cells[0] ?? "")).flatMap((cells) => spans(cells[1] ?? "")))];

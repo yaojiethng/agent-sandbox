@@ -1,10 +1,11 @@
 // Usage: node vocabulary.mjs [--root DIR]
 
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { lines_outside_fences, prose_line } from "./markdown.mjs";
-import { MANIFEST_REL, load_manifest_text } from "../../src/build/container-interface.mjs";
+import { tree } from "./tree.mjs";
+import { MANIFEST_REL, DOCS_TREE, INSTRUCTION_TREE, load_manifest_text } from "../../src/build/container-interface.mjs";
 
 const BANS = [
   {
@@ -31,27 +32,10 @@ function sources_of(manifest) {
   const out = new Set();
   for (const row of rows) {
     if (typeof row.destination !== "string") continue;
-    if (!row.destination.startsWith("/opt/workflow/agent/") && !row.destination.startsWith("/opt/sandbox/docs/")) continue;
+    if (!row.destination.startsWith(INSTRUCTION_TREE) && !row.destination.startsWith(DOCS_TREE)) continue;
     if (typeof row.source === "string") out.add(row.source);
   }
   return [...out].sort();
-}
-
-function markdown_files(dir) {
-  const out = [];
-  const walk = (d) => {
-    for (const entry of readdirSync(d, { withFileTypes: true })) {
-      const path = join(d, entry.name);
-      if (entry.isDirectory()) walk(path);
-      else if (entry.name.endsWith(".md")) out.push(path);
-    }
-  };
-  try {
-    walk(dir);
-  } catch {
-    return out;
-  }
-  return out.sort();
 }
 
 const sources = sources_of(manifest);
@@ -60,21 +44,17 @@ if (sources.length === 0) {
   process.exit(1);
 }
 
+const t = tree(root);
 const findings = [];
 for (const source of sources) {
-  const target = join(root, source);
-  let exists = true;
-  try {
-    statSync(target);
-  } catch {
-    exists = false;
-  }
+  const files = t.paths.filter((path) => path.startsWith(source) && path.endsWith(".md"));
+  const exists = t.dirs.some((dir) => dir === source.replace(/\/+$/, "")) || files.length > 0;
   if (!exists) {
     findings.push(`${source}: the manifest declares this surface, but it is missing`);
     continue;
   }
-  for (const file of markdown_files(target)) {
-    for (const { line, number } of lines_outside_fences(readFileSync(file, "utf8"))) {
+  for (const file of files) {
+    for (const { line, number } of lines_outside_fences(t.read(file) ?? "")) {
       const prose = prose_line(line);
       if (!BANS.some((ban) => ban.pattern.test(prose) && line !== ban.skip)) continue;
       findings.push(`${file}: ${number}:${line}`);

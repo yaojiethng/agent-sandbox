@@ -2,19 +2,13 @@
 import { dirname, resolve } from "node:path";
 
 import { manifest_rows } from "../../src/build/container-interface.mjs";
-import { context_of_file, placements_of_manifest } from "../../src/build/placements.mjs";
+import { context_of_file } from "../../src/build/placements.mjs";
 import { code_spans, lines_outside_fences } from "./markdown.mjs";
+import { has_path } from "./index.mjs";
 
 const EXTERNAL = /^(https?:|mailto:|tel:|data:)/;
 const CONVENTION = /\.agents\/skills\/([a-z0-9][a-z0-9-]*)\//g;
 const MENTION_INVOCATION = /`([a-z0-9][a-z0-9-]{2,})`\s+skill\b|skill\s+`([a-z0-9][a-z0-9-]{2,})`/g;
-
-function anchor_of(heading) {
-  return heading
-    .toLowerCase()
-    .replace(/[^a-z0-9 _-]/g, "")
-    .replace(/ /g, "-");
-}
 
 export function parse_links(text) {
   const out = [];
@@ -34,14 +28,12 @@ export function parse_links(text) {
   return out;
 }
 
-function finding(file, link, name, contexts, failed) {
+export function finding(file, line, name, detail, target = "", failed = []) {
+  return { file, line, target, name, failed, detail: file + ":" + line + ": " + name + ": " + detail };
+}
+
+function link_finding(file, link, name, contexts, failed) {
   const detail =
-    file +
-    ":" +
-    link.line +
-    ": " +
-    name +
-    ": " +
     link.target +
     " in " +
     failed.length +
@@ -49,7 +41,7 @@ function finding(file, link, name, contexts, failed) {
     contexts.length +
     " context(s)" +
     (failed.length > 0 ? " -- " + failed[0].why : "");
-  return { file, line: link.line, target: link.target, name, failed, detail };
+  return finding(file, link.line, name, detail, link.target, failed);
 }
 
 export function unseeded_conventions(file, contexts, text, seeded) {
@@ -60,20 +52,15 @@ export function unseeded_conventions(file, contexts, text, seeded) {
   for (const line of text.split("\n").entries()) {
     for (const match of line[1].matchAll(CONVENTION)) {
       if (!seeded.has(match[1])) {
-        out.push({
-          file,
-          line: line[0] + 1,
-          target: match[0],
-          name: "unseeded-convention",
-          failed: [],
-          detail:
-            file +
-            ":" +
-            (line[0] + 1) +
-            ": unseeded-convention: " +
-            match[0] +
-            " -- shipped document names a convention the seeded corpus lacks",
-        });
+        out.push(
+          finding(
+            file,
+            line[0] + 1,
+            "unseeded-convention",
+            match[0] + " -- shipped document names a convention the seeded corpus lacks",
+            match[0],
+          ),
+        );
       }
     }
   }
@@ -82,8 +69,7 @@ export function unseeded_conventions(file, contexts, text, seeded) {
 
 export function check_mentions(file, text, sets) {
   const findings = [];
-  const add = (line, name, detail) =>
-    findings.push({ file, line, target: "", name, failed: [], detail: file + ":" + line + ": " + name + ": " + detail });
+  const add = (line, name, detail) => findings.push(finding(file, line, name, detail));
   const in_zone = (token) => sets.zones.some((zone) => token.startsWith(zone));
   const declared = (token) => sets.roots.some((root_) => token.startsWith(root_) || root_.startsWith(token));
   for (const { line, number } of lines_outside_fences(text)) {
@@ -106,55 +92,9 @@ export function check_mentions(file, text, sets) {
   return findings;
 }
 
-const SETUP_CORPUS = /^(workflow\/[^/]+\/skills\/initialize\/assets\/conventions)(?:\/([^/]+))?$/;
 
-function setup_from_dirs(dirs) {
-  const names = [];
-  const roots = new Set();
-  for (const dir of dirs) {
-    const match = SETUP_CORPUS.exec(dir);
-    if (!match) continue;
-    roots.add(match[1] + "/");
-    if (match[2]) names.push(match[2]);
-  }
-  return { seeded: new Set(names), setup_roots: [...roots] };
-}
 
-export function index(snapshot, project_root) {
-  const prefix = String(project_root).replace(/\/+$/, "") + "/";
-  const dirs = snapshot.dirs || [];
-  const path_set = new Set(snapshot.paths);
-  for (const dir of dirs) path_set.add(dir);
-  const anchors = new Map();
-  for (const [path, text] of snapshot.files) anchors.set(path, anchors_of_text(text));
-  const { seeded: seeded_set, setup_roots } = setup_from_dirs(dirs);
-  const placements = placements_of_manifest(snapshot.manifest, prefix);
-  return {
-    manifest: snapshot.manifest,
-    project_root: prefix,
-    files: snapshot.files,
-    path_set,
-    anchors,
-    dirs,
-    seeded: seeded_set,
-    setup_roots,
-    placements,
-    has_corpus: seeded_set.size > 0,
-  };
-}
 
-export function has_path(ix, path) {
-  return ix.path_set.has(path.replace(/\/+$/, ""));
-}
-
-export function anchors_of_text(text) {
-  const out = [];
-  for (const line of text.split("\n")) {
-    if (!/^#+[ \t]/.test(line)) continue;
-    out.push(anchor_of(line.replace(/^#+[ \t]*/, "").replace(/[ \t]*#*$/, "")));
-  }
-  return out;
-}
 
 function resolve_in_index(ix, context, path) {
   const target = path.startsWith("/") ? path : resolve(dirname(context.file), path);
@@ -180,7 +120,7 @@ export function check_file_index(ix, file, text, contexts) {
   for (const link of parse_links(text)) {
     if (link.path === "") {
       if (link.fragment !== "" && !anchors(file).includes(link.fragment)) {
-        findings.push(finding(file, link, "missing-fragment", contexts, []));
+        findings.push(link_finding(file, link, "missing-fragment", contexts, []));
       }
       continue;
     }
@@ -195,7 +135,7 @@ export function check_file_index(ix, file, text, contexts) {
         failed.push({ name: "missing-fragment", why: resolved.repo + " carries no heading for #" + link.fragment });
       }
     }
-    if (failed.length > 0) findings.push(finding(file, link, failed[0].name, contexts, failed));
+    if (failed.length > 0) findings.push(link_finding(file, link, failed[0].name, contexts, failed));
   }
   return findings;
 }
@@ -232,7 +172,7 @@ export function mention_sets_index(ix) {
 }
 
 export function check_file_index_rules(ix, file, text) {
-  const contexts = context_of_file(ix.placements, ix.project_root, file);
+  const contexts = context_of_file(ix.placements, ix.project_root, file, ix.readers);
   const findings = check_file_index(ix, file, text, contexts);
   if (!ix.has_corpus) return findings;
   return findings.concat(unseeded_conventions(file, contexts, text, ix.seeded));
@@ -261,4 +201,8 @@ export function mention_files_index(ix) {
     }
   }
   return [...out].sort();
+}
+
+export function subject_finding(name, subject, message) {
+  return { file: subject, line: 0, target: subject, name, failed: [], detail: subject + ": " + message };
 }

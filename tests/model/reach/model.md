@@ -14,7 +14,7 @@
 **The two derivations.**
 
 - `placements_of_manifest(manifest, project_root)` projects the manifest once: one row per `image` destination, per `provision` home, per `cells` runtime path, and one for the working tree the scan runs in.
-- `context_of_file(placements, project_root, file)` maps a file to the readers that hold it: one context per placement whose source holds the file, and the working-tree reader when no delivery placement does. Two placements that land the file at one path are one reader.
+- `context_of_file(placements, project_root, file, readers)` maps a file to the readers that hold it: one context per placement whose source holds the file, and the working-tree reader when no delivery placement does. Two placements that land the file at one path are one reader. The index computes `readers` once.
 
 Both live in `src/build/placements.mjs` and take the loaded index's manifest and project root; the gate holds no second projection and no root-taking wrapper.
 
@@ -26,7 +26,7 @@ The rules read three values, and nothing below reads a file or git.
 |---|---|---|
 | `Tree` | `paths`, `read(path)` | the filesystem (`scripts/lint/tree.mjs`) or a git revision (`scripts/lint/git_tree.mjs`) |
 | `Snapshot` | `paths`, `dirs`, `files`, `manifest` | `snapshot(tree)`: every `.md` text and the manifest, read once |
-| `Index` | `manifest`, `project_root`, `files`, `path_set`, `anchors`, `dirs`, `seeded`, `has_corpus`, `setup_roots`, `placements` | `index(snapshot, project_root)`: the lookup the rules read |
+| `Index` | `manifest`, `project_root`, `files`, `path_set`, `anchors`, `dirs`, `seeded`, `has_corpus`, `setup_roots`, `placements`, `readers` | `index(snapshot, project_root)`: the lookup the rules read |
 
 A `Tree` is the one value every edge produces; a test builds one from a literal map. The edges are the two modules above, and `scripts/lint/index.mjs` memois the `Index` per run root for a per-file caller. Directories are a filesystem fact: the filesystem edge carries `dirs` (its walk sees empty directories), the git edge carries none, and `snapshot` records them.
 
@@ -51,7 +51,7 @@ resolve(context, target):
 | L1 | `context_of_file` is total: every file under the scan root is held by one context or more | `tests/test_check_reach.sh` `test_every_file_has_a_context`; `check_file_index` throws when the derivation returns none, so a break fails closed |
 | L2 | contexts come only from `placements_of_manifest`, one rule set serves every entry point, and no entry selects rules for itself | `tests/test_check_reach.sh` `test_the_command_line_reports_a_rule_the_markdown_gate_reports`; mutation 924 |
 | L3 | `reachable(f)` holds when `contexts(f)` is not empty and `resolve` is `ok` in every context for every reference | the `findings.md` rows; mutations 920-923, 925, 250, 251 |
-| L4 | each finding row names a fixture and a mutation id the catalog carries, and the taxonomy renders the table | `check_model` in `scripts/lint/reach_gate.mjs`, run by `scripts/check_reach.sh` |
+| L4 | each finding row names a fixture and a mutation id the catalog carries, and the taxonomy renders the table | `check_model` in `scripts/lint/model.mjs`, run by `scripts/check_reach.sh` |
 | L5 | a link whose from-file and target are both untouched by a change still resolves | `tests/test_change_closure.sh` `test_untouched_link_is_outside_the_closure` |
 | L6 | in change scope a finding is reported only when the closure holds a file its check reads: the reference rules read their own file, the route check reads the manifest and the taxonomy, the model check reads the findings table, the taxonomy and the catalog | `tests/test_change_closure.sh`; `tests/test_check_reach.sh` `test_a_change_scope_reports_only_the_closure_files_findings`, `test_a_change_scope_drops_a_route_finding_until_its_documents_change`, `test_a_change_scope_drops_a_model_finding_until_its_documents_change`; `scripts/lint/reach_gate.mjs` |
 

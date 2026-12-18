@@ -7,10 +7,10 @@ import { fileURLToPath } from "node:url";
 
 import { file_tree_of } from "../scripts/lint/tree.mjs";
 import { snapshot } from "../scripts/lint/snapshot.mjs";
-import { index, check_file_index_rules } from "../scripts/lint/resolution.mjs";
+import { check_file_index_rules } from "../scripts/lint/resolution.mjs";
+import { index, repo_index } from "../scripts/lint/index.mjs";
 import { check_routes_index } from "../scripts/lint/agreement.mjs";
-import { check_model } from "../scripts/lint/reach_gate.mjs";
-import { repo_index } from "../scripts/lint/index.mjs";
+import { check_model } from "../scripts/lint/model.mjs";
 import { context_of_file, placements_of_manifest } from "../src/build/placements.mjs";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -81,10 +81,10 @@ function route_index({ destinations = ["/opt/sandbox/lib/"], mounts = ["/opt/san
 
 function model_of({ rows = MODEL_ROWS, rendered = MODEL_ROWS } = {}) {
   return check_model({
-    names: findings_text(rows),
-    catalog: MODEL_CATALOG,
-    taxonomy: taxonomy_text(["/opt/sandbox/"]) + rendered_block(rendered),
-    labels: { names: FINDINGS_REL, catalog: CATALOG_REL, taxonomy: TAXONOMY_REL },
+    findings_text: findings_text(rows),
+    catalog_text: MODEL_CATALOG,
+    taxonomy_text: taxonomy_text(["/opt/sandbox/"]) + rendered_block(rendered),
+    labels: { findings: FINDINGS_REL, catalog: CATALOG_REL, taxonomy: TAXONOMY_REL },
   });
 }
 
@@ -159,6 +159,22 @@ for (const [id, options, needle] of ROUTE_ROWS) {
     return needle === null ? "the route table agrees" : "the route finding names " + needle;
   };
 }
+CASES.fenced_table_row_is_not_a_route = () => {
+  const fence = [
+    "```",
+    "| Delivered by | The roots it carries | Reach |",
+    "|---|---|---|",
+    "| the image | `/opt/elsewhere/data/` | every session |",
+    "```",
+    "",
+    "## Record lifecycle view",
+  ].join("\n");
+  const taxonomy = taxonomy_text(["/opt/sandbox/"]).replace("## Record lifecycle view", fence);
+  const ix = index_of({ [MANIFEST_REL]: manifest_text(["/opt/sandbox/lib/"]), [TAXONOMY_REL]: taxonomy });
+  assert(!details(check_routes_index(ix).findings).includes("/opt/elsewhere/data/"), "a table row inside a fence is not read as a route");
+  return "a table row inside a fence is not read as a route";
+};
+
 CASES.section_boundary = () => {
   assert(!details(check_routes_index(route_index({})).findings).includes("/opt/not/a/root/"), "a root outside the section is not read");
   return "a root outside the section is not read";
@@ -167,7 +183,7 @@ for (const [id, rows, rendered, needle] of MODEL_CASES) {
   CASES[id] = () => {
     const model = model_of({ rows, rendered });
     expect_findings(model.findings, needle);
-    if (id === "bound_model") assert(model.names === 7, "the model's names count is " + model.names + ", not 7");
+    if (id === "bound_model") assert(model.rowCount === 7, "the model's row count is " + model.rowCount + ", not 7");
     return needle === null ? "a source the taxonomy renders and the catalog carries is clean" : "the model finding names " + needle;
   };
 }
@@ -193,6 +209,13 @@ Object.assign(CASES, {
     const placements = placements_of_manifest(snapshot(file_tree_of({ [MANIFEST_REL]: manifest })).manifest, "/root/");
     assert(context_of_file(placements, "/root/", "src/libs/notes.md").length > 0, "a file under no delivery placement is still held by the working-tree reader");
     return "a file under no delivery placement is still held by the working-tree reader";
+  },
+  root_without_a_trailing_slash: () => {
+    const manifest = manifest_text(["/opt/sandbox/lib/"]);
+    const placements = placements_of_manifest(snapshot(file_tree_of({ [MANIFEST_REL]: manifest })).manifest, "/root");
+    const [context] = context_of_file(placements, "/root", "docs/notes.md");
+    assert(context.file === "/root/docs/notes.md", "the context file path joins the root once, with a slash: " + context.file);
+    return "a root without a trailing slash maps the same as one with it";
   },
   index_seeded_from_directories: () => {
     const ix = index(

@@ -38,3 +38,13 @@ export function code_spans(line) {
 export function prose_line(line) {
   return line.replace(COMMENT, "").replace(SPAN, "");
 }
+
+export function table_rows(text) {
+  const out = [];
+  for (const { line, number } of lines_outside_fences(text)) {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith("|") || /^\|[\s|:-]+\|$/.test(trimmed)) continue;
+    out.push({ line: number, cells: trimmed.replace(/^\||\|$/g, "").split("|").map((cell) => cell.trim()) });
+  }
+  return out;
+}

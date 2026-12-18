@@ -14,10 +14,9 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SCAN_SCRIPT="$REPO_ROOT/scripts/lint/vocabulary.mjs"
 SCAN_ROOT="${VOCABULARY_SCAN_ROOT:-$REPO_ROOT}"
 
-if ! command -v node >/dev/null 2>&1; then
-  echo "Vocabulary gate: node is not on PATH; cannot scan." >&2
-  exit 1
-fi
+source "$REPO_ROOT/src/libs/gate.sh"
+require_node "Vocabulary gate" "scan" || exit 1
+require_scanner "Vocabulary gate" "$SCAN_SCRIPT" "scan" || exit 1
 
 node "$SCAN_SCRIPT" --root "$SCAN_ROOT"
 rc=$?

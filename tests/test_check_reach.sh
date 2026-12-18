@@ -30,12 +30,14 @@ test_missing_delivered_folder_is_named() { run_case missing_delivered_folder; }
 test_setup_route_is_named() { run_case setup_route; }
 test_stated_setup_route_is_clean() { run_case stated_setup_route; }
 test_section_boundary() { run_case section_boundary; }
+test_a_fenced_table_row_is_not_a_route() { run_case fenced_table_row_is_not_a_route; }
 test_the_command_line_reports_a_rule_the_markdown_gate_reports() { run_case command_line_rule; }
 test_a_bound_model_is_clean() { run_case bound_model; }
 test_a_finding_row_with_no_catalog_row_is_named() { run_case model_missing_catalog_row; }
 test_an_empty_finding_cell_is_named() { run_case model_empty_cell; }
 test_a_drifted_render_is_named() { run_case model_drifted_render; }
 test_every_file_has_a_context() { run_case every_file_has_a_context; }
+test_a_root_without_a_trailing_slash_maps_the_same() { run_case root_without_a_trailing_slash; }
 test_a_missing_model_override_is_named() { run_case missing_model_override; }
 test_a_missing_taxonomy_override_names_the_supplied_path() { run_case missing_taxonomy_override; }
 test_an_unknown_scope_is_refused() { run_case unknown_scope; }
@@ -60,12 +62,14 @@ run_test test_missing_delivered_folder_is_named
 run_test test_setup_route_is_named
 run_test test_stated_setup_route_is_clean
 run_test test_section_boundary
+run_test test_a_fenced_table_row_is_not_a_route
 run_test test_the_command_line_reports_a_rule_the_markdown_gate_reports
 run_test test_a_bound_model_is_clean
 run_test test_a_finding_row_with_no_catalog_row_is_named
 run_test test_an_empty_finding_cell_is_named
 run_test test_a_drifted_render_is_named
 run_test test_every_file_has_a_context
+run_test test_a_root_without_a_trailing_slash_maps_the_same
 run_test test_a_missing_model_override_is_named
 run_test test_a_missing_taxonomy_override_names_the_supplied_path
 run_test test_an_unknown_scope_is_refused

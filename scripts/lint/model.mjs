@@ -1,0 +1,81 @@
+import { table_rows } from "./markdown.mjs";
+import { subject_finding } from "./resolution.mjs";
+
+export const FINDINGS_BEGIN = "<!-- BEGIN GENERATED: reach-findings -->";
+const FINDINGS_END = "<!-- END GENERATED: reach-findings -->";
+
+function block_of(text, begin, end) {
+  const start = text.indexOf(begin);
+  if (start < 0) return undefined;
+  const from = start + begin.length;
+  const stop = text.indexOf(end, from);
+  if (stop < 0) return undefined;
+  return text.slice(from, stop).replace(/^\n/, "").replace(/\n+$/, "");
+}
+
+function finding_rows(text) {
+  const rows = [];
+  for (const { cells: raw } of table_rows(text)) {
+    const cells = raw.map((cell) => (/^`[^`]*`$/.test(cell) ? cell.slice(1, -1) : cell));
+    if (cells[0] === "Finding" || cells.length < 4) continue;
+    rows.push({ name: cells[0], rule: cells[1], fixture: cells[2], mutation: cells[3] });
+  }
+  return rows;
+}
+
+function render_findings(rows) {
+  const lines = ["| Finding | Rule | Fixture | Mutation |", "|---|---|---|---|"];
+  for (const row of rows) {
+    lines.push("| `" + row.name + "` | " + row.rule + " | " + row.fixture + " | `" + row.mutation + "` |");
+  }
+  return lines.join("\n");
+}
+
+function catalog_ids(text) {
+  const ids = new Set();
+  for (const line of text.split("\n")) {
+    if (line.trim() === "") continue;
+    try {
+      const row = JSON.parse(line);
+      if (row.id !== undefined) ids.add(String(row.id));
+    } catch {
+    }
+  }
+  return ids;
+}
+
+export function check_model({ findings_text, catalog_text, taxonomy_text, labels }) {
+  const where = labels.findings;
+  const catalog_label = labels.catalog;
+  const taxonomy_label = labels.taxonomy;
+  if (findings_text === "") return { findings: [], rowCount: 0 };
+  const findings = [];
+  const add = (subject, message) => findings.push(subject_finding("model", subject, message));
+  const rows = finding_rows(block_of(findings_text, FINDINGS_BEGIN, FINDINGS_END) ?? "");
+  if (rows.length === 0) {
+    add(where, "declares no finding row inside its generated block");
+    return { findings, rowCount: 0 };
+  }
+  const ids = catalog_ids(catalog_text);
+  for (const row of rows) {
+    if (!row.rule || !row.fixture || !row.mutation) {
+      add(where, "the row for `" + row.name + "` leaves a cell empty");
+      continue;
+    }
+    if (!/^\d+$/.test(row.mutation)) {
+      add(where, "the row for `" + row.name + "` names no mutation id");
+      continue;
+    }
+    if (!ids.has(row.mutation)) {
+      add(where, "the row for `" + row.name + "` names mutation " + row.mutation + ", which " + catalog_label + " does not carry");
+    }
+  }
+  if (taxonomy_text === "") {
+    add(taxonomy_label, "cannot be read, so the rendered finding table is unstated");
+  } else {
+    const rendered = block_of(taxonomy_text, FINDINGS_BEGIN, FINDINGS_END);
+    if (rendered === undefined) add(taxonomy_label, "carries no rendered finding table, so the model is stated in one place only");
+    else if (rendered !== render_findings(rows)) add(taxonomy_label, "the rendered finding table disagrees with " + where);
+  }
+  return { findings, rowCount: rows.length };
+}

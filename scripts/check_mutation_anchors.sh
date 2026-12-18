@@ -7,5 +7,10 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCAN_SCRIPT="$REPO_ROOT/scripts/lint/mutation-anchors.mjs"
 
-( cd "$REPO_ROOT" && node scripts/lint/mutation-anchors.mjs "$@" )
+source "$REPO_ROOT/src/libs/gate.sh"
+require_node "Mutation anchor gate" "scan the catalog" || exit 1
+require_scanner "Mutation anchor gate" "$SCAN_SCRIPT" "scan the catalog" || exit 1
+
+( cd "$REPO_ROOT" && node "$SCAN_SCRIPT" "$@" )

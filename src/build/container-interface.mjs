@@ -17,7 +17,8 @@ const DOCKERFILE_NAME = "provider.dockerfile";
 // It is the namespace the coverage check reads: a destination under it is
 // either a declared cell or the provision template, and anything else is a
 // surface the image carries with nobody declaring what loads it.
-const INSTRUCTION_TREE = "/opt/workflow/agent/";
+export const INSTRUCTION_TREE = "/opt/workflow/agent/";
+export const DOCS_TREE = "/opt/sandbox/docs/";
 const SETTINGS_REL = "src/reasoning/agent-runtime/pi/config/agent/settings.json";
 const SETTINGS_ROOTS = ["prompts", "skills"];
 
@@ -652,7 +653,7 @@ export function check(root) {
 
 // normalize_dir PATH -- a directory path with exactly one trailing slash, so a
 // declaration and a `COPY` line that differ only in the slash compare equal.
-function normalize_dir(path) {
+export function normalize_dir(path) {
   return path.replace(/\/+$/, "") + "/";
 }
 

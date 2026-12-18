@@ -1,7 +1,8 @@
-import { manifest_rows, pairs_of, resolve_home } from "./container-interface.mjs";
+import { manifest_rows, normalize_dir, pairs_of, resolve_home } from "./container-interface.mjs";
 
 export function placements_of_manifest(manifest, project_root) {
   if (!manifest) return [];
+  project_root = normalize_dir(project_root);
   const out = [];
   const seen = new Set();
   const add = (row) => {
@@ -34,7 +35,7 @@ export function placements_of_manifest(manifest, project_root) {
   return out;
 }
 
-function readers_of_placements(placements, project_root) {
+export function readers_of_placements(placements, project_root) {
   const by = new Map();
   const add = (id, via, provider, row) => {
     if (!by.has(id)) by.set(id, { id, via, provider, roots: [] });
@@ -55,9 +56,10 @@ function readers_of_placements(placements, project_root) {
   return [...by.values()];
 }
 
-export function context_of_file(placements, project_root, file) {
+export function context_of_file(placements, project_root, file, all) {
+  project_root = normalize_dir(project_root);
+  if (all === undefined) all = readers_of_placements(placements, project_root);
   const rel = String(file).replace(/^\.\//, "");
-  const all = readers_of_placements(placements, project_root);
   const out = [];
   const seen = new Set();
   for (const row of placements) {

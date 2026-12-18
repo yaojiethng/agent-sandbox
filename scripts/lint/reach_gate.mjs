@@ -7,9 +7,11 @@ import {
   check_root_index,
   mention_files_index,
   mention_sets_index,
-  index,
+  subject_finding,
 } from "./resolution.mjs";
+import { index } from "./index.mjs";
 import { check_routes_index, TAXONOMY_REL } from "./agreement.mjs";
+import { check_model } from "./model.mjs";
 import { snapshot } from "./snapshot.mjs";
 import { tree as fs_tree } from "./tree.mjs";
 import { changes as git_changes, tree_at } from "./git_tree.mjs";
@@ -20,92 +22,6 @@ import { record_exempt } from "../../src/build/record-layout.mjs";
 const MODEL_DIR_REL = "tests/model/reach";
 const FINDINGS_REL = MODEL_DIR_REL + "/findings.md";
 const CATALOG_REL = "tests/mutations/catalog.jsonl";
-const FINDINGS_BEGIN = "<!-- BEGIN GENERATED: reach-findings -->";
-const FINDINGS_END = "<!-- END GENERATED: reach-findings -->";
-
-function block_of(text, begin, end) {
-  const start = text.indexOf(begin);
-  if (start < 0) return undefined;
-  const from = start + begin.length;
-  const stop = text.indexOf(end, from);
-  if (stop < 0) return undefined;
-  return text.slice(from, stop).replace(/^\n/, "").replace(/\n+$/, "");
-}
-
-function finding_rows(text) {
-  const rows = [];
-  for (const line of text.split("\n")) {
-    const trimmed = line.trim();
-    if (!trimmed.startsWith("|") || /^\|[\s|:-]+\|$/.test(trimmed)) continue;
-    const cells = trimmed
-      .replace(/^\||\|$/g, "")
-      .split("|")
-      .map((cell) => cell.trim())
-      .map((cell) => (/^`[^`]*`$/.test(cell) ? cell.slice(1, -1) : cell));
-    if (cells[0] === "Finding" || cells.length < 4) continue;
-    rows.push({ name: cells[0], rule: cells[1], fixture: cells[2], mutation: cells[3] });
-  }
-  return rows;
-}
-
-function render_findings(rows) {
-  const lines = ["| Finding | Rule | Fixture | Mutation |", "|---|---|---|---|"];
-  for (const row of rows) {
-    lines.push("| `" + row.name + "` | " + row.rule + " | " + row.fixture + " | `" + row.mutation + "` |");
-  }
-  return lines.join("\n");
-}
-
-function catalog_ids(text) {
-  const ids = new Set();
-  for (const line of text.split("\n")) {
-    if (line.trim() === "") continue;
-    try {
-      const row = JSON.parse(line);
-      if (row.id !== undefined) ids.add(String(row.id));
-    } catch {
-    }
-  }
-  return ids;
-}
-
-export function check_model({ names: source, catalog, taxonomy, labels }) {
-  const where = labels.names;
-  const catalog_label = labels.catalog;
-  const taxonomy_label = labels.taxonomy;
-  if (source === "") return { findings: [], names: 0 };
-  const findings = [];
-  const add = (subject, message) =>
-    findings.push({ file: subject, line: 0, target: subject, name: "model", failed: [], detail: subject + ": " + message });
-  const rows = finding_rows(block_of(source, FINDINGS_BEGIN, FINDINGS_END) ?? "");
-  if (rows.length === 0) {
-    add(where, "declares no finding row inside its generated block");
-    return { findings, names: 0 };
-  }
-  const ids = catalog_ids(catalog);
-  for (const row of rows) {
-    if (!row.rule || !row.fixture || !row.mutation) {
-      add(where, "the row for `" + row.name + "` leaves a cell empty");
-      continue;
-    }
-    if (!/^\d+$/.test(row.mutation)) {
-      add(where, "the row for `" + row.name + "` names no mutation id");
-      continue;
-    }
-    if (!ids.has(row.mutation)) {
-      add(where, "the row for `" + row.name + "` names mutation " + row.mutation + ", which " + catalog_label + " does not carry");
-    }
-  }
-  if (taxonomy === "") {
-    add(taxonomy_label, "cannot be read, so the rendered finding table is unstated");
-  } else {
-    const rendered = block_of(taxonomy, FINDINGS_BEGIN, FINDINGS_END);
-    if (rendered === undefined) add(taxonomy_label, "carries no rendered finding table, so the model is stated in one place only");
-    else if (rendered !== render_findings(rows)) add(taxonomy_label, "the rendered finding table disagrees with " + where);
-  }
-  return { findings, names: rows.length };
-}
-
 function read_text(path) {
   try {
     return readFileSync(path, "utf8");
@@ -186,11 +102,11 @@ function main(argv) {
   };
   const catalog_path = catalogOverride || resolve(root, CATALOG_REL);
   const model = check_model({
-    names: ix.files.get(FINDINGS_REL) ?? "",
-    catalog: read_text(catalog_path) ?? "",
-    taxonomy: ix.files.get(TAXONOMY_REL) ?? "",
+    findings_text: ix.files.get(FINDINGS_REL) ?? "",
+    catalog_text: read_text(catalog_path) ?? "",
+    taxonomy_text: ix.files.get(TAXONOMY_REL) ?? "",
     labels: {
-      names: label_of(findings_path),
+      findings: label_of(findings_path),
       catalog: label_of(catalog_path),
       taxonomy: label_of(taxonomyOverride || resolve(root, TAXONOMY_REL)),
     },
@@ -209,7 +125,7 @@ function main(argv) {
           " mount point(s), " +
           routes.folders +
           " folder(s), " +
-          model.names +
+          model.rowCount +
           " finding(s), " +
           ix.placements.length +
           " placement(s)" +

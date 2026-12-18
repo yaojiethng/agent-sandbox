@@ -6,6 +6,7 @@ set -uo pipefail
 SECONDS=0
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source "$REPO_ROOT/src/libs/gate.sh"
 
 GATES=(
   check_agent_primitives.sh
@@ -34,28 +35,9 @@ GATES=(
   check_vocabulary.sh
 )
 
-OUT_DIR=$(mktemp -d "${TMPDIR:-/tmp}/repo.XXXXXX") || exit 1
-trap 'rm -rf "$OUT_DIR"' EXIT
-
-pids=()
-idx=0
-for gate in "${GATES[@]}"; do
-  bash "$REPO_ROOT/scripts/$gate" > "$OUT_DIR/g.$idx" 2>&1 &
-  pids+=("$!")
-  idx=$((idx + 1))
-done
-
-rc=0
-for (( j = 0; j < ${#pids[@]}; j++ )); do
-  if ! wait "${pids[$j]}"; then
-    rc=1
-  fi
-  cat "$OUT_DIR/g.$j"
-done
-
-if (( rc == 0 )); then
+if run_gates "$REPO_ROOT/scripts" "${GATES[@]}"; then
   echo "Repo: clean in ${SECONDS}s across ${#GATES[@]} gates"
 else
   echo "Repo: one or more gates failed after ${SECONDS}s." >&2
+  exit 1
 fi
-exit "$rc"

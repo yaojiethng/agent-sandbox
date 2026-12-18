@@ -6,6 +6,7 @@ set -uo pipefail
 SECONDS=0
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source "$REPO_ROOT/src/libs/gate.sh"
 
 GATES=(
   check_doc_wrap_legacy.sh
@@ -17,34 +18,9 @@ GATES=(
   check_shell.sh
 )
 
-OUT_DIR=$(mktemp -d "${TMPDIR:-/tmp}/lint.XXXXXX") || exit 1
-trap 'rm -rf "$OUT_DIR"' EXIT
-
-pids=()
-idx=0
-for gate in "${GATES[@]}"; do
-  bash "$REPO_ROOT/scripts/$gate" > "$OUT_DIR/g.$idx" 2>&1 &
-  pids+=("$!")
-  idx=$((idx + 1))
-done
-bash "$REPO_ROOT/scripts/check_repo.sh" > "$OUT_DIR/repo" 2>&1 &
-repo_pid=$!
-
-rc=0
-for (( j = 0; j < ${#pids[@]}; j++ )); do
-  if ! wait "${pids[$j]}"; then
-    rc=1
-  fi
-  cat "$OUT_DIR/g.$j"
-done
-if ! wait "$repo_pid"; then
-  rc=1
-fi
-cat "$OUT_DIR/repo"
-
-if (( rc == 0 )); then
+if run_gates "$REPO_ROOT/scripts" "${GATES[@]}" check_repo.sh; then
   echo "Lint: clean in ${SECONDS}s across ${#GATES[@]} per-file gates and the repository gates"
 else
   echo "Lint: one or more gates failed after ${SECONDS}s." >&2
+  exit 1
 fi
-exit "$rc"
