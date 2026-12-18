@@ -10,12 +10,18 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 run_closure() {
   node --input-type=module -e '
-    import { file_tree_of } from "'"$REPO_ROOT"'/scripts/lint/tree.mjs";
-    import { snapshot } from "'"$REPO_ROOT"'/scripts/lint/snapshot.mjs";
+    import { load_manifest_text } from "'"$REPO_ROOT"'/src/build/container-interface.mjs";
+    const MANIFEST_REL = "src/build/container-interface.json";
+    const file_walk_of = (entries, dirs = []) => [Object.keys(entries).sort(), dirs];
+    const file_read_of = (entries) => {
+      const files = new Map();
+      for (const [path, text] of Object.entries(entries)) if (path.endsWith(".md") && text !== null) files.set(path, text);
+      return [files, Object.prototype.hasOwnProperty.call(entries, MANIFEST_REL) ? load_manifest_text(entries[MANIFEST_REL]) : undefined];
+    };
     import { change_closure, reach_closure } from "'"$REPO_ROOT"'/scripts/lint/change_closure.mjs";
     const [before, after, changes, mode] = process.argv.slice(1);
-    const b = snapshot(file_tree_of(JSON.parse(before)));
-    const a = snapshot(file_tree_of(JSON.parse(after)));
+    const b = file_read_of(JSON.parse(before));
+    const a = file_walk_of(JSON.parse(after));
     const list = JSON.parse(changes);
     const out = mode === "reach" ? reach_closure(b, a, list) : [...change_closure(b, list)].sort();
     process.stdout.write(out.join("\n"));

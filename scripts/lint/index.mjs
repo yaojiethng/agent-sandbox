@@ -1,7 +1,6 @@
 import { manifest_rows } from "../../src/build/container-interface.mjs";
 import { placements_of_manifest, readers_of_placements } from "../../src/build/placements.mjs";
-import { snapshot } from "./snapshot.mjs";
-import { tree } from "./tree.mjs";
+import { read, walk } from "./tree.mjs";
 import { lines_outside_fences } from "./markdown.mjs";
 
 function anchor_of(heading) {
@@ -25,20 +24,21 @@ function setup_from_dirs(dirs) {
   return { seeded: new Set(names), setup_roots: [...roots] };
 }
 
-export function index(snapshot, project_root) {
+export function index(walk, read, project_root) {
   const prefix = String(project_root).replace(/\/+$/, "") + "/";
-  const dirs = snapshot.dirs;
-  const path_set = new Set(snapshot.paths);
+  const [paths, dirs] = walk;
+  const [files, manifest] = read;
+  const path_set = new Set(paths);
   for (const dir of dirs) path_set.add(dir);
   const anchors = new Map();
-  for (const [path, text] of snapshot.files) anchors.set(path, anchors_of_text(text));
+  for (const [path, text] of files) anchors.set(path, anchors_of_text(text));
   const { seeded: seeded_set, setup_roots } = setup_from_dirs(dirs);
-  const placements = placements_of_manifest(snapshot.manifest, prefix);
+  const placements = placements_of_manifest(manifest, prefix);
   return {
     readers: readers_of_placements(placements, prefix),
-    manifest: snapshot.manifest,
+    manifest,
     project_root: prefix,
-    files: snapshot.files,
+    files,
     path_set,
     anchors,
     dirs,
@@ -66,6 +66,9 @@ const memo = new Map();
 
 export function repo_index(root) {
   const key = String(root);
-  if (!memo.has(key)) memo.set(key, index(snapshot(tree(key)), key));
+  if (!memo.has(key)) {
+    const w = walk(key);
+    memo.set(key, index(w, read(key, w), key));
+  }
   return memo.get(key);
 }

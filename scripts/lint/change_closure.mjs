@@ -28,9 +28,10 @@ export function referenced_paths(file, text) {
 }
 
 export function change_closure(before, changes) {
+  const [files] = before;
   const changed = new Set(changes.map((change) => change.path));
   const closure = new Set(changed);
-  for (const [path, text] of before.files) {
+  for (const [path, text] of files) {
     if (changed.has(path)) continue;
     for (const ref of referenced_paths(path, text)) {
       if (changed.has(ref)) {
@@ -44,6 +45,7 @@ export function change_closure(before, changes) {
 
 export function reach_closure(before, after, changes) {
   const closure = change_closure(before, changes);
-  const present = new Set(after.paths);
+  const [paths] = after;
+  const present = new Set(paths);
   return [...closure].filter((path) => present.has(path)).sort();
 }

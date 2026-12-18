@@ -24,9 +24,9 @@ export function check_routes_index(ix) {
   const findings = [];
   const add = (subject, message) => findings.push(subject_finding("route", subject, message));
   const manifest = ix.manifest;
-  if (!manifest) throw new Error("agreement: cannot read the manifest: the snapshot carries none");
+  if (!manifest) throw new Error("agreement: cannot read the manifest");
   const taxonomy = ix.files.get(TAXONOMY_REL);
-  if (taxonomy === undefined) throw new Error("agreement: cannot read " + TAXONOMY_REL + ": the snapshot carries none");
+  if (taxonomy === undefined) throw new Error("agreement: cannot read " + TAXONOMY_REL);
   const section = reach_section(taxonomy);
   if (section === undefined) throw new Error("agreement: " + TAXONOMY_REL + " has no `## Reach` section");
 

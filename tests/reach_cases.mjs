@@ -5,14 +5,13 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { file_tree_of } from "../scripts/lint/tree.mjs";
-import { snapshot } from "../scripts/lint/snapshot.mjs";
+import { load_manifest_text } from "../src/build/container-interface.mjs";
 import { check_file_index_rules } from "../scripts/lint/resolution.mjs";
 import { index, repo_index } from "../scripts/lint/index.mjs";
 import { check_routes_index } from "../scripts/lint/agreement.mjs";
 import { check_model } from "../scripts/lint/model.mjs";
 import { context_of_file, placements_of_manifest } from "../src/build/placements.mjs";
-import { tree_at } from "../scripts/lint/git_tree.mjs";
+import { read_at, walk_at } from "../scripts/lint/git_tree.mjs";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const GATE = join(REPO_ROOT, "scripts/check_reach.sh");
@@ -67,8 +66,23 @@ const FINDINGS_END = "\n<!-- END GENERATED: reach-findings -->\n";
 const findings_text = (rows) => "# Fixture findings\n\n" + FINDINGS_TABLE + rows + FINDINGS_END;
 const rendered_block = (rows) => "\n" + FINDINGS_TABLE + rows + FINDINGS_END;
 
+function file_walk_of(entries, dirs = ROUTE_DIRS) {
+  return [Object.keys(entries).sort(), dirs];
+}
+
+function file_read_of(entries) {
+  const files = new Map();
+  for (const [path, text] of Object.entries(entries)) {
+    if (path.endsWith(".md") && text !== null) files.set(path, text);
+  }
+  return [
+    files,
+    Object.prototype.hasOwnProperty.call(entries, MANIFEST_REL) ? load_manifest_text(entries[MANIFEST_REL]) : undefined,
+  ];
+}
+
 function index_of(files, dirs = ROUTE_DIRS) {
-  return index(snapshot(file_tree_of(files, dirs)), "/root");
+  return index(file_walk_of(files, dirs), file_read_of(files), "/root");
 }
 
 function route_index({ destinations = ["/opt/sandbox/lib/"], mounts = ["/opt/sandbox/"], extra_source, folder, setup, dirs = ROUTE_DIRS } = {}) {
@@ -175,7 +189,11 @@ CASES.fenced_table_row_is_not_a_route = () => {
 };
 CASES.convention_inside_a_fence_is_not_flagged = () => {
   const manifest = { image: [{ provider: "pi", source: "src/libs/", destination: "/opt/sandbox/lib/" }], provision: [], env: [], mounts: [], session: [], cells: [] };
-  const ix = index({ paths: ["src/libs/notes.md"], dirs: [SETUP + "work-log"], files: new Map(), manifest }, "/root");
+  const ix = index(
+    [["src/libs/notes.md"], [SETUP + "work-log"]],
+    [new Map(), manifest],
+    "/root",
+  );
   const text = "Prose\n\n```md\nSee `.agents/skills/numbering/SKILL.md`.\n```\n";
   const out = check_file_index_rules(ix, "src/libs/notes.md", text).map((finding) => finding.detail).join("\n");
   assert(!out.includes("unseeded-convention"), "a convention named inside a fence is not flagged: " + out);
@@ -193,9 +211,9 @@ CASES.git_tree_carries_dirs = (root) => {
     files: { [SETUP + "work-log/SKILL.md"]: "# work-log\n" },
   });
   git_commit(root);
-  const t = tree_at(root, "HEAD");
-  assert(t.dirs.includes(SETUP + "work-log"), "a git tree derives its directories from the paths it lists");
-  const ix = index(snapshot(t), root);
+  const w = walk_at(root, "HEAD");
+  assert(w[1].includes(SETUP + "work-log"), "a git walk derives its directories from the paths it lists");
+  const ix = index(w, read_at(root, "HEAD", w), root);
   assert(ix.has_corpus, "a git-tree index sees the seeded corpus");
   return "a git tree carries its directories";
 };
@@ -231,20 +249,21 @@ Object.assign(CASES, {
   },
   every_file_has_a_context: () => {
     const manifest = manifest_text(["/opt/sandbox/lib/"]);
-    const placements = placements_of_manifest(snapshot(file_tree_of({ [MANIFEST_REL]: manifest })).manifest, "/root/");
+    const placements = placements_of_manifest(file_read_of({ [MANIFEST_REL]: manifest })[1], "/root/");
     assert(context_of_file(placements, "/root/", "src/libs/notes.md").length > 0, "a file under no delivery placement is still held by the working-tree reader");
     return "a file under no delivery placement is still held by the working-tree reader";
   },
   root_without_a_trailing_slash: () => {
     const manifest = manifest_text(["/opt/sandbox/lib/"]);
-    const placements = placements_of_manifest(snapshot(file_tree_of({ [MANIFEST_REL]: manifest })).manifest, "/root");
+    const placements = placements_of_manifest(file_read_of({ [MANIFEST_REL]: manifest })[1], "/root");
     const [context] = context_of_file(placements, "/root", "docs/notes.md");
     assert(context.file === "/root/docs/notes.md", "the context file path joins the root once, with a slash: " + context.file);
     return "a root without a trailing slash maps the same as one with it";
   },
   index_seeded_from_directories: () => {
     const ix = index(
-      { paths: [SETUP + "stray-file"], dirs: [SETUP + "work-log"], files: new Map(), manifest: undefined },
+      [[SETUP + "stray-file"], [SETUP + "work-log"]],
+      [new Map(), undefined],
       "/root",
     );
     assert([...ix.seeded].join(",") === "work-log", "the index stores seeded from directories only, not a file named like a convention");
@@ -252,7 +271,11 @@ Object.assign(CASES, {
   },
   rules_read_seeded_from_index: () => {
     const manifest = { image: [{ provider: "pi", source: "src/libs/", destination: "/opt/sandbox/lib/" }], provision: [], env: [], mounts: [], session: [], cells: [] };
-    const ix = index({ paths: ["src/libs/notes.md"], dirs: [SETUP + "work-log"], files: new Map(), manifest }, "/root");
+    const ix = index(
+      [["src/libs/notes.md"], [SETUP + "work-log"]],
+      [new Map(), manifest],
+      "/root",
+    );
     const out = check_file_index_rules(ix, "src/libs/notes.md", "Read `.agents/skills/work-log/SKILL.md` and `.agents/skills/numbering/SKILL.md`.\n").map((f) => f.detail).join("\n");
     assert(out.includes("unseeded-convention: .agents/skills/numbering/"), "an unseeded convention is flagged without a passed seeded set");
     assert(!out.includes("unseeded-convention: .agents/skills/work-log/"), "a seeded convention must not be flagged");

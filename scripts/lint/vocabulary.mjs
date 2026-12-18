@@ -1,11 +1,8 @@
 // Usage: node vocabulary.mjs [--root DIR]
 
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-
 import { lines_outside_fences, prose_line } from "./markdown.mjs";
-import { tree } from "./tree.mjs";
-import { MANIFEST_REL, DOCS_TREE, INSTRUCTION_TREE, load_manifest_text } from "../../src/build/container-interface.mjs";
+import { read, walk } from "./tree.mjs";
+import { MANIFEST_REL, DOCS_TREE, INSTRUCTION_TREE } from "../../src/build/container-interface.mjs";
 
 const BANS = [
   {
@@ -18,14 +15,14 @@ const BANS = [
 
 const rootArg = process.argv.indexOf("--root");
 const root = rootArg > -1 ? process.argv[rootArg + 1] : process.cwd();
-let manifest_text;
-try {
-  manifest_text = readFileSync(join(root, MANIFEST_REL), "utf8");
-} catch {
+const walked = walk(root);
+const loaded = read(root, walked);
+const [paths, dirs] = walked;
+const [texts, manifest] = loaded;
+if (manifest === undefined) {
   console.error(`Vocabulary gate: ${MANIFEST_REL} is missing; the surfaces are undeclared.`);
   process.exit(1);
 }
-const manifest = load_manifest_text(manifest_text);
 
 function sources_of(manifest) {
   const rows = Array.isArray(manifest && manifest.image) ? manifest.image : [];
@@ -44,17 +41,16 @@ if (sources.length === 0) {
   process.exit(1);
 }
 
-const t = tree(root);
 const findings = [];
 for (const source of sources) {
-  const files = t.paths.filter((path) => path.startsWith(source) && path.endsWith(".md"));
-  const exists = t.dirs.some((dir) => dir === source.replace(/\/+$/, "")) || files.length > 0;
+  const files = paths.filter((path) => path.startsWith(source) && path.endsWith(".md"));
+  const exists = dirs.some((dir) => dir === source.replace(/\/+$/, "")) || files.length > 0;
   if (!exists) {
     findings.push(`${source}: the manifest declares this surface, but it is missing`);
     continue;
   }
   for (const file of files) {
-    for (const { line, number } of lines_outside_fences(t.read(file) ?? "")) {
+    for (const { line, number } of lines_outside_fences(texts.get(file) ?? "")) {
       const prose = prose_line(line);
       if (!BANS.some((ban) => ban.pattern.test(prose) && line !== ban.skip)) continue;
       findings.push(`${file}: ${number}:${line}`);

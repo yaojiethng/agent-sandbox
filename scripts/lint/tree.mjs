@@ -2,13 +2,15 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
+import { MANIFEST_REL, load_manifest_text } from "../../src/build/container-interface.mjs";
+
 export const IGNORE = new Set([".git", "node_modules", ".scratchpad", ".pi"]);
 
-export function tree(dir) {
+export function walk(dir) {
   const root = resolve(dir);
   const paths = [];
   const dirs = [];
-  const walk = (dir) => {
+  const visit = (dir) => {
     let entries = [];
     try {
       entries = readdirSync(resolve(root, dir), { withFileTypes: true });
@@ -20,33 +22,34 @@ export function tree(dir) {
       const at = dir === "" ? entry.name : dir + "/" + entry.name;
       if (entry.isDirectory()) {
         dirs.push(at);
-        walk(at);
+        visit(at);
       } else paths.push(at);
     }
   };
-  walk("");
+  visit("");
   paths.sort();
   dirs.sort();
-  return {
-    paths,
-    dirs,
-    read(path) {
-      try {
-        return readFileSync(resolve(root, path), "utf8");
-      } catch {
-        return null;
-      }
-    },
-  };
+  return [paths, dirs];
 }
 
-export function file_tree_of(entries, dirs = []) {
-  const paths = Object.keys(entries).sort();
-  return {
-    paths,
-    dirs,
-    read(path) {
-      return Object.prototype.hasOwnProperty.call(entries, path) ? entries[path] : null;
-    },
-  };
+function read_text(path) {
+  let text = null;
+  try {
+    text = readFileSync(path, "utf8");
+  } catch {
+    return null;
+  }
+  return text;
+}
+
+export function read(root, walk) {
+  const [paths] = walk;
+  const files = new Map();
+  for (const path of paths) {
+    if (!path.endsWith(".md")) continue;
+    const text = read_text(resolve(root, path));
+    if (text !== null) files.set(path, text);
+  }
+  const manifest_text = read_text(resolve(root, MANIFEST_REL));
+  return [files, manifest_text === null ? undefined : load_manifest_text(manifest_text)];
 }

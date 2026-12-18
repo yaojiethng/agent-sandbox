@@ -12,9 +12,8 @@ import {
 import { index } from "./index.mjs";
 import { check_routes_index, TAXONOMY_REL } from "./agreement.mjs";
 import { check_model } from "./model.mjs";
-import { snapshot } from "./snapshot.mjs";
-import { tree as fs_tree } from "./tree.mjs";
-import { changes as git_changes, tree_at } from "./git_tree.mjs";
+import { read as fs_read, walk as fs_walk } from "./tree.mjs";
+import { changes as git_changes, read_at, walk_at } from "./git_tree.mjs";
 import { reach_closure } from "./change_closure.mjs";
 import { load_manifest_text, MANIFEST_REL } from "../../src/build/container-interface.mjs";
 import { record_exempt, record_scope, LAYOUT_REL } from "../../src/build/record-layout.mjs";
@@ -36,8 +35,8 @@ function require_text(path, flag) {
   return text;
 }
 
-function layout_of(t) {
-  const text = t.read(LAYOUT_REL);
+function layout_of(root) {
+  const text = read_text(resolve(root, LAYOUT_REL));
   if (text === null) return {};
   try {
     return JSON.parse(text);
@@ -67,22 +66,23 @@ function main(argv) {
   const modelOverride = override("--model");
   const catalogOverride = override("--catalog");
 
-  const fsTree = fs_tree(root);
-  const snap = snapshot(fsTree);
+  const fsWalk = fs_walk(root);
+  let [files, manifest] = fs_read(root, fsWalk);
   let closure = null;
   if (scope === "change") {
-    const before = snapshot(tree_at(root, base));
+    const baseWalk = walk_at(root, base);
+    const before = read_at(root, base, baseWalk);
     const changed = git_changes(root, base);
-    closure = new Set(reach_closure(before, snap, changed));
+    closure = new Set(reach_closure(before, fsWalk, changed));
   }
-  if (manifestOverride) snap.manifest = load_manifest_text(require_text(manifestOverride, "--manifest"));
+  if (manifestOverride) manifest = load_manifest_text(require_text(manifestOverride, "--manifest"));
   const findings_path = modelOverride ? resolve(modelOverride, "findings.md") : resolve(root, FINDINGS_REL);
-  if (modelOverride) snap.files.set(FINDINGS_REL, require_text(findings_path, "--model"));
-  if (taxonomyOverride) snap.files.set(TAXONOMY_REL, require_text(taxonomyOverride, "--taxonomy"));
-  const ix = index(snap, root);
+  if (modelOverride) files.set(FINDINGS_REL, require_text(findings_path, "--model"));
+  if (taxonomyOverride) files.set(TAXONOMY_REL, require_text(taxonomyOverride, "--taxonomy"));
+  const ix = index(fsWalk, [files, manifest], root);
 
   const routes = check_routes_index(ix);
-  const layout = layout_of(fsTree);
+  const layout = layout_of(root);
   const records = record_scope(layout);
   const skip = (file) => record_exempt(records, file, ix.files.get(file) || "");
   const markdown = (paths) => [...paths].filter((path) => path.endsWith(".md"));

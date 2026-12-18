@@ -20,15 +20,15 @@ Both live in `src/build/placements.mjs` and take the loaded index's manifest and
 
 **The loaded values.**
 
-The rules read three values, and nothing below reads a file or git.
+The rules read the `Index`; nothing below reads a file or git.
 
 | Value | Fields | Built from |
 |---|---|---|
-| `Tree` | `paths`, `dirs`, `read(path)` | the filesystem (`scripts/lint/tree.mjs`) or a git revision (`scripts/lint/git_tree.mjs`) |
-| `Snapshot` | `paths`, `dirs`, `files`, `manifest` | `snapshot(tree)`: every `.md` text and the manifest, read once |
-| `Index` | `manifest`, `project_root`, `files`, `path_set`, `anchors`, `dirs`, `seeded`, `has_corpus`, `setup_roots`, `placements`, `readers` | `index(snapshot, project_root)`: the lookup the rules read |
+| the walk | `(paths, dirs)`, a pair | `walk(root)` in `scripts/lint/tree.mjs` (the filesystem) or `walk_at(root, rev)` in `scripts/lint/git_tree.mjs` (a git revision) |
+| the read | `(files, manifest)`, a pair | `read(root, walk)` or `read_at(root, rev, walk)`: every `.md` text and the manifest, read once by either edge |
+| `Index` | `manifest`, `project_root`, `files`, `path_set`, `anchors`, `dirs`, `seeded`, `has_corpus`, `setup_roots`, `placements`, `readers` | `index(walk, read, project_root)`: the lookup the rules read |
 
-A `Tree` is the one value every edge produces; a test builds one from a literal map with `file_tree_of(entries, dirs)`. The edges are the two modules above, and `scripts/lint/index.mjs` memois the `Index` per run root for a per-file caller. Directories are a filesystem fact: the filesystem edge carries `dirs` (its walk sees empty directories), the git edge derives `dirs` from the paths it lists, and `snapshot` records them.
+A test builds both pairs from a literal map with `file_walk_of(entries, dirs)` and `file_read_of(entries)`. The edges are the two modules above, and `scripts/lint/index.mjs` memois the `Index` per run root for a per-file caller. Directories are a filesystem fact: the filesystem walk carries `dirs` (it sees empty directories), and the git walk derives `dirs` from the paths it lists. The git edge reads the `.md` texts and the manifest through `cat-file --batch`.
 
 **The resolution.**
 

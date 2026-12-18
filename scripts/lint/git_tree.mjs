@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 
-import { MANIFEST_REL } from "../../src/build/container-interface.mjs";
+import { MANIFEST_REL, load_manifest_text } from "../../src/build/container-interface.mjs";
 import { IGNORE } from "./tree.mjs";
 
 function git(root, args) {
@@ -60,7 +60,7 @@ function read_blobs(root, rev, paths) {
   return blobs;
 }
 
-export function tree_at(root, rev) {
+export function walk_at(root, rev) {
   const paths = git(root, ["ls-tree", "-r", "--name-only", rev])
     .split("\n")
     .filter((line) => line.trim() !== "")
@@ -70,16 +70,17 @@ export function tree_at(root, rev) {
     const parts = path.split("/").slice(0, -1);
     return parts.map((_, index) => parts.slice(0, index + 1).join("/"));
   }))].sort();
+  return [paths, dirs];
+}
+
+export function read_at(root, rev, walk) {
+  const [paths] = walk;
   const read_paths = paths.filter((path) => path.endsWith(".md") || path === MANIFEST_REL);
   const blobs = read_blobs(root, rev, read_paths);
-  const set = new Set(paths);
-  return {
-    paths,
-    dirs,
-    read(path) {
-      if (blobs.has(path)) return blobs.get(path);
-      if (!set.has(path)) return null;
-      return git(root, ["show", rev + ":" + path]);
-    },
-  };
+  const files = new Map();
+  for (const path of paths) {
+    if (path.endsWith(".md") && blobs.has(path)) files.set(path, blobs.get(path));
+  }
+  const manifest_text = blobs.has(MANIFEST_REL) ? blobs.get(MANIFEST_REL) : null;
+  return [files, manifest_text === null ? undefined : load_manifest_text(manifest_text)];
 }
