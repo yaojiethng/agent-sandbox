@@ -410,6 +410,17 @@ test_a_manifest_override_reaches_routes_and_placements() {
   assert_contains "$RUN_OUT" "3 placement(s)" "the summary counts the override manifest's placements, not the in-root manifest's"
 }
 
+test_a_root_with_no_manifest_does_not_borrow_one() {
+  local out
+  mkdir -p "$FIXTURE_DIR/empty-root"
+  out="$(node --input-type=module -e '
+    import { repo_index } from "'"$REPO_ROOT"'/scripts/lint/index.mjs";
+    const ix = repo_index(process.argv[1]);
+    process.stdout.write(ix.manifest === undefined ? "none" : "borrowed");
+  ' "$FIXTURE_DIR/empty-root")"
+  assert_eq "$out" "none" "a root that declares no manifest gets no borrowed repository manifest"
+}
+
 run_test test_a_case_may_leave_a_file_behind
 run_test test_the_next_case_starts_with_an_empty_root
 run_test test_clean
@@ -435,5 +446,6 @@ run_test test_an_unknown_scope_is_refused
 run_test test_the_index_computes_seeded_from_directories
 run_test test_check_file_index_rules_reads_seeded_from_the_index
 run_test test_a_manifest_override_reaches_routes_and_placements
+run_test test_a_root_with_no_manifest_does_not_borrow_one
 
 test_done "reach gate"

@@ -288,11 +288,25 @@ test_unreadable_target_is_flagged() {
 
 # shipped_root NAME -- a fixture root shaped like the repository, with one
 # prompt in a shipped instruction root and one bundled policy document.
+# write_fixture_manifest DIR -- copy the repository's manifest into the fixture
+# root and plant the seeded convention corpus, so the fixture root declares the
+# same surface the repository does rather than borrowing it.
+write_fixture_manifest() {
+  local dir="$1"
+  mkdir -p "$dir/src/build" "$dir/workflow/coding-agent/skills/initialize/assets/conventions"
+  cp "$REPO_ROOT/src/build/container-interface.json" "$dir/src/build/container-interface.json"
+  local conv
+  for conv in decision-records evals project-documentation task-list testing work-log; do
+    mkdir -p "$dir/workflow/coding-agent/skills/initialize/assets/conventions/$conv"
+  done
+}
+
 shipped_root() {
   local name="$1"
   local dir="$FIXTURE_DIR/$name"
   mkdir -p "$dir/workflow/coding-agent/prompts" "$dir/docs/reference"
   printf '# Policy\n' > "$dir/docs/reference/iteration_protocol.md"
+  write_fixture_manifest "$dir"
   printf '%s' "$dir"
 }
 
@@ -408,6 +422,7 @@ provision_root() {
   local dir="$FIXTURE_DIR/$name"
   mkdir -p "$dir/workflow/coding-agent/prompts" "$dir/src/reasoning/agent-runtime/pi/config/agent"
   printf '# Template file\n' > "$dir/src/reasoning/agent-runtime/pi/config/agent/template.md"
+  write_fixture_manifest "$dir"
   printf '%s' "$dir"
 }
 

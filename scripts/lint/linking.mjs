@@ -1,13 +1,10 @@
 // ESM form: `.markdownlint-cli2.mjs` imports this as a custom rule.
 
 import { readFileSync } from "node:fs";
-import { dirname, relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { relative, resolve } from "node:path";
 
 import { check_file_index_rules } from "./resolution.mjs";
 import { repo_index } from "./index.mjs";
-
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
 function is_active_record(file) {
   let text;
