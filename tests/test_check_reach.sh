@@ -282,8 +282,10 @@ test_every_file_has_a_context() {
   write_taxonomy "/opt/sandbox/"
   local out
   out="$(node --input-type=module -e '
-    import { context_of } from "'"$REPO_ROOT"'/src/build/placements.mjs";
-    const held = context_of(process.argv[1], process.argv[2]);
+    import { context_of_file } from "'"$REPO_ROOT"'/src/build/placements.mjs";
+    import { load_manifest } from "'"$REPO_ROOT"'/src/build/container-interface.mjs";
+    const root = process.argv[1];
+    const held = context_of_file(load_manifest(root), root.replace(/\/+$/, "") + "/", process.argv[2]);
     process.stdout.write(held.length > 0 ? "held" : "none");
   ' "$FIXTURE_ROOT_DIR" "src/libs/notes.md")"
   assert_eq "$out" "held" "a file under no delivery placement is still held by the working-tree reader"

@@ -1,15 +1,7 @@
-import { load_manifest, manifest_rows, pairs_of, resolve_home } from "./container-interface.mjs";
-
-function normalize_dir(path) {
-  return path.replace(/\/+$/, "") + "/";
-}
+import { manifest_rows, pairs_of, resolve_home } from "./container-interface.mjs";
 
 function prefix_of(path) {
   return String(path).endsWith("/") ? String(path) : String(path);
-}
-
-export function placements(root) {
-  return placements_of_manifest(load_manifest(root), normalize_dir(root));
 }
 
 export function placements_of_manifest(manifest, tree) {
@@ -46,11 +38,7 @@ export function placements_of_manifest(manifest, tree) {
   return out;
 }
 
-export function readers(root) {
-  return readers_of_manifest(load_manifest(root), normalize_dir(root));
-}
-
-export function readers_of_manifest(manifest, tree) {
+function readers_of_manifest(manifest, tree) {
   const by = new Map();
   const add = (id, via, provider, row) => {
     if (!by.has(id)) by.set(id, { id, via, provider, roots: [] });
@@ -89,8 +77,4 @@ export function context_of_file(manifest, tree, file) {
   const worktree = all.find((entry) => entry.via === "worktree");
   if (!worktree) return [];
   return [{ id: worktree.id, via: worktree.via, provider: worktree.provider, roots: worktree.roots, file: worktree.roots[0].root + rel }];
-}
-
-export function context_of(root, file) {
-  return context_of_file(load_manifest(root), normalize_dir(root), file);
 }

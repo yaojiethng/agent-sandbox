@@ -177,7 +177,7 @@ export function check_file_index(ix, file, text) {
   const findings = [];
   if (contexts.length === 0) {
     throw new Error(
-      "resolution: `context_of` returned no context for " + file + "; L1 of the model states the derivation is total",
+      "resolution: `context_of_file` returned no context for " + file + "; L1 of the model states the derivation is total",
     );
   }
   const anchors = (path) => ix.anchors.get(path) || [];

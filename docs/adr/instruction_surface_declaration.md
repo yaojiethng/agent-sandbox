@@ -7,7 +7,7 @@
 | # | Requirement | Meaning |
 |---|---|---|
 | R1 | A reference resolves in every context its reader holds | a file's reach is a set of contexts, and the quantifier is every, not some (2026-11-28) |
-| R2 | Contexts have one derivation | `placements()` projects the manifest and `context_of` maps a file; no second projection exists (2026-11-28) |
+| R2 | Contexts have one derivation | `placements_of_manifest` projects the manifest and `context_of_file` maps a file; no second projection exists (2026-11-28) |
 | R3 | One rule set serves every entry point | the Markdown gate's adapter and the command line run one function, so no rule can join one entry alone (2026-12-03) |
 | R4 | The finding set is closed and every finding is bitten | the emitted findings equal the declared findings, and each finding names a fixture and a mutation row that returns PROVEN (2026-12-03) |
 | R5 | A model has one source and the document renders it | `tests/model/reach/` states the model, `## Reach` renders its finding table, and a gate holds the render equal (2026-12-03) |
@@ -16,7 +16,7 @@
 
 **Decision:** The rule's records, resolution and laws are stated once in `tests/model/reach/`, as a model source rather than prose: `model.md` carries the four records, the two derivations and laws L1-L6, and `findings.md` carries the closed finding set with a fixture and a mutation id per finding name. `documentation_taxonomy.md` `## Reach` renders the finding table from that source and a gate holds the render equal to it; `scripts/lint/reach_gate.mjs` implements the laws, emits only declared finding names, and serves every entry point through one `check_file_index_rules`; and this record carries the requirements above rather than a second statement of the model. The law is stated as an algebra over static data because the rule has no state, event or next-state relation, and because no runner in `make test` executes a `.tla` module.
 
-**Evidence:** three declared findings had no mutation row (`unseeded-convention`, `no-context`, `missing-fragment`), so the set was closed in a comment and open in the suite; `no-context` was unreachable, because `context_of` falls back to the working-tree reader for every file, which makes the guard a dead finding rather than a law; and the two entry points ran different rule sets while both headers claimed one answer, which the parity fixture now shows in a single run.
+**Evidence:** three declared findings had no mutation row (`unseeded-convention`, `no-context`, `missing-fragment`), so the set was closed in a comment and open in the suite; `no-context` was unreachable, because `context_of_file` falls back to the working-tree reader for every file, which makes the guard a dead finding rather than a law; and the two entry points ran different rule sets while both headers claimed one answer, which the parity fixture now shows in a single run.
 
 **Rejected alternatives:**
 
@@ -46,7 +46,7 @@ Four design sketches were produced independently for this rule and a fifth model
 - *A `role: "project"` field on the session row* - neither. The `cells` rows' `runtime_path` already locates a project-tree surface, so the field is a second statement of one fact with nothing new to carry.
 - *Two CLI entry points over one module* - execution. Two drivers give two answers to one question, which is the defect the skill-graph renderer row records.
 
-**Edge cases / drivers:** The working-tree placement is declared inside `placements()` rather than supplied as a flag, so no invocation can omit it and no file regains repository-wide reach by accident. A file under one source with several destinations is checked once per destination. A file under no placement is `no-context`, and that is a finding, because a silent pass is how the current rule fails. The exemptions for closed records and for the archives stay with the corpus walk, which owns the corpus rather than the file. The gate's shape is four plain records, `placement`, `context`, `link` and `finding`, with no schema and no validator. The design enquiry and its arena are at [`20261101-design-ended-instruction_surface_reach.md`](../../devlog/discussions/20261101-design-ended-instruction_surface_reach.md).
+**Edge cases / drivers:** The working-tree placement is declared inside `placements_of_manifest` rather than supplied as a flag, so no invocation can omit it and no file regains repository-wide reach by accident. A file under one source with several destinations is checked once per destination. A file under no placement is `no-context`, and that is a finding, because a silent pass is how the current rule fails. The exemptions for closed records and for the archives stay with the corpus walk, which owns the corpus rather than the file. The gate's shape is four plain records, `placement`, `context`, `link` and `finding`, with no schema and no validator. The design enquiry and its arena are at [`20261101-design-ended-instruction_surface_reach.md`](../../devlog/discussions/20261101-design-ended-instruction_surface_reach.md).
 
 ## 2026-11-22 -- The OpenCode reader leaves with the provider; the dispatch transport is rebuilt on the neutral base
 
