@@ -44,7 +44,7 @@ Reach is who reads a document: every session, or the sessions that hold this rep
 
 The axis carries one name, `reach`, and a section that holds the paths a reader may open is named by what it holds: the project `AGENTS.md`'s `## Working Directories`, the provider `AGENTS.md`'s `## Container Resources`, and the rule for where a surface ships at `## Delivery`. A heading that named the axis would state it a second time, which is what the retired `## Scope` headings did.
 
-A root with several destinations gives the same file several **contexts**, and a reference from that file must resolve in every one. The records, the resolution and the four laws are stated once in the model source `tests/model/reach/`, beside the repository's own gate rather than in a delivered document; `context_of` in `src/build/container-interface.mjs` is the one derivation of a file's contexts, and `scripts/check_reach.sh` decides the rule and holds the table below to that source.
+A root with several destinations gives the same file several **contexts**, and a reference from that file must resolve in every one. The records, the resolution and the laws are stated once in the model source `tests/model/reach/`, beside the repository's own gate rather than in a delivered document; `context_of_file` in `src/build/placements.mjs` is the one derivation of a file's contexts, and `scripts/check_reach.sh` decides the rule and holds the table below to that source.
 
 How a document arrives in front of that reader is a second fact, delivery, and the two do not move together. An image-mounted root and a root the project's own setup fills reach the same reader by different routes.
 

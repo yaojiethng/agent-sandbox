@@ -48,7 +48,7 @@ resolve(context, target):
 
 | # | Law | Bound by |
 |---|---|---|
-| L1 | `context_of` is total: every file under the scan root is held by one context or more | `tests/test_check_reach.sh` `test_every_file_has_a_context`; `check_file` throws when the derivation returns none, so a break fails closed |
+| L1 | `context_of` is total: every file under the scan root is held by one context or more | `tests/test_check_reach.sh` `test_every_file_has_a_context`; `check_file_index` throws when the derivation returns none, so a break fails closed |
 | L2 | contexts come only from `placements()`, one rule set serves every entry point, and no entry selects rules for itself | `tests/test_check_reach.sh` `test_the_command_line_reports_a_rule_the_markdown_gate_reports`; mutation 924 |
 | L3 | `reachable(f)` holds when `contexts(f)` is not empty and `resolve` is `ok` in every context for every reference | the `findings.md` rows; mutations 920-923, 925, 250, 251 |
 | L4 | the finding set is closed, and each finding name names a fixture and a mutation id | `check_model` in `scripts/lint/reach_gate.mjs`, run by `scripts/check_reach.sh` |
