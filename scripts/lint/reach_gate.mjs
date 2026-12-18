@@ -68,7 +68,7 @@ function catalog_ids(text) {
   return ids;
 }
 
-function check_model({ names: source, catalog, taxonomy, labels }) {
+export function check_model({ names: source, catalog, taxonomy, labels }) {
   const where = labels.names;
   const catalog_label = labels.catalog;
   const taxonomy_label = labels.taxonomy;

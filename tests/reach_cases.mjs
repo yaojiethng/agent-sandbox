@@ -1,0 +1,321 @@
+// The reach gate's cases, one row per behaviour. A pure row builds an index
+// from literal trees and documents and calls the rule function; a CLI row
+// writes its fixture into the directory the bash runner hands it and spawns
+// `scripts/check_reach.sh`.
+//
+// Usage: node tests/reach_cases.mjs <case-id> <fixture-dir>
+
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { file_tree_of } from "../scripts/lint/tree.mjs";
+import { snapshot } from "../scripts/lint/snapshot.mjs";
+import { index, check_file_index_rules } from "../scripts/lint/resolution.mjs";
+import { check_routes_index } from "../scripts/lint/agreement.mjs";
+import { check_model } from "../scripts/lint/reach_gate.mjs";
+import { repo_index } from "../scripts/lint/index.mjs";
+import { context_of_file, placements_of_manifest } from "../src/build/placements.mjs";
+
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const GATE = join(REPO_ROOT, "scripts/check_reach.sh");
+const MANIFEST_REL = "src/build/container-interface.json";
+const TAXONOMY_REL = "docs/reference/documentation_taxonomy.md";
+const FINDINGS_REL = "tests/model/reach/findings.md";
+const CATALOG_REL = "tests/mutations/catalog.jsonl";
+const SETUP = "workflow/coding-agent/skills/initialize/assets/conventions/";
+const ROUTE_DIRS = ["src", "src/libs", "src/build", "docs", "docs/reference", "devlog"];
+
+const MODEL_ROWS = [
+  '| `absent-skill` | a token beside "skill" names no provided skill | `tests/test_references.sh`: planted case | `250` |',
+  "| `missing-fragment` | the target file carries no such heading | `tests/test_linking.sh`: absent heading | `922` |",
+  "| `missing-target` | the target maps to no file | `tests/test_linking.sh`: absent file | `921` |",
+  "| `outside-context-root` | the target is outside every root | `tests/test_linking.sh`: outside the root | `920` |",
+  "| `route` | the routes and the mounts disagree | `tests/test_check_reach.sh`: route cases | `925` |",
+  "| `undeclared-root` | a mention sits under no declared root | `tests/test_references.sh`: planted case | `251` |",
+  "| `unseeded-convention` | the convention is not seeded | `tests/test_linking.sh`: unseeded name | `923` |",
+].join("\n");
+
+const MODEL_CATALOG = [250, 251, 920, 921, 922, 923, 925]
+  .map((id) => JSON.stringify({ id, subject: "scripts/lint/reach_gate.mjs", old: "a", new: "b" }))
+  .join("\n") + "\n";
+
+function manifest_text(destinations, extra_source) {
+  const image = destinations.map((destination) => ({ provider: "pi", source: "src/libs/", destination }));
+  if (extra_source) image.push({ provider: "pi", source: extra_source, destination: "/opt/workflow/agent/modules/" });
+  return JSON.stringify({ note: "fixture", image, cells: [] }) + "\n";
+}
+
+function taxonomy_text(mounts, { folder = "devlog/", setup = "" } = {}) {
+  const listed = mounts.map((mount) => "`" + mount + "`, ").join("").replace(/, $/, "");
+  const setup_row = setup ? "| the project's own setup | `" + setup + "` | every session |" : "";
+  return [
+    "# Fixture taxonomy",
+    "",
+    "## Reach",
+    "",
+    "| Delivered by | The roots it carries | Reach |",
+    "|---|---|---|",
+    "| the image, as a module payload | the roots the manifest mounts at " + listed + " | every session |",
+    "| nothing | the repository-only folders, `" + folder + "` | a session with the tree |",
+    setup_row,
+    "## Record lifecycle view",
+    "",
+    "`/opt/not/a/root/` is outside the section, so the scanner never reads it.",
+  ].join("\n") + "\n";
+}
+
+const FINDINGS_TABLE = "<!-- BEGIN GENERATED: reach-findings -->\n| Finding | Rule | Fixture | Mutation |\n|---|---|---|---|\n";
+const FINDINGS_END = "\n<!-- END GENERATED: reach-findings -->\n";
+const findings_text = (rows) => "# Fixture findings\n\n" + FINDINGS_TABLE + rows + FINDINGS_END;
+const rendered_block = (rows) => "\n" + FINDINGS_TABLE + rows + FINDINGS_END;
+
+function index_of(files, dirs = ROUTE_DIRS) {
+  const tree = file_tree_of(files);
+  tree.dirs = dirs;
+  return index(snapshot(tree), "/root");
+}
+
+function route_index({ destinations = ["/opt/sandbox/lib/"], mounts = ["/opt/sandbox/"], extra_source, folder, setup, dirs = ROUTE_DIRS } = {}) {
+  return index_of(
+    { [MANIFEST_REL]: manifest_text(destinations, extra_source), [TAXONOMY_REL]: taxonomy_text(mounts, { folder, setup }) },
+    dirs,
+  );
+}
+
+function model_of({ rows = MODEL_ROWS, rendered = MODEL_ROWS } = {}) {
+  return check_model({
+    names: findings_text(rows),
+    catalog: MODEL_CATALOG,
+    taxonomy: taxonomy_text(["/opt/sandbox/"]) + rendered_block(rendered),
+    labels: { names: FINDINGS_REL, catalog: CATALOG_REL, taxonomy: TAXONOMY_REL },
+  });
+}
+
+const details = (findings) => findings.map((finding) => finding.detail).join(" | ");
+
+function assert(ok, message) {
+  if (!ok) throw new Error(message);
+}
+
+function expect_findings(findings, needle) {
+  if (needle === null) assert(findings.length === 0, "expected no finding; got: " + details(findings));
+  else assert(findings.some((finding) => finding.detail.includes(needle)), "expected a finding naming " + needle + "; got: " + details(findings));
+}
+
+function write_fixture(root, { destinations = ["/opt/sandbox/lib/"], mounts = ["/opt/sandbox/"], extra_source, folder, setup, dirs = ROUTE_DIRS, files = {} } = {}) {
+  for (const dir of dirs) mkdirSync(join(root, dir), { recursive: true });
+  const all = {
+    [MANIFEST_REL]: manifest_text(destinations, extra_source),
+    [TAXONOMY_REL]: taxonomy_text(mounts, { folder, setup }),
+    ...files,
+  };
+  for (const [path, text] of Object.entries(all)) {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    writeFileSync(join(root, path), text);
+  }
+  return { root, manifest: join(root, MANIFEST_REL), taxonomy: join(root, TAXONOMY_REL) };
+}
+
+function gate(args) {
+  try {
+    const out = execFileSync(GATE, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+    return { rc: 0, out };
+  } catch (error) {
+    return { rc: error.status ?? 1, out: String(error.stdout || "") + String(error.stderr || "") };
+  }
+}
+
+function expect_run(result, rc, needle) {
+  assert(result.rc === rc, "expected rc " + rc + ", got " + result.rc + "; output: " + result.out.trim());
+  if (needle) assert(result.out.includes(needle), "expected output to name " + needle + "; output: " + result.out.trim());
+}
+
+function git_commit(root) {
+  const git = (...args) => execFileSync("git", ["-C", root, ...args], { stdio: "ignore" });
+  for (const args of [["init", "-q", "-b", "main"], ["config", "user.email", "test@fixture"], ["config", "user.name", "Test Fixture"], ["add", "-A"], ["commit", "-qm", "base"]]) git(...args);
+}
+
+const append = (root, rel, text) => writeFileSync(join(root, rel), readFileSync(join(root, rel), "utf8") + text);
+
+// Pure route rows: [id, options, expected finding needle, or null for clean].
+const ROUTE_ROWS = [
+  ["unmounted_destination", { destinations: ["/opt/sandbox/lib/", "/opt/elsewhere/data/"] }, "/opt/elsewhere/data/"],
+  ["empty_mount", { mounts: ["/opt/sandbox/", "/opt/nothing/"] }, "/opt/nothing/"],
+  ["shipped_repository_folder", { extra_source: "devlog/" }, "devlog/"],
+  ["missing_delivered_folder", { folder: "workflow/absent/", extra_source: "workflow/", dirs: ["workflow"] }, "workflow/absent/"],
+  ["setup_route", { dirs: [...ROUTE_DIRS, SETUP.slice(0, -1)] }, SETUP],
+  ["stated_setup_route", { setup: SETUP, dirs: [...ROUTE_DIRS, SETUP.slice(0, -1)] }, null],
+];
+
+// Pure model rows: [id, rows, rendered rows, expected finding needle, or null for clean].
+const MODEL_CASES = [
+  ["bound_model", MODEL_ROWS, MODEL_ROWS, null],
+  ["model_missing_catalog_row", MODEL_ROWS.replace("`925`", "`999`"), MODEL_ROWS, "names mutation 999"],
+  ["model_empty_cell", MODEL_ROWS.replace("`925`", "`none`"), MODEL_ROWS, "names no mutation id"],
+  ["model_drifted_render", MODEL_ROWS, MODEL_ROWS.replace("the routes and the mounts disagree", "the routes agree"), "the rendered finding table disagrees with"],
+];
+
+const CASES = {};
+for (const [id, options, needle] of ROUTE_ROWS) {
+  CASES[id] = () => {
+    expect_findings(check_routes_index(route_index(options)).findings, needle);
+    return needle === null ? "the route table agrees" : "the route finding names " + needle;
+  };
+}
+CASES.section_boundary = () => {
+  assert(!details(check_routes_index(route_index({})).findings).includes("/opt/not/a/root/"), "a root outside the section is not read");
+  return "a root outside the section is not read";
+};
+for (const [id, rows, rendered, needle] of MODEL_CASES) {
+  CASES[id] = () => {
+    const model = model_of({ rows, rendered });
+    expect_findings(model.findings, needle);
+    if (id === "bound_model") assert(model.names === 7, "the model's names count is " + model.names + ", not 7");
+    return needle === null ? "a source the taxonomy renders and the catalog carries is clean" : "the model finding names " + needle;
+  };
+}
+
+Object.assign(CASES, {
+  command_line_rule: (root) => {
+    const f = write_fixture(root, {
+      setup: SETUP,
+      dirs: [...ROUTE_DIRS, SETUP + "numbering"],
+      files: { "src/libs/notes.md": "A rule the tree does not hold: `.agents/skills/absent-rule/`\n" },
+    });
+    expect_run(gate(["--manifest", f.manifest, "--taxonomy", f.taxonomy, "--root", root]), 1, "unseeded-convention");
+    return "the command reports the rule the Markdown gate reports";
+  },
+  fragment_only_link: () => {
+    const text = "# Notes\n[x](#absent-heading)\n";
+    const ix = index_of({ [MANIFEST_REL]: manifest_text(["/opt/sandbox/lib/"]), "src/libs/notes.md": text });
+    expect_findings(check_file_index_rules(ix, "src/libs/notes.md", text), "missing-fragment");
+    return "a fragment with no path is checked against the citing file";
+  },
+  every_file_has_a_context: () => {
+    const manifest = manifest_text(["/opt/sandbox/lib/"]);
+    const placements = placements_of_manifest(snapshot(file_tree_of({ [MANIFEST_REL]: manifest })).manifest, "/root/");
+    assert(context_of_file(placements, "/root/", "src/libs/notes.md").length > 0, "a file under no delivery placement is still held by the working-tree reader");
+    return "a file under no delivery placement is still held by the working-tree reader";
+  },
+  index_seeded_from_directories: () => {
+    const ix = index(
+      { paths: [SETUP + "stray-file"], dirs: [SETUP + "work-log"], files: new Map(), manifest: undefined },
+      "/root",
+    );
+    assert([...ix.seeded].join(",") === "work-log", "the index stores seeded from directories only, not a file named like a convention");
+    return "the index stores seeded from directories only, not a file named like a convention";
+  },
+  rules_read_seeded_from_index: () => {
+    const manifest = { image: [{ provider: "pi", source: "src/libs/", destination: "/opt/sandbox/lib/" }], provision: [], env: [], mounts: [], session: [], cells: [] };
+    const ix = index({ paths: ["src/libs/notes.md"], dirs: [SETUP + "work-log"], files: new Map(), manifest }, "/root");
+    const out = check_file_index_rules(ix, "src/libs/notes.md", "Read `.agents/skills/work-log/SKILL.md` and `.agents/skills/numbering/SKILL.md`.\n").map((f) => f.detail).join("\n");
+    assert(out.includes("unseeded-convention: .agents/skills/numbering/"), "an unseeded convention is flagged without a passed seeded set");
+    assert(!out.includes("unseeded-convention: .agents/skills/work-log/"), "a seeded convention must not be flagged");
+    return "an unseeded convention is flagged and a seeded one is not";
+  },
+  no_borrowed_manifest: (root) => {
+    const dir = join(root, "empty-root");
+    mkdirSync(dir, { recursive: true });
+    assert(repo_index(dir).manifest === undefined, "a root that declares no manifest gets no borrowed repository manifest");
+    return "a root that declares no manifest gets no borrowed repository manifest";
+  },
+  clean: (root) => {
+    const f = write_fixture(root);
+    expect_run(gate(["--manifest", f.manifest, "--taxonomy", f.taxonomy, "--root", root]), 0, "reach: clean");
+    return "the fixture is clean and the clean summary is printed";
+  },
+  missing_model_override: (root) => {
+    const f = write_fixture(root);
+    expect_run(gate(["--manifest", f.manifest, "--taxonomy", f.taxonomy, "--root", root, "--model", join(root, "no-such-model")]), 1, "no-such-model");
+    return "a model override that does not exist names the missing path";
+  },
+  missing_taxonomy_override: (root) => {
+    const f = write_fixture(root);
+    expect_run(gate(["--manifest", f.manifest, "--taxonomy", join(root, "no-such-tax.md"), "--root", root]), 1, "no-such-tax.md");
+    return "a taxonomy override that does not exist names the supplied path";
+  },
+  unknown_scope: (root) => {
+    const f = write_fixture(root);
+    expect_run(gate(["--manifest", f.manifest, "--taxonomy", f.taxonomy, "--root", root, "--scope", "bogus"]), 1, "bogus");
+    return "an unknown scope is refused, not read as tree scope";
+  },
+  manifest_override: (root) => {
+    const f = write_fixture(root, { mounts: ["/opt/sandbox/", "/opt/elsewhere/"] });
+    const override = join(root, "override-manifest.json");
+    writeFileSync(override, manifest_text(["/opt/sandbox/lib/", "/opt/elsewhere/data/"]));
+    expect_run(gate(["--manifest", override, "--taxonomy", f.taxonomy, "--root", root]), 0, "3 placement(s)");
+    return "a manifest override reaches routes and placements";
+  },
+  override_taxonomy: (root) => {
+    const f = write_fixture(root);
+    const override = join(root, "override-tax.md");
+    writeFileSync(override, readFileSync(f.taxonomy, "utf8").replace("| the image, as a module payload", "| the image, as a module payload [x](absent-target.md)"));
+    expect_run(gate(["--manifest", f.manifest, "--taxonomy", override, "--root", root]), 1, "missing-target");
+    return "an override taxonomy's link is checked through the index";
+  },
+  case_leaves_a_file: (root) => {
+    const f = write_fixture(root, { files: { "src/libs/notes.md": "# Notes\n[x](absent.md)\n" } });
+    expect_run(gate(["--manifest", f.manifest, "--taxonomy", f.taxonomy, "--root", root]), 1, "missing-target");
+    return "a file left behind in the case fails the gate";
+  },
+  next_case_empty_root: (root) => {
+    assert(!existsSync(join(root, "src/libs/notes.md")), "the previous case's file survived into this case");
+    const f = write_fixture(root);
+    expect_run(gate(["--manifest", f.manifest, "--taxonomy", f.taxonomy, "--root", root]), 0, "reach: clean");
+    return "the next case starts with an empty root";
+  },
+  change_scope_closure: (root) => {
+    write_fixture(root, { files: { "devlog/other.md": "# other\n\n[bad](gone.md)\n", "src/libs/notes.md": "# notes\n" } });
+    git_commit(root);
+    writeFileSync(join(root, "src/libs/notes.md"), "# notes\n\n[bad](nope.md)\n");
+    const changed = gate(["--root", root, "--scope", "change", "--base", "HEAD"]);
+    expect_run(changed, 1, "nope.md");
+    assert(!changed.out.includes("gone.md"), "an untouched file's broken link is outside the closure");
+    expect_run(gate(["--root", root]), 1, "gone.md");
+    return "change scope reports the closure file's link and not an untouched one";
+  },
+  change_scope_route: (root) => {
+    write_fixture(root, { destinations: ["/opt/sandbox/lib/", "/opt/elsewhere/data/"], files: { "src/libs/notes.md": "# notes\n" } });
+    git_commit(root);
+    writeFileSync(join(root, "src/libs/notes.md"), "# notes\n\nmore\n");
+    const changed = gate(["--root", root, "--scope", "change", "--base", "HEAD"]);
+    expect_run(changed, 0);
+    assert(!changed.out.includes("/opt/elsewhere/data/"), "the route finding is outside the change");
+    expect_run(gate(["--root", root]), 1, "/opt/elsewhere/data/");
+    append(root, MANIFEST_REL, "\n");
+    expect_run(gate(["--root", root, "--scope", "change", "--base", "HEAD"]), 1, "/opt/elsewhere/data/");
+    return "change scope drops the route finding until the manifest or taxonomy changes";
+  },
+  change_scope_model: (root) => {
+    const f = write_fixture(root, { files: { "src/libs/notes.md": "# notes\n" } });
+    append(root, TAXONOMY_REL, rendered_block(MODEL_ROWS.replace("the routes and the mounts disagree", "the routes agree")));
+    mkdirSync(join(root, "tests/model/reach"), { recursive: true });
+    mkdirSync(join(root, "tests/mutations"), { recursive: true });
+    writeFileSync(join(root, FINDINGS_REL), findings_text(MODEL_ROWS));
+    writeFileSync(join(root, CATALOG_REL), MODEL_CATALOG);
+    git_commit(root);
+    writeFileSync(join(root, "src/libs/notes.md"), "# notes\n\nmore\n");
+    const changed = gate(["--root", root, "--scope", "change", "--base", "HEAD"]);
+    expect_run(changed, 0);
+    assert(!changed.out.includes("disagrees with"), "the model finding is outside the change");
+    expect_run(gate(["--root", root]), 1, "disagrees with");
+    append(root, FINDINGS_REL, "\n");
+    expect_run(gate(["--root", root, "--scope", "change", "--base", "HEAD"]), 1, "disagrees with");
+    return "change scope drops the model finding until the findings table changes";
+  },
+});
+
+const [id, fixture] = process.argv.slice(2);
+const run = CASES[id];
+if (!run) {
+  console.error("reach_cases: no case " + id);
+  process.exit(2);
+}
+try {
+  process.stdout.write(run(fixture ? resolve(fixture) : undefined) + "\n");
+} catch (error) {
+  console.error(error.message);
+  process.exit(1);
+}
