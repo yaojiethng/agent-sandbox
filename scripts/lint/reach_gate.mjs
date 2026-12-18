@@ -14,7 +14,7 @@ import { snapshot } from "./snapshot.mjs";
 import { tree as fs_tree } from "./tree.mjs";
 import { changes as git_changes, tree_at } from "./git_tree.mjs";
 import { reach_closure } from "./change_closure.mjs";
-import { load_manifest_text } from "../../src/build/container-interface.mjs";
+import { load_manifest_text, MANIFEST_REL } from "../../src/build/container-interface.mjs";
 
 const MODEL_DIR_REL = "tests/model/reach";
 const FINDINGS_REL = MODEL_DIR_REL + "/findings.md";
@@ -198,7 +198,12 @@ function main(argv) {
       taxonomy: label_of(taxonomyOverride || resolve(root, TAXONOMY_REL)),
     },
   });
-  const findings = [...routes.findings, ...links, ...model.findings];
+  const touched = (paths) => closure === null || paths.some((path) => closure.has(path));
+  const findings = [
+    ...(touched([MANIFEST_REL, TAXONOMY_REL]) ? routes.findings : []),
+    ...links,
+    ...(touched([FINDINGS_REL, TAXONOMY_REL, CATALOG_REL]) ? model.findings : []),
+  ];
   for (const finding of findings) process.stdout.write(finding.detail + "\n");
   process.stdout.write(
     findings.length === 0

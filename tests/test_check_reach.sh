@@ -411,6 +411,83 @@ test_an_override_taxonomy_is_the_document_the_rules_read() {
   assert_contains "$RUN_OUT" "missing-target" "the override taxonomy's broken link is reported"
 }
 
+test_a_change_scope_reports_only_the_closure_files_findings() {
+  fresh_fixture
+  mkdir -p "$FIXTURE_ROOT_DIR/src/libs" "$FIXTURE_ROOT_DIR/devlog"
+  FOLDER="devlog/"
+  write_manifest "/opt/sandbox/lib/"
+  write_taxonomy "/opt/sandbox/"
+  printf '# other\n\n[bad](gone.md)\n' > "$FIXTURE_ROOT_DIR/devlog/other.md"
+  printf '# notes\n' > "$FIXTURE_ROOT_DIR/src/libs/notes.md"
+  git_change_fixture
+  printf '# notes\n\n[bad](nope.md)\n' > "$FIXTURE_ROOT_DIR/src/libs/notes.md"
+  assert_run 1 "$GATE --root $FIXTURE_ROOT_DIR --scope change --base HEAD" "a changed file's broken link fails change scope"
+  assert_contains "$RUN_OUT" "nope.md" "the changed file's link is named"
+  assert_not_contains "$RUN_OUT" "gone.md" "an untouched file's broken link is outside the closure"
+  assert_run 1 "$GATE --root $FIXTURE_ROOT_DIR" "tree scope reports both links"
+  assert_contains "$RUN_OUT" "gone.md" "tree scope reports the untouched file's broken link"
+}
+
+test_a_change_scope_drops_a_route_finding_until_its_documents_change() {
+  fresh_fixture
+  mkdir -p "$FIXTURE_ROOT_DIR/src/libs" "$FIXTURE_ROOT_DIR/devlog"
+  FOLDER="devlog/"
+  write_manifest "/opt/sandbox/lib/" "/opt/elsewhere/data/"
+  write_taxonomy "/opt/sandbox/"
+  printf '# notes\n' > "$FIXTURE_ROOT_DIR/src/libs/notes.md"
+  git_change_fixture
+  printf '# notes\n\nmore\n' > "$FIXTURE_ROOT_DIR/src/libs/notes.md"
+  assert_run 0 "$GATE --root $FIXTURE_ROOT_DIR --scope change --base HEAD" "a change to an unrelated file does not report the route finding"
+  assert_not_contains "$RUN_OUT" "/opt/elsewhere/data/" "the route finding is outside the change"
+  assert_run 1 "$GATE --root $FIXTURE_ROOT_DIR" "tree scope reports the route finding"
+  assert_contains "$RUN_OUT" "/opt/elsewhere/data/" "a change to the manifest reports the route finding"
+  printf '\n' >> "$MANIFEST"
+  assert_run 1 "$GATE --root $FIXTURE_ROOT_DIR --scope change --base HEAD" "a change to the manifest reports the route finding"
+  assert_contains "$RUN_OUT" "/opt/elsewhere/data/" "the route finding is named when the manifest changed"
+}
+
+test_a_change_scope_drops_a_model_finding_until_its_documents_change() {
+  fresh_fixture
+  mkdir -p "$FIXTURE_ROOT_DIR/src/libs" "$FIXTURE_ROOT_DIR/devlog" "$FIXTURE_ROOT_DIR/tests/model/reach" "$FIXTURE_ROOT_DIR/tests/mutations"
+  FOLDER="devlog/"
+  write_manifest "/opt/sandbox/lib/"
+  write_taxonomy "/opt/sandbox/"
+  printf '# notes\n' > "$FIXTURE_ROOT_DIR/src/libs/notes.md"
+  printf '%s\n' "$MODEL_CATALOG" > "$FIXTURE_ROOT_DIR/tests/mutations/catalog.jsonl"
+  {
+    printf '# Fixture findings\n\n'
+    printf '<!-- BEGIN GENERATED: reach-findings -->\n'
+    printf '| Finding | Rule | Fixture | Mutation |\n|---|---|---|---|\n'
+    printf '%s\n' "$MODEL_ROWS"
+    printf '<!-- END GENERATED: reach-findings -->\n'
+  } > "$FIXTURE_ROOT_DIR/tests/model/reach/findings.md"
+  {
+    printf '\n<!-- BEGIN GENERATED: reach-findings -->\n'
+    printf '| Finding | Rule | Fixture | Mutation |\n|---|---|---|---|\n'
+    printf '%s\n' "$MODEL_ROWS" | sed 's/the routes and the mounts disagree/the routes agree/'
+    printf '<!-- END GENERATED: reach-findings -->\n'
+  } >> "$TAXONOMY"
+  git_change_fixture
+  printf '# notes\n\nmore\n' > "$FIXTURE_ROOT_DIR/src/libs/notes.md"
+  assert_run 0 "$GATE --root $FIXTURE_ROOT_DIR --scope change --base HEAD" "a change to an unrelated file does not report the model finding"
+  assert_not_contains "$RUN_OUT" "disagrees with" "the model finding is outside the change"
+  assert_run 1 "$GATE --root $FIXTURE_ROOT_DIR" "tree scope reports the model finding"
+  assert_contains "$RUN_OUT" "disagrees with" "the model finding is named in tree scope"
+  printf '\n' >> "$FIXTURE_ROOT_DIR/tests/model/reach/findings.md"
+  assert_run 1 "$GATE --root $FIXTURE_ROOT_DIR --scope change --base HEAD" "a change to the findings table reports the model finding"
+  assert_contains "$RUN_OUT" "disagrees with" "the model finding is named when the findings table changed"
+}
+
+# git_change_fixture  --  commit the fixture root as a git repo so a case can
+# change one file and run the gate with --scope change against HEAD.
+git_change_fixture() {
+  git -C "$FIXTURE_ROOT_DIR" init -q -b main
+  git -C "$FIXTURE_ROOT_DIR" config user.email "test@fixture"
+  git -C "$FIXTURE_ROOT_DIR" config user.name "Test Fixture"
+  git -C "$FIXTURE_ROOT_DIR" add -A
+  git -C "$FIXTURE_ROOT_DIR" commit -qm base
+}
+
 test_a_root_with_no_manifest_does_not_borrow_one() {
   local out
   mkdir -p "$FIXTURE_DIR/empty-root"
@@ -446,6 +523,9 @@ run_test test_the_index_computes_seeded_from_directories
 run_test test_check_file_index_rules_reads_seeded_from_the_index
 run_test test_a_manifest_override_reaches_routes_and_placements
 run_test test_an_override_taxonomy_is_the_document_the_rules_read
+run_test test_a_change_scope_reports_only_the_closure_files_findings
+run_test test_a_change_scope_drops_a_route_finding_until_its_documents_change
+run_test test_a_change_scope_drops_a_model_finding_until_its_documents_change
 run_test test_a_root_with_no_manifest_does_not_borrow_one
 
 test_done "reach gate"
