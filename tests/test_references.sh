@@ -59,6 +59,45 @@ EOF
 
 ## Next
 EOF2
+  mkdir -p "$dir/tests/model/reach" "$dir/tests/mutations"
+  cat > "$dir/tests/model/reach/findings.md" <<'EOF3'
+# Fixture findings
+
+<!-- BEGIN GENERATED: reach-findings -->
+| Finding | Rule | Fixture | Mutation |
+|---|---|---|---|
+| `absent-skill` | rule | fixture | `250` |
+| `missing-fragment` | rule | fixture | `922` |
+| `missing-target` | rule | fixture | `921` |
+| `outside-context-root` | rule | fixture | `920` |
+| `route` | rule | fixture | `925` |
+| `undeclared-root` | rule | fixture | `251` |
+| `unseeded-convention` | rule | fixture | `923` |
+<!-- END GENERATED: reach-findings -->
+EOF3
+  cat > "$dir/tests/mutations/catalog.jsonl" <<'EOF4'
+{"schema":1}
+{"id":250,"subject":"x","old":"a","new":"b"}
+{"id":251,"subject":"x","old":"a","new":"b"}
+{"id":920,"subject":"x","old":"a","new":"b"}
+{"id":921,"subject":"x","old":"a","new":"b"}
+{"id":922,"subject":"x","old":"a","new":"b"}
+{"id":923,"subject":"x","old":"a","new":"b"}
+{"id":925,"subject":"x","old":"a","new":"b"}
+EOF4
+  cat >> "$dir/docs/reference/documentation_taxonomy.md" <<'EOF5'
+<!-- BEGIN GENERATED: reach-findings -->
+| Finding | Rule | Fixture | Mutation |
+|---|---|---|---|
+| `absent-skill` | rule | fixture | `250` |
+| `missing-fragment` | rule | fixture | `922` |
+| `missing-target` | rule | fixture | `921` |
+| `outside-context-root` | rule | fixture | `920` |
+| `route` | rule | fixture | `925` |
+| `undeclared-root` | rule | fixture | `251` |
+| `unseeded-convention` | rule | fixture | `923` |
+<!-- END GENERATED: reach-findings -->
+EOF5
   mkdir -p "$dir/src/reasoning/agent/skills/present"
   printf -- '---\nname: present\ndescription: "d"\n---\n\n# Present\n' > "$dir/src/reasoning/agent/skills/present/SKILL.md"
   printf '%s' "$dir"

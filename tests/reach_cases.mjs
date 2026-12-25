@@ -1,7 +1,7 @@
 // Usage: node tests/reach_cases.mjs <case-id> <fixture-dir>
 
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -118,7 +118,9 @@ function write_fixture(root, { destinations = ["/opt/sandbox/lib/"], mounts = ["
   for (const dir of dirs) mkdirSync(join(root, dir), { recursive: true });
   const all = {
     [MANIFEST_REL]: manifest_text(destinations, extra_source),
-    [TAXONOMY_REL]: taxonomy_text(mounts, { folder, setup }),
+    [TAXONOMY_REL]: taxonomy_text(mounts, { folder, setup }) + rendered_block(MODEL_ROWS),
+    [FINDINGS_REL]: findings_text(MODEL_ROWS),
+    [CATALOG_REL]: MODEL_CATALOG,
     ...files,
   };
   for (const [path, text] of Object.entries(all)) {
@@ -310,6 +312,28 @@ Object.assign(CASES, {
     expect_run(gate(["--manifest", f.manifest, "--taxonomy", f.taxonomy, "--root", root, "--model", join(root, "no-such-model")]), 1, "no-such-model");
     return "a model override that does not exist names the missing path";
   },
+  missing_catalog_override: (root) => {
+    const f = write_fixture(root);
+    expect_run(gate(["--manifest", f.manifest, "--taxonomy", f.taxonomy, "--root", root, "--catalog", join(root, "no-such-catalog.jsonl")]), 1, "no-such-catalog.jsonl");
+    return "a catalog override that does not exist names the missing path";
+  },
+  findings_absent: (root) => {
+    write_fixture(root);
+    rmSync(join(root, FINDINGS_REL));
+    expect_run(gate(["--root", root]), 1, "cannot be read, so the finding set is unstated");
+    return "a root that carries no findings table reports it";
+  },
+  findings_empty: (root) => {
+    write_fixture(root, { files: { [FINDINGS_REL]: "" } });
+    expect_run(gate(["--root", root]), 1, "declares no finding row");
+    return "an empty findings file declares no finding row";
+  },
+  catalog_absent: (root) => {
+    write_fixture(root);
+    rmSync(join(root, CATALOG_REL));
+    expect_run(gate(["--root", root]), 1, "cannot be read, so the mutation ids it carries are unstated");
+    return "a root that carries no catalog reports it";
+  },
   missing_taxonomy_override: (root) => {
     const f = write_fixture(root);
     expect_run(gate(["--manifest", f.manifest, "--taxonomy", join(root, "no-such-tax.md"), "--root", root]), 1, "no-such-tax.md");
@@ -378,12 +402,11 @@ Object.assign(CASES, {
     return "a closed record whose prose names status: Active is exempt";
   },
   change_scope_model: (root) => {
-    const f = write_fixture(root, { files: { "src/libs/notes.md": "# notes\n" } });
-    append(root, TAXONOMY_REL, rendered_block(MODEL_ROWS.replace("the routes and the mounts disagree", "the routes agree")));
-    mkdirSync(join(root, "tests/model/reach"), { recursive: true });
-    mkdirSync(join(root, "tests/mutations"), { recursive: true });
-    writeFileSync(join(root, FINDINGS_REL), findings_text(MODEL_ROWS));
-    writeFileSync(join(root, CATALOG_REL), MODEL_CATALOG);
+    write_fixture(root, { files: { "src/libs/notes.md": "# notes\n" } });
+    writeFileSync(
+      join(root, TAXONOMY_REL),
+      readFileSync(join(root, TAXONOMY_REL), "utf8").replace("the routes and the mounts disagree", "the routes agree"),
+    );
     git_commit(root);
     writeFileSync(join(root, "src/libs/notes.md"), "# notes\n\nmore\n");
     const changed = gate(["--root", root, "--scope", "change", "--base", "HEAD"]);

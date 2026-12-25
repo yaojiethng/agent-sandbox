@@ -16,19 +16,19 @@ function read_text(path) {
   try {
     return readFileSync(path, "utf8");
   } catch {
-    return null;
+    return undefined;
   }
 }
 
 function require_text(path, flag) {
   const text = read_text(path);
-  if (text === null) throw new Error("reach: " + flag + " names " + path + ", which cannot be read");
+  if (text === undefined) throw new Error("reach: " + flag + " names " + path + ", which cannot be read");
   return text;
 }
 
 function layout_of(root) {
   const text = read_text(resolve(root, LAYOUT_REL));
-  if (text === null) return {};
+  if (text === undefined) return {};
   try {
     return JSON.parse(text);
   } catch (error) {
@@ -84,10 +84,11 @@ function main(argv) {
     return rel.startsWith("..") ? path : rel;
   };
   const catalog_path = catalogOverride || resolve(root, CATALOG_REL);
+  const catalog_text = catalogOverride ? require_text(catalog_path, "--catalog") : read_text(catalog_path);
   const model = check_model({
-    findings_text: ix.files.get(FINDINGS_REL) ?? "",
-    catalog_text: read_text(catalog_path) ?? "",
-    taxonomy_text: ix.files.get(TAXONOMY_REL) ?? "",
+    findings_text: ix.files.get(FINDINGS_REL),
+    catalog_text,
+    taxonomy_text: ix.files.get(TAXONOMY_REL),
     labels: {
       findings: label_of(findings_path),
       catalog: label_of(catalog_path),

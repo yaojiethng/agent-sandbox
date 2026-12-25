@@ -1,6 +1,6 @@
 # Instruction Surface Declaration
 
-**Current:** 2026-12-17
+**Current:** 2026-12-19
 
 ## Requirements
 
@@ -11,6 +11,21 @@
 | R3 | One rule set serves every entry point | the Markdown gate's adapter and the command line run one function, so no rule can join one entry alone (2026-12-03) |
 | R4 | Every finding row is bound | each finding row names a fixture and a mutation id the catalog carries, and the taxonomy renders the table (2026-12-17) |
 | R5 | A model has one source and the document renders it | `tests/model/reach/` states the model, `## Reach` renders its finding table, and a gate holds the render equal (2026-12-03) |
+| R6 | A model input the gate cannot read fails the gate | the gate hands `check_model` each input as text or absent, an absent input is a finding, and an override that cannot be read throws naming its flag and path (2026-12-19) |
+
+## 2026-12-19 -- A model input that cannot be read is a finding, not a clean pass
+
+**Decision:** `reach_gate.mjs` reads the three model inputs (findings, catalog and taxonomy) as text or absent, with no `?? ""` default, and `check_model` reports an absent input by name: findings says the finding set is unstated, the catalog says the mutation ids it carries are unstated, and the taxonomy keeps its existing "cannot be read" message. An override flag names a file the caller supplied, so `--manifest`, `--taxonomy`, `--model` and `--catalog` throw when it cannot be read, naming the flag and the path. Fixture roots carry the model too: `write_fixture` and `test_references.sh`'s `fixture()` write the findings table, the catalog and the rendered taxonomy block, so no root skips the check.
+
+**Evidence:** on the previous tree, deleting `tests/model/reach/findings.md` left `check_model` silent and an empty file printed `reach: clean ... 0 finding(s)`; `scripts/lint/model.mjs` returned clean on `findings_text === ""`. With the change, deleting the file reports `tests/model/reach/findings.md: cannot be read, so the finding set is unstated`, an empty file reports `declares no finding row inside its generated block`, and deleting the catalog reports `cannot be read, so the mutation ids it carries are unstated`. Four cases (`findings_absent`, `findings_empty`, `catalog_absent`, `missing_catalog_override`) fail on the previous gate and pass with the change.
+
+**Rejected alternatives:**
+
+- *An explicit `--no-model` flag for fixture roots* - intent. No caller needs the model skipped; the only caller that did was a fixture rooted at nothing. Making the fixture carry the model removes the second mode instead of naming it.
+- *Keep the skip as a parameter on `check_model`* - execution. Presence is an IO fact the gate owns; a pure core handed `""` cannot tell an empty file from an absent one, and the parameter would be a default the gate sets.
+- *Fail the gate when the tree carries no model* - execution. The model check states what the tree's model claims; an absent model is a finding of that check, reported beside the others, while an override the caller supplied is a usage error and throws.
+
+**Edge cases / drivers:** absent and empty differ: an empty findings file gets `declares no finding row inside its generated block` and an empty catalog still fails every row that names a mutation it does not carry, while an absent input gets the `cannot be read` finding; and the taxonomy's absence in a tree already throws from `check_routes_index`, so its `cannot be read` message stays for a caller of `check_model` that hands it absent.
 
 ## 2026-12-17 -- The finding set has one carrier, the findings table
 
@@ -25,6 +40,8 @@
 - *Drop the taxonomy render check* - execution. Without it a hand edit of the rendered block drifts from the source with nothing reporting it.
 
 **Edge cases / drivers:** a fixture root that carries no model source still skips the model check; the `model` finding name `check_model` itself emits was never in the table, and is not a rule finding.
+
+**Correction 2026-12-19:** the fixture-root skip is gone; a fixture root carries the model source and an absent model input is a finding.
 
 **Reason superseded by 2026-12-17:** the 2026-12-03 entry made the finding set closed by a code-side list equal to the table; that list was a second carrier and its check compared two hand-written lists, not the emitted names.
 
@@ -41,6 +58,8 @@
 - *The model in prose in `## Reach` alone* - intent. That is the state this entry replaces: the finding set was stated in a comment and in prose, and neither copy was checked.
 
 **Edge cases / drivers:** a root that declares no seeded corpus exempts the convention rule rather than failing every name, because the seeding is what delivers a name; a fixture root that carries no model source skips the bindings, which is the state a fixture is in; and the model source sits beside the tests that bind it rather than under `docs/`, because its runner lives there.
+
+**Reason superseded by 2026-12-19:** the fixture-root skip is gone; a fixture root carries the model source and an absent model input is a finding.
 
 ## 2026-11-28 -- A reference resolves in every context its reader holds, and one gate decides it
 

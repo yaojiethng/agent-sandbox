@@ -46,6 +46,10 @@ test_every_file_has_a_context() { run_case every_file_has_a_context; }
 test_a_root_without_a_trailing_slash_maps_the_same() { run_case root_without_a_trailing_slash; }
 test_a_missing_model_override_is_named() { run_case missing_model_override; }
 test_a_missing_taxonomy_override_names_the_supplied_path() { run_case missing_taxonomy_override; }
+test_a_missing_catalog_override_is_named() { run_case missing_catalog_override; }
+test_a_root_with_no_findings_table_fails_the_gate() { run_case findings_absent; }
+test_an_empty_findings_file_fails_the_gate() { run_case findings_empty; }
+test_a_root_with_no_catalog_fails_the_gate() { run_case catalog_absent; }
 test_an_unknown_scope_is_refused() { run_case unknown_scope; }
 test_the_index_computes_seeded_from_directories() { run_case index_seeded_from_directories; }
 test_check_file_index_rules_reads_seeded_from_the_index() { run_case rules_read_seeded_from_index; }
@@ -84,6 +88,10 @@ run_test test_every_file_has_a_context
 run_test test_a_root_without_a_trailing_slash_maps_the_same
 run_test test_a_missing_model_override_is_named
 run_test test_a_missing_taxonomy_override_names_the_supplied_path
+run_test test_a_missing_catalog_override_is_named
+run_test test_a_root_with_no_findings_table_fails_the_gate
+run_test test_an_empty_findings_file_fails_the_gate
+run_test test_a_root_with_no_catalog_fails_the_gate
 run_test test_an_unknown_scope_is_refused
 run_test test_the_index_computes_seeded_from_directories
 run_test test_check_file_index_rules_reads_seeded_from_the_index

@@ -50,20 +50,9 @@ function catalog_ids(text) {
   return { ids, malformed };
 }
 
-export function check_model({ findings_text, catalog_text, taxonomy_text, labels }) {
-  const where = labels.findings;
-  const catalog_label = labels.catalog;
-  const taxonomy_label = labels.taxonomy;
-  if (findings_text === "") return { findings: [], rowCount: 0 };
-  const findings = [];
-  const add = (subject, message) => findings.push(subject_finding("model", subject, message));
-  const rows = finding_rows(block_of(findings_text, FINDINGS_BEGIN, FINDINGS_END) ?? "");
-  if (rows.length === 0) {
-    add(where, "declares no finding row inside its generated block");
-    return { findings, rowCount: 0 };
-  }
-  const catalog = catalog_ids(catalog_text);
-  for (const line of catalog.malformed) add(catalog_label, "line " + line + " does not parse");
+function check_rows(rows, catalog, catalog_label, where, add) {
+  if (catalog === null) add(catalog_label, "cannot be read, so the mutation ids it carries are unstated");
+  else for (const line of catalog.malformed) add(catalog_label, "line " + line + " does not parse");
   for (const row of rows) {
     if (!row.rule || !row.fixture || !row.mutation) {
       add(where, "the row for `" + row.name + "` leaves a cell empty");
@@ -73,11 +62,29 @@ export function check_model({ findings_text, catalog_text, taxonomy_text, labels
       add(where, "the row for `" + row.name + "` names no mutation id");
       continue;
     }
-    if (!catalog.ids.has(row.mutation)) {
+    if (catalog !== null && !catalog.ids.has(row.mutation)) {
       add(where, "the row for `" + row.name + "` names mutation " + row.mutation + ", which " + catalog_label + " does not carry");
     }
   }
-  if (taxonomy_text === "") {
+}
+
+export function check_model({ findings_text, catalog_text, taxonomy_text, labels }) {
+  const where = labels.findings;
+  const catalog_label = labels.catalog;
+  const taxonomy_label = labels.taxonomy;
+  const findings = [];
+  const add = (subject, message) => findings.push(subject_finding("model", subject, message));
+  if (findings_text === undefined) {
+    add(where, "cannot be read, so the finding set is unstated");
+    return { findings, rowCount: 0 };
+  }
+  const rows = finding_rows(block_of(findings_text, FINDINGS_BEGIN, FINDINGS_END) ?? "");
+  if (rows.length === 0) {
+    add(where, "declares no finding row inside its generated block");
+    return { findings, rowCount: 0 };
+  }
+  check_rows(rows, catalog_text === undefined ? null : catalog_ids(catalog_text), catalog_label, where, add);
+  if (taxonomy_text === undefined) {
     add(taxonomy_label, "cannot be read, so the rendered finding table is unstated");
   } else {
     const rendered = block_of(taxonomy_text, FINDINGS_BEGIN, FINDINGS_END);
