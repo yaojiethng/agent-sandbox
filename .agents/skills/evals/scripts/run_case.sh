@@ -526,7 +526,7 @@ mkdir -p "$WORK_ROOT"
 RUN_TIMEOUT="${EVAL_RUN_TIMEOUT:-600}"
 CONFIG_DIR="${EVAL_CONFIG_DIR:-$HOME/.pi/agent}"
 
-DISPATCH_SH="${EVAL_DISPATCH_SH:-$HERE/../../../../scripts/dispatch.sh}"
+DISPATCH_SH="${EVAL_DISPATCH_SH:-$HERE/../../../../src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch.sh}"
 # The eval default is the _ORCHESTRATOR role, resolved by the dispatch entrypoint
 # and launched through the command it prints. Nothing here composes a launch flag:
 # a consumer that took the model from the table and the provider from a literal

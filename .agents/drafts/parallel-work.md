@@ -87,7 +87,7 @@ worktree="/tmp/wt-<track>"
 # The seam resolves the role to a model and the backend that reaches it: pi for
 # a provider pi serves, the OpenCode CLI for a provider only it reaches. The
 # brief names a role, never a runtime.
-cmd="$(<repo-root>/scripts/dispatch.sh --role _IMPLEMENTER --brief "$brief" --dir "$worktree")"
+cmd="$(<repo-root>/src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch.sh --role _IMPLEMENTER --brief "$brief" --dir "$worktree")"
 cd "$worktree" && nohup bash -c "S=\$(date +%s); $cmd; echo \"RC=\$?\"; echo \"SECONDS=\$(( \$(date +%s) - S ))\"" > "/tmp/<track>.log" 2>&1 &
 ```
 

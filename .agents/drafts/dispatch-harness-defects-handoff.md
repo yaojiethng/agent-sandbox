@@ -15,7 +15,7 @@ Priority order is the order below. D1 and D2 each produced a wrong conclusion th
 
 ## Where things stand
 
-The grid stopped at thirty-five of a hundred and seventeen cells when the free tier ran out, and those cells were discarded for a second, independent reason: the run's working directory held the census rulings, so thirty of the thirty-five read a prior record or an earlier fault list. That failure is recorded in the ablation record sealed at `tests/eval/instruction-cleanup/payload.tar.gz` under `reports/` and its constraint now sits on the eval case set row of [`devlog/roadmap.md`](../../devlog/roadmap.md). The tier resets at UTC midnight, which the seam already knows: [`src/libs/dispatch/classify.ts`](../../src/libs/dispatch/classify.ts) carries `refresh: 'utc-midnight'` on the `plan-limit` pattern.
+The grid stopped at thirty-five of a hundred and seventeen cells when the free tier ran out, and those cells were discarded for a second, independent reason: the run's working directory held the census rulings, so thirty of the thirty-five read a prior record or an earlier fault list. That failure is recorded in the ablation record sealed at `tests/eval/instruction-cleanup/payload.tar.gz` under `reports/` and its constraint now sits on the eval case set row of [`devlog/roadmap.md`](../../devlog/roadmap.md). The tier resets at UTC midnight, which the seam already knows: [`src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch/classify.ts`](../../src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch/classify.ts) carries `refresh: 'utc-midnight'` on the `plan-limit` pattern.
 
 ## Suggested skills
 
@@ -42,7 +42,7 @@ done < plan.tsv
 
 **Observed.** The child consumed `plan.tsv`. The loop's next read found end of file, the loop ended, one cell ran out of thirteen, the process exited zero, and nothing was printed. Recorded in the status sheet as a smaller grid.
 
-**Expected.** A launch consumes no caller input. [`src/libs/dispatch/launch.ts`](../../src/libs/dispatch/launch.ts) builds the shell command string that launch sites substitute for their own inline invocation, and that string carries no stdin redirection.
+**Expected.** A launch consumes no caller input. [`src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch/launch.ts`](../../src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch/launch.ts) builds the shell command string that launch sites substitute for their own inline invocation, and that string carries no stdin redirection.
 
 **Precedent.** [`docs/development/test_harness_mechanism.md`](../../docs/development/test_harness_mechanism.md) already records the same class as a guard in `scripts/run_agent.sh`: "the two `< /dev/null` redirections on compose invocations, which keep an attached session from reading the caller's stdin." The fix is the same guard at the seam.
 
@@ -62,7 +62,7 @@ pi --provider opencode --model opencode/deepseek-v4.1-flash-free -p "Reply with 
 opencode run -m opencode/deepseek-v4.1-flash-free "Reply with exactly: PONG"   # PONG, 6s
 ```
 
-**Expected.** The id's prefix decides the runtime, and the seam refuses a mismatched pair by name. [`src/libs/dispatch/launch.ts`](../../src/libs/dispatch/launch.ts) selects the runtime; `.agents/drafts/seat-contract-run.md` states the three axes (provider namespace, serving runtime, entitlement) and the operating rule that an `opencode/` pair runs through `opencode run`.
+**Expected.** The id's prefix decides the runtime, and the seam refuses a mismatched pair by name. [`src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch/launch.ts`](../../src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch/launch.ts) selects the runtime; `.agents/drafts/seat-contract-run.md` states the three axes (provider namespace, serving runtime, entitlement) and the operating rule that an `opencode/` pair runs through `opencode run`.
 
 **Already recorded.** `src/reasoning/agent-runtime/pi/config/agent/extensions/model-refresh/README.md` assumption A8: the gateway re-tightened its client check, so a free-tier model cannot be probed from `pi`.
 
@@ -74,7 +74,7 @@ opencode run -m opencode/deepseek-v4.1-flash-free "Reply with exactly: PONG"   #
 
 **Observed.** The CLI reports the same refusal as `AI_APICallError: Free usage limit reached` in the run log, which the pattern does not match; four cells were launched into an exhausted tier and each sat at its wall cap.
 
-**Expected.** Callers ask the seam rather than pattern-match a log. [`src/libs/dispatch/classify.ts`](../../src/libs/dispatch/classify.ts) declares the `plan-limit` pattern as `FreeUsageLimitError|GoUsageLimitError|usage limit`, which matches both strings, and [`src/libs/dispatch/cli.ts`](../../src/libs/dispatch/cli.ts) exposes `walk` with `--class`, `--scope` and `--empty-log`.
+**Expected.** Callers ask the seam rather than pattern-match a log. [`src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch/classify.ts`](../../src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch/classify.ts) declares the `plan-limit` pattern as `FreeUsageLimitError|GoUsageLimitError|usage limit`, which matches both strings, and [`src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch/cli.ts`](../../src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch/cli.ts) exposes `walk` with `--class`, `--scope` and `--empty-log`.
 
 **Fix candidate.** Document the classification call in the dispatch skill's failure section, and treat the log-grep idiom as a defect in any runner that carries it. **Severity: medium.** The seam is correct; the usage was not, which is why the fix is documentation plus a test that asserts the accepted strings.
 

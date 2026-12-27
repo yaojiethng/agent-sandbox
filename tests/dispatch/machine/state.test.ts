@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { defaultPath, load, recordAttempt } from '../../../src/libs/dispatch/state.ts';
+import { defaultPath, load, recordAttempt } from '../../../src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch/state.ts';
 
 function empty(session: string) {
   return { version: 1, session, routes: {}, usage: {} };

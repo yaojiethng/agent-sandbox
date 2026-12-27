@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/dispatch.sh
+# dispatch/scripts/dispatch.sh
 #
 # The runner-seam entry point. Resolves a role to an assignment and the runtime
 # that reaches it, then prints the command that runs one subagent, or runs it
@@ -34,15 +34,15 @@
 # the message names the earliest wait. 4 unroutable, every entry is dead. Any
 # other code is the last attempt's own, so a caller sees the worker's failure.
 #
-# This script is control flow; libs/dispatch/ holds the role table, the runtime
-# decision, the argv shapes and the route machine, and libs/dispatch_worker.sh
+# This script is control flow; scripts/dispatch/ holds the role table, the runtime
+# decision, the argv shapes and the route machine, and scripts/dispatch_worker.sh
 # holds the git measurement and the supervision.
 
 set -euo pipefail
 
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-source "$REPO_ROOT/src/libs/dispatch_worker.sh"
-DISPATCH_CLI="$REPO_ROOT/src/libs/dispatch/cli.ts"
+SKILL_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source "$SKILL_ROOT/scripts/dispatch_worker.sh"
+DISPATCH_CLI="$SKILL_ROOT/scripts/dispatch/cli.ts"
 # The CLI chooses the table from DISPATCH_REC_FILE; `--file` stays its explicit
 # override for a test that needs another file.
 
@@ -289,7 +289,7 @@ report_failures() {
 # seat_run -- a review-shaped run: n seats over the role's candidates.
 #
 # The seating, the rotation and what an outcome does to it are the library's
-# (src/libs/dispatch/seats.ts). This function is the process half: it fires the
+# (scripts/dispatch/seats.ts). This function is the process half: it fires the
 # seats the library orders, in one turn, and hands each attempt's outcome back.
 # A turn ends when its slowest attempt does, so the turn costs one attempt rather
 # than the sum and the candidate set has one writer per turn. Nothing sleeps: a

@@ -2,7 +2,7 @@
 
 import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { classify as classifyLibrary } from "../src/libs/dispatch/classify.ts";
+import { classify as classifyLibrary } from "../src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch/classify.ts";
 import { classifyVerdict, isAborted } from "../src/reasoning/agent-runtime/pi/config/agent/extensions/pi-extensions/extensions/model-failover/classify.ts";
 
 // A reader that closes the pipe early, such as `head`, is not an error here.

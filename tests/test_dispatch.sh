@@ -7,10 +7,10 @@
 # script seam those units cannot reach.
 #
 # Covers:
-#   scripts/dispatch.sh  --  --list-roles prints the table, a normal dispatch
+#   src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch.sh  --  --list-roles prints the table, a normal dispatch
 #                            refuses an empty brief, and --run executes the
 #                            built command and propagates its exit code
-#   scripts/dispatch.sh --worker  --  the read-write mode: the change set it
+#   src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch.sh --worker  --  the read-write mode: the change set it
 #                            reports against a named base revision, the recovery
 #                            point for the caller's uncommitted work, and the
 #                            rule that the next entry runs only when the attempt
@@ -51,7 +51,7 @@ test_cli_list_roles() {
     '_IMPLEMENTER opencode-go/stub-model at high pi' \
     '_REVIEWER opencode-go/stub-alt pi' \
     '_ADVISOR opencode/stub-model-free at high opencode')"
-  RESULT="$(bash "$REPO_ROOT/scripts/dispatch.sh" --list-roles)"
+  RESULT="$(bash "$REPO_ROOT/src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch.sh" --list-roles)"
   assert_eq "$RESULT" "$EXPECTED" "the CLI --list-roles prints the fixture roles"
 }
 
@@ -59,7 +59,7 @@ test_cli_empty_brief_refuses() {
   local EMPTY RC
   EMPTY="$FIXTURE_DIR/empty-brief.md"
   : > "$EMPTY"
-  bash "$REPO_ROOT/scripts/dispatch.sh" --role _IMPLEMENTER --brief "$EMPTY" >/dev/null 2>&1
+  bash "$REPO_ROOT/src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch.sh" --role _IMPLEMENTER --brief "$EMPTY" >/dev/null 2>&1
   RC=$?
   assert_rc "$RC" 2 "the CLI refuses an empty brief"
 }
@@ -79,7 +79,7 @@ printf '%s\n' "\$@" > "$LOG"
 exit 7
 EOF
   chmod +x "$BIN"
-  DISPATCH_OPENCODE_BIN="$BIN" bash "$REPO_ROOT/scripts/dispatch.sh" \
+  DISPATCH_OPENCODE_BIN="$BIN" bash "$REPO_ROOT/src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch.sh" \
     --role _ADVISOR --brief "$BRIEF" --dir /work --run >/dev/null 2>&1
   RC=$?
   ARGV="$(cat "$LOG")"
@@ -122,7 +122,7 @@ STUB
   RC=0
   RESULT="$(DISPATCH_REC_FILE="$REC" DISPATCH_STATE_FILE="$STATE" \
     DISPATCH_OPENCODE_BIN="$BIN" \
-    bash "$REPO_ROOT/scripts/dispatch.sh" --role _WALK --brief "$BRIEF" --dir /work --run 2>/dev/null)" || RC=$?
+    bash "$REPO_ROOT/src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch.sh" --role _WALK --brief "$BRIEF" --dir /work --run 2>/dev/null)" || RC=$?
   assert_rc "$RC" 0 "the second attempt succeeds"
   assert_contains "$RESULT" "the fallback answered" "the caller receives the fallback's answer"
   assert_eq "$(cat "$COUNT")" "2" "exactly two attempts were made"
@@ -151,7 +151,7 @@ STUB
   RC=0
   RESULT="$(DISPATCH_REC_FILE="$REC" DISPATCH_STATE_FILE="$STATE" \
     DISPATCH_OPENCODE_BIN="$BIN" \
-    bash "$REPO_ROOT/scripts/dispatch.sh" --role _BADREQ --brief "$BRIEF" --dir /work --run 2>&1)" || RC=$?
+    bash "$REPO_ROOT/src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch.sh" --role _BADREQ --brief "$BRIEF" --dir /work --run 2>&1)" || RC=$?
   assert_rc "$RC" 2 "the attempt's own code is returned"
   assert_eq "$(cat "$COUNT")" "1" "a malformed request is not re-sent to the next model"
   assert_contains "$RESULT" "not retried" "the caller is told why nothing else was tried"
@@ -185,7 +185,7 @@ STUB
   RC=0
   RESULT="$(DISPATCH_REC_FILE="$REC" DISPATCH_STATE_FILE="$STATE" \
     DISPATCH_OPENCODE_BIN="$BIN" \
-    bash "$REPO_ROOT/scripts/dispatch.sh" --role _SKIP --brief "$BRIEF" --dir /work --run 2>&1)" || RC=$?
+    bash "$REPO_ROOT/src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch.sh" --role _SKIP --brief "$BRIEF" --dir /work --run 2>&1)" || RC=$?
   assert_rc 1 "$RC" "the attempt's own code survives a skipped head"
   assert_eq "$(cat "$COUNT")" "1" "the cooling head is not attempted and nothing past the end is planned"
   assert_contains "$RESULT" "not retried" "the caller is told why nothing else was tried"
@@ -201,7 +201,7 @@ test_cli_a_role_with_no_line_names_the_role() {
   rm -f "$STATE"
   RC=0
   RESULT="$(DISPATCH_REC_FILE="$REC" DISPATCH_STATE_FILE="$STATE" \
-    bash "$REPO_ROOT/scripts/dispatch.sh" --role _ADVISOR --brief "$BRIEF" --dir /work --run 2>&1)" || RC=$?
+    bash "$REPO_ROOT/src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch.sh" --role _ADVISOR --brief "$BRIEF" --dir /work --run 2>&1)" || RC=$?
   assert_rc 1 "$RC" "a role the table does not name fails the run"
   assert_contains "$RESULT" "no recommendation for role '_ADVISOR'" \
     "the library's own message reaches the caller instead of a later usage error"
@@ -224,7 +224,7 @@ STUB
   RC=0
   RESULT="$(DISPATCH_REC_FILE="$REC" DISPATCH_STATE_FILE="$STATE" \
     DISPATCH_OPENCODE_BIN="$BIN" \
-    bash "$REPO_ROOT/scripts/dispatch.sh" --role _ADVISOR --model opencode/x-free \
+    bash "$REPO_ROOT/src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch.sh" --role _ADVISOR --model opencode/x-free \
       --brief "$BRIEF" --dir /work --run 2>&1)" || RC=$?
   assert_rc 0 "$RC" "a pinned run succeeds"
   assert_contains "$RESULT" "ran" "the pinned model ran"
@@ -275,7 +275,7 @@ worker_env() {
 #   One worker-mode dispatch over the fixture's brief and run directory.
 run_worker() {
   local sandbox="$1" base="$2"; shift 2
-  worker_env "$sandbox" bash "$REPO_ROOT/scripts/dispatch.sh" \
+  worker_env "$sandbox" bash "$REPO_ROOT/src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch.sh" \
     --role _IMPLEMENTER --brief "$sandbox/brief.md" --worker --run \
     --base "$base" --run-dir "$sandbox/scratch" "$@"
 }
@@ -365,7 +365,7 @@ STUB
 # without the mode is a usage error rather than a silent no-op.
 test_cli_worker_flags_are_worker_mode_only() {
   local OUT RC
-  OUT="$(bash "$REPO_ROOT/scripts/dispatch.sh" --role _IMPLEMENTER --base HEAD 2>&1)"; RC=$?
+  OUT="$(bash "$REPO_ROOT/src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch.sh" --role _IMPLEMENTER --base HEAD 2>&1)"; RC=$?
   assert_rc 2 "$RC" "a general run that names --base is refused"
   assert_contains "$OUT" "worker mode only" "the refusal names the mode the flags belong to"
 }
@@ -377,12 +377,12 @@ test_worker_requires_run() {
   sandbox="$(get_fixture_dir)"
   make_workspace "$sandbox"
 
-  out="$(worker_env "$sandbox" bash "$REPO_ROOT/scripts/dispatch.sh" \
+  out="$(worker_env "$sandbox" bash "$REPO_ROOT/src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch.sh" \
     --role _IMPLEMENTER --brief "$sandbox/brief.md" --worker)"; rc=$?
   assert_rc 2 "$rc" "a worker invocation without --run is refused"
   assert_contains "$out" "--worker requires --run" "the refusal names the flag it needs"
 
-  out="$(worker_env "$sandbox" bash "$REPO_ROOT/scripts/dispatch.sh" \
+  out="$(worker_env "$sandbox" bash "$REPO_ROOT/src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch.sh" \
     --role _IMPLEMENTER --worker --run)"; rc=$?
   assert_rc 2 "$rc" "a worker invocation without a brief is refused"
   assert_contains "$out" "--brief is required" "the refusal names the missing brief"
@@ -393,14 +393,14 @@ test_worker_refuses_a_bad_brief() {
   sandbox="$(get_fixture_dir)"
   make_workspace "$sandbox"
 
-  out="$(worker_env "$sandbox" bash "$REPO_ROOT/scripts/dispatch.sh" \
+  out="$(worker_env "$sandbox" bash "$REPO_ROOT/src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch.sh" \
     --role _IMPLEMENTER --brief "$sandbox/absent.md" --worker --run \
     --run-dir "$sandbox/scratch")"; rc=$?
   assert_rc 2 "$rc" "a missing brief is refused"
   assert_contains "$out" "brief not found" "the refusal names the missing brief"
 
   : > "$sandbox/empty.md"
-  out="$(worker_env "$sandbox" bash "$REPO_ROOT/scripts/dispatch.sh" \
+  out="$(worker_env "$sandbox" bash "$REPO_ROOT/src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch.sh" \
     --role _IMPLEMENTER --brief "$sandbox/empty.md" --worker --run \
     --run-dir "$sandbox/scratch")"; rc=$?
   assert_rc 2 "$rc" "an empty brief is refused"
@@ -412,7 +412,7 @@ test_worker_refuses_a_bad_run_dir() {
   sandbox="$(get_fixture_dir)"
   make_workspace "$sandbox"
 
-  out="$(worker_env "$sandbox" bash "$REPO_ROOT/scripts/dispatch.sh" \
+  out="$(worker_env "$sandbox" bash "$REPO_ROOT/src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch.sh" \
     --role _IMPLEMENTER --brief "$sandbox/brief.md" --worker --run \
     --run-dir "$sandbox/absent-dir")"; rc=$?
   assert_rc 2 "$rc" "an absent run directory is refused"
@@ -560,7 +560,7 @@ test_worker_base_defaults_to_head() {
   make_workspace "$sandbox"
   write_stub "$sandbox/bin/opencode" "$sandbox/argv.log" worker.txt 0
 
-  out="$(worker_env "$sandbox" bash "$REPO_ROOT/scripts/dispatch.sh" \
+  out="$(worker_env "$sandbox" bash "$REPO_ROOT/src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch.sh" \
     --role _IMPLEMENTER --brief "$sandbox/brief.md" --worker --run \
     --run-dir "$sandbox/scratch")"; rc=$?
   assert_rc 0 "$rc" "a dispatch with no base set succeeds"
@@ -805,7 +805,7 @@ seat_setup() {
 #   One seat run over the fixture, with the stub on DISPATCH_OPENCODE_BIN.
 run_seats() {
   local sandbox="$1"; shift
-  worker_env "$sandbox" bash "$REPO_ROOT/scripts/dispatch.sh" \
+  worker_env "$sandbox" bash "$REPO_ROOT/src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch.sh" \
     --brief "$sandbox/brief.md" --dir "$sandbox/repo" --run "$@"
 }
 
@@ -952,7 +952,7 @@ test_seats_refuse_the_contradictory_forms() {
   sandbox="$(get_fixture_dir)"
   seat_setup "$sandbox" '_SEAT: opencode/s1-free at high'
 
-  out="$(worker_env "$sandbox" bash "$REPO_ROOT/scripts/dispatch.sh" \
+  out="$(worker_env "$sandbox" bash "$REPO_ROOT/src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch.sh" \
     --role _SEAT --brief "$sandbox/brief.md" --dir "$sandbox/repo" --seats 2)"; rc=$?
   assert_rc 2 "$rc" "a seat count without --run is refused"
   assert_contains "$out" "--seats requires --run" "the refusal names the flag it needs"

@@ -22,9 +22,9 @@ A rebuild, a port and a history rewrite share one risk: a record that describes 
 
 | Check | Decided by |
 |---|---|
-| One handover per commit, named and dated per the work-log convention | `bash scripts/check_handover_format.sh` |
-| The document set and the record shape match the conventions | `bash scripts/lint.sh` |
-| Every commit is checkoutable and the suite passes at the tip | `bash scripts/run_tests.sh` |
+| One handover per commit, named and dated per the work-log convention | the handover-format gate |
+| The document set and the record shape match the conventions | the project's lint gate |
+| Every commit is checkoutable and the suite passes at the tip | the project's suite |
 | No working document, patch residue, or wrong-prefixed file in history | `git log --all --diff-filter=A -- RECOVERY.md`, `git log --all -- '*.rej'`: no match |
 | The range reads as the units the handovers claim | `git log --oneline <baseline>..HEAD`, read against them by hand |
 | The tree is clean | `git status --short`: no output |

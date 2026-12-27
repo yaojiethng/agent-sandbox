@@ -16,8 +16,8 @@
 #
 # The allowlist is the mechanism's own surface:
 #
-#   src/libs/dispatch/launch.ts   the only builder of a launch argv
-#   scripts/dispatch.sh           the entrypoint that prints or runs it
+#   src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch/launch.ts   the only builder of a launch argv
+#   src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch.sh           the entrypoint that prints or runs it
 #
 # Test seam: LAUNCH_SITE_SCAN_ROOT points the scan at a fixture root that mirrors
 # the repository layout, so the gate's branches run without touching the real tree.
@@ -31,8 +31,8 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SCAN_ROOT="${LAUNCH_SITE_SCAN_ROOT:-$REPO_ROOT}"
 
 ALLOWED=(
-  "src/libs/dispatch/launch.ts"
-  "scripts/dispatch.sh"
+  "src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch/launch.ts"
+  "src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch.sh"
   "scripts/check_launch_sites.sh"
 )
 

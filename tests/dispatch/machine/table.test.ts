@@ -5,18 +5,18 @@ import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DispatchError } from '../../../src/libs/dispatch/errors.ts';
+import { DispatchError } from '../../../src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch/errors.ts';
 import {
   defaultTableFile,
   firstAssignment,
   parseAssignment,
   roleAssignments,
   tableAssignments,
-} from '../../../src/libs/dispatch/table.ts';
-import { commandFor } from '../../../src/libs/dispatch/launch.ts';
+} from '../../../src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch/table.ts';
+import { commandFor } from '../../../src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch/launch.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const CLI = resolve(HERE, '..', '..', '..', 'src', 'libs', 'dispatch', 'cli.ts');
+const CLI = resolve(HERE, '..', '..', '..', 'src', 'reasoning', 'agent-runtime', 'pi', 'config', 'agent', 'skills', 'dispatch', 'scripts', 'dispatch', 'cli.ts');
 const BIN = '/opt/opencode';
 const BRIEF = '/tmp/brief.md';
 

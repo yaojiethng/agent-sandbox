@@ -29,7 +29,7 @@ RUN cd /opt/npm/pi && npm ci --ignore-scripts \
     && npm cache clean --force \
     && ln -s /opt/npm/pi/node_modules/.bin/* /usr/local/bin/
 
-# The OpenCode CLI, so the runner seam (scripts/dispatch.sh) can dispatch a
+# The OpenCode CLI, so the runner seam (src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch.sh) can dispatch a
 # model only OpenCode reaches. pi's own request for the free tier answers 403
 # FreeTierError; the real CLI, invoked as a subagent, is the sanctioned route.
 #

@@ -116,7 +116,7 @@ export function check_file_index(ix, file, text, contexts) {
 
 // The folder prefixes the workflow's conventions install in a provisioned
 // project; a shipped instruction may name a path under one of them.
-const PROJECT_LAYOUT = ["devlog/", "docs/", ".agents/", "scripts/", "tests/"];
+const PROJECT_LAYOUT = ["devlog/", "docs/", ".agents/", "tests/"];
 
 // A path-shaped code-span word in a shipped instruction is a reference: it must
 // resolve in a base its reader holds -- a runtime context, the file's own

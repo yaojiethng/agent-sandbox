@@ -6,8 +6,8 @@ import {
   applyClock,
   applyOutcome,
   select,
-} from '../../../src/libs/dispatch/machine.ts';
-import type { Outcome, RouteRecord } from '../../../src/libs/dispatch/types.ts';
+} from '../../../src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch/machine.ts';
+import type { Outcome, RouteRecord } from '../../../src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch/types.ts';
 
 const AT = Date.UTC(2026, 9, 22, 14, 2, 0);
 const UNTRIED: RouteRecord = { state: 'untried' };

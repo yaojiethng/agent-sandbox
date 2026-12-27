@@ -350,8 +350,8 @@ A place that starts a worker.
 
 ### Identity
 
-- The entrypoint: `scripts/dispatch.sh`, which prints the command for a role or runs it with `--run`.
-- The library it calls: `src/libs/dispatch/`, which resolves a role and derives the runtime.
+- The entrypoint: `src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch.sh`, which prints the command for a role or runs it with `--run`.
+- The library it calls: `src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch/`, which resolves a role and derives the runtime.
 
 ### Scope
 

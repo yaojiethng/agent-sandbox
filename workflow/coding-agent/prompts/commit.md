@@ -74,10 +74,8 @@ The `commit-msg` hook in `.githooks/` is installed into `.git/hooks/commit-msg` 
 
 ### B3. Self-check the range
 
-Read the range back against three records: `scripts/check_commit_message.sh` owns the message, the [`git-discipline`](../skills/git-discipline/SKILL.md) skill owns the fold and the branch, and [`iteration_protocol.md`](/opt/sandbox/docs/reference/iteration_protocol.md) owns the close's invariants. Run the strict check on the delivery message file, so a marker the hook admitted is caught here:
+Read the range back against three records: the project's commit-message check owns the message, the [`git-discipline`](../skills/git-discipline/SKILL.md) skill owns the fold and the branch, and [`iteration_protocol.md`](/opt/sandbox/docs/reference/iteration_protocol.md) owns the close's invariants. Run the strict check on the delivery message file, so a marker the hook admitted is caught here:
 
-```bash
-scripts/check_commit_message.sh <message-file>
-```
+Run the project's commit-message check on `<message-file>`.
 
 Fix what you find by amending or squashing, or record it as a deliberate deviation with its reason.

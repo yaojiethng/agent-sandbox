@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # tests/test_dispatch_machine.sh
 # TEST_DEADLINE: 120
-# The Node/TypeScript suite of the dispatch library (src/libs/dispatch): the
+# The Node/TypeScript suite of the dispatch library (src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch): the
 # declared classification patterns, the route availability machine and its
 # transition table, the resolution selector, the session memory, the role table
 # and its argv shapes, and the mapping check that holds the suite to the table.

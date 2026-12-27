@@ -17,6 +17,8 @@
 
 **Decision:** The OpenCode provider image is removed, so `src/reasoning/agent-runtime/` holds `pi` alone and every image row in the container manifest names `pi`. The shared `agent-runtimes` tier still installs the pinned OpenCode CLI, because `scripts/dispatch.sh` reaches it as an agent-runtime. The hermes return is dropped from W1; no source-built provider return is planned. `<provider>-base` stays in `build_agent` as the extension point a source-built provider would occupy, and its order test stays on a fixture provider.
 
+**Correction 2026-12-27:** dispatch now lives in its skill at `src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch.sh`; `scripts/dispatch.sh` was its path until then.
+
 **Rationale:** A provider image is a session runtime, and the provider set had a second member only because OpenCode was one. The CLI is a dispatch dependency, not a session runtime, so it stays in the shared tier. Removing the provider image leaves the three-tier shape unchanged and narrows the provider set to the one the harness serves.
 
 **Rejected alternatives:**

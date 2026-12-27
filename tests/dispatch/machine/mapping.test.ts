@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { INVARIANTS, SELECTIONS, TRANSITIONS } from '../../../src/libs/dispatch/machine.ts';
+import { INVARIANTS, SELECTIONS, TRANSITIONS } from '../../../src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch/machine.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 

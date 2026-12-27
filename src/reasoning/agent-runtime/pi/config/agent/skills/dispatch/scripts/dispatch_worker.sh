@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# libs/dispatch_worker.sh
+# dispatch/scripts/dispatch_worker.sh
 #
 # The worker half of the runner seam: the measurement of an attempt's change
 # set, the recovery point for the caller's uncommitted work, and the process

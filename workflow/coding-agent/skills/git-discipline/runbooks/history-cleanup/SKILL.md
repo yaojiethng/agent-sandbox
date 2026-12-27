@@ -58,9 +58,9 @@ Rewrite the records in the same pass, one per unit, where the caller names a rec
 
 ## The proof
 
-The audit is the evidence; do not invent a second check. `scripts/audit.sh <base> [tip]` runs the seven content checks and exits non-zero on a finding, and `scripts/inversions.mjs` is its inversion detector. The record set is the caller's: pass `--records=<root>` and `--record-paths=<p1,p2>`; with neither, check 1 and check 3's record exclusion are skipped. The audit's per-commit gate check runs the project's gate, `scripts/lint.sh` by default; the citation check is that gate's, not the audit's, so it lands at the commit that carries it. A manifest file holds one row per unit, written to `.scratchpad/history-cleanup-manifest.tsv` and passed as `--manifest=...`; without it the audit does not check the series against the approved shape.
+The audit is the evidence; do not invent a second check. The history audit over `<base> [tip]` runs the seven content checks and exits non-zero on a finding, and its inversion detector covers the inverse. The record set is the caller's: pass `--records=<root>` and `--record-paths=<p1,p2>`; with neither, check 1 and check 3's record exclusion are skipped. The audit's per-commit gate check runs the project's gate by default; the citation check is that gate's, not the audit's, so it lands at the commit that carries it. A manifest file holds one row per unit, written to `.scratchpad/history-cleanup-manifest.tsv` and passed as `--manifest=...`; without it the audit does not check the series against the approved shape.
 
-`git range-diff <base>..<old> <base>..<new>` shows content that moved between commits. Run the repo's gate (`scripts/lint.sh`) on every commit in its own tree, and the suite (`scripts/run_tests.sh`) once at the tip with `TEST_PARALLEL=1`; a commit that fails its own gate is not bisectable, so stop and report it. A commit with no gate is an operator decision, not a silent pass.
+`git range-diff <base>..<old> <base>..<new>` shows content that moved between commits. Run the repo's gate on every commit in its own tree, and the suite once at the tip with `TEST_PARALLEL=1`; a commit that fails its own gate is not bisectable, so stop and report it. A commit with no gate is an operator decision, not a silent pass.
 
 ## The two releases
 

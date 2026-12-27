@@ -18,8 +18,8 @@ If the join from a session to a delivered change set does not hold, the premise 
 |---|---|
 | 706 sessions, 104 distinct cwds, 233 zero-cost and 473 paid, 48 provider/model pairs | `node scripts/cost_ledger.mjs --root /home/agentuser/.pi/agent/sessions` |
 | transcript line types `session`, `model_change`, `thinking_level_change`, `message`; per message `usage.cost{input,output,cacheRead,cacheWrite,total}`, `model`, `timestamp`; `cwd` and `id` in the session header | a sample file under `~/.pi/agent/sessions/<cwd-key>/`, for example `--tmp-sAKVHv-repo--/2026-10-22T09-10-08-721Z_01a162df-fc51-7606-9a05-143a9bb5d94b.jsonl` |
-| selection is first-fit over the role line, with cooling and a backoff curve; seats rotate over routable candidates | `src/libs/dispatch/machine.ts` `select()`, `src/libs/dispatch/seats.ts` |
-| the walk itself is recorded nowhere; dispatch state is `/tmp/agent-sandbox/dispatch-state-<session>.json` and dies with the container | `src/libs/dispatch/state.ts`; `launch.ts` and `state.ts` write no role |
+| selection is first-fit over the role line, with cooling and a backoff curve; seats rotate over routable candidates | `src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch/machine.ts` `select()`, `src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch/seats.ts` |
+| the walk itself is recorded nowhere; dispatch state is `/tmp/agent-sandbox/dispatch-state-<session>.json` and dies with the container | `src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch/state.ts`; `launch.ts` and `state.ts` write no role |
 | no price exists at assignment time, and none may be added | `docs/reference/dispatch.md` `## Requirements` refuses catalogue validation |
 | the three candidates were cheapest-first, free-first with paid fallback, capability-first | `.agents/drafts/cost-aware-dispatch-run.md` `## Phase 4` |
 | the free tier's scarce resource is requests: one shared pool of 200 requests per IP per day, so a per-token price misranks a cheap model that needs many turns | the row this brief serves, in `devlog/roadmap.md` |

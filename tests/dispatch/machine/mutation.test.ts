@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(HERE, '..', '..', '..');
-const MODULE_DIR = 'src/libs/dispatch';
+const MODULE_DIR = 'src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch';
 const SUITE_DIR = 'tests/dispatch/machine';
 
 type Row = {
@@ -106,7 +106,7 @@ const REPLAY_TIMEOUT_MS = 30_000;
 type Replay = { status: number | null; output: string };
 
 // The mirror holds the two subtrees the suite's imports reach, at the paths
-// those imports expect, so `../../../src/libs/dispatch/...` resolves unchanged.
+// those imports expect, so `../../../src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch/...` resolves unchanged.
 function buildMirror(): string {
   const root = mkdtempSync(join(tmpdir(), 'dispatch-mutation-'));
   cpSync(join(REPO_ROOT, MODULE_DIR), join(root, MODULE_DIR), { recursive: true });

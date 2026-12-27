@@ -5,9 +5,9 @@
 
 import { strict as assert } from 'node:assert';
 import test from 'node:test';
-import { decodeSeatState, seatOrders, seatResult, seatTurn, startSeats } from '../../../src/libs/dispatch/seats.ts';
-import type { Assignment } from '../../../src/libs/dispatch/table.ts';
-import type { RouteRecord } from '../../../src/libs/dispatch/types.ts';
+import { decodeSeatState, seatOrders, seatResult, seatTurn, startSeats } from '../../../src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch/seats.ts';
+import type { Assignment } from '../../../src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch/table.ts';
+import type { RouteRecord } from '../../../src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch/types.ts';
 
 const AT = Date.parse('2026-10-23T00:00:00Z');
 

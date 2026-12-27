@@ -6,6 +6,8 @@
 
 **Decision:** The OpenCode provider image is removed, with its directory, its compose overlays, its onboarding and its interactive instruction surface. OpenCode remains an agent-runtime and a model-provider namespace: `agent-runtimes` installs the pinned CLI, and `scripts/dispatch.sh` reaches it as one assignment's runtime. The generic provider base and the dispatch instruction transport are deferred to M3.6.7; the provider-shaped generator is deleted with the provider.
 
+**Correction 2026-12-27:** dispatch now lives in its skill at `src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch.sh`; `scripts/dispatch.sh` was its path until then.
+
 **Rationale:** A dispatch runtime and a session runtime are different jobs. The CLI needs no provider image, and the provider image had no consumer while the tree carried its build, onboarding, serve overlay and generated config. The generated surface was provider-shaped: it emitted `command` and `references` for an interactive session and a `skills` set filtered by a provider tag. The later dispatch transport is smaller and reads the provider-neutral base instead.
 
 **Rejected alternatives:**

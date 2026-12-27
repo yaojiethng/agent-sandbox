@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { classify } from '../../../src/libs/dispatch/classify.ts';
+import { classify } from '../../../src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch/classify.ts';
 
 const AT = Date.UTC(2026, 9, 22, 14, 2, 0);
 

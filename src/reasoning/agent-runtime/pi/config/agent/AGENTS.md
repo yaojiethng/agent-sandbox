@@ -20,7 +20,7 @@ You are running inside **agent-sandbox**, the harness that hosts this session. T
 | `/home/agentuser/workspace/output/` | where the session writes its result |
 | `/home/agentuser/workspace/session-diffs/` | the session diff output |
 
-These resources are this session's reach. [`## Reach`](/opt/sandbox/docs/reference/documentation_taxonomy.md) in the taxonomy defines the axis, and `scripts/check_instruction_surfaces.sh` holds the two layer tables to the manifest's session rows.
+These resources are this session's reach. [`## Reach`](/opt/sandbox/docs/reference/documentation_taxonomy.md) in the taxonomy defines the axis, and the instruction-surface gate holds the two layer tables to the manifest's session rows.
 
 ## The Container
 
@@ -54,7 +54,7 @@ Tools you have access to:
 
 ## Write Discipline
 
-An instruction set stays lean: an edit improves the existing text in place rather than appending clarification beside it, and [`produce-just-in-time`](./skills/principle-produce-just-in-time/SKILL.md) is the judgement behind it. `scripts/report_instruction_growth.sh` measures the growth.
+An instruction set stays lean: an edit improves the existing text in place rather than appending clarification beside it, and [`produce-just-in-time`](./skills/principle-produce-just-in-time/SKILL.md) is the judgement behind it. the instruction-growth report measures the growth.
 
 When writing code, always take into account the following:
 
@@ -170,7 +170,7 @@ Before opening a file in full, establish what you need from it first. A full rea
 
 A subagent is how a second opinion, or a job that should not carry this session's history, gets a clean context. For a bare one-off, `pi -p "Subagent instructions..."` runs a child with none of this session's chat history, loaded files or tool state, the same tools and the same working tree. It can edit and commit, so triage what comes back rather than trust it.
 
-Anything that resolves a role, holds a timeout and keeps a log goes through `scripts/dispatch.sh`. The `dispatch` skill owns the form, the steps and the failure rules; what follows only shapes the job.
+Anything that resolves a role, holds a timeout and keeps a log goes through the `dispatch` skill's entrypoint. The skill owns the form, the steps and the failure rules; what follows only shapes the job.
 
 - **A dispatch names a role, never a model.** The role resolves against the project's `.agents/model-recommendations.md`, which the operator owns, so a model change is a data edit and nothing here picks one.
 - **A review is a dispatch with a seat count.** `_REVIEWER` for source, `_ADVISOR_DOCS` for prose, and the caller sets the count.

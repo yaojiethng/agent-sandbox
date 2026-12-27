@@ -22,7 +22,7 @@ Dense, self-carrying commits cost the writer a minute and save every later reade
 
 - **Invariant:** every commit builds and passes the suite, so a bisect names one commit.
 - **Violated when** bisect cannot name the commit that introduced the failure, or the next session cannot adopt the tree at a commit.
-- **Check:** `git bisect run scripts/run_tests.sh`.
+- **Check:** `git bisect run` over the project's test command.
 - **Rewrite when:** instead of a commit that leaves the tree failing, land the failing change in the commit that makes it pass.
 
 - **Source:** Linux kernel, *Submitting patches*.
@@ -31,7 +31,7 @@ Dense, self-carrying commits cost the writer a minute and save every later reade
 
 - **Invariant:** each commit explains itself, its subject naming the change and its body stating the reason, so no reader needs the chat, the handover or the diff.
 - **Violated when** a reader cannot tell why a commit exists without the chat, the handover or the diff.
-- **Check:** `scripts/check_commit_message.sh <message-file>`, then read the series cold.
+- **Check:** the project's commit-message check on `<message-file>`, then read the series cold.
 - **Rewrite when:** instead of a subject naming a file and a body restating the diff, name the change in the subject and the reason in the body.
 
 - **Source:** Chris Beams, *How to Write a Git Commit Message*; Tim Pope, *A Note About Git Commit Messages*; `git-commit(1)`, Git manual.
@@ -60,7 +60,7 @@ An adaptation of [Conventional Commits](https://www.conventionalcommits.org/en/v
 
 Write the subject in the imperative mood, as the Git manual puts it: as if giving orders to the codebase to change its behaviour. Keep it to 72 characters, targeting 50, with no file path and no line number, because the diff shows those. A reference earns its place in the footer or is dropped, and a transient identifier such as a session id is never cited.
 
-`scripts/check_commit_message.sh` checks a delivery message against these rules; with `--allow-marker` it admits an intermediate commit's marker. [`/commit`](/opt/workflow/agent/modules/coding-agent/prompts/commit.md) runs the strict check before the commit, and the `commit-msg` hook runs the permissive one.
+The project's commit-message check tests a delivery message against these rules; in its marker mode it admits an intermediate commit's marker. [`/commit`](/opt/workflow/agent/modules/coding-agent/prompts/commit.md) runs the strict check before the commit, and the `commit-msg` hook runs the permissive one.
 
 ## The fold
 

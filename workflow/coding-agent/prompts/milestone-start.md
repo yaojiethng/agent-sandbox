@@ -17,7 +17,7 @@ Read each convention below at `.agents/skills/<name>/SKILL.md`; if one is missin
 
 ## Orient
 
-Read `devlog/roadmap.md`. Read the Milestone Summary table, the `In progress` rows, the selected milestone's section and its open items. Read the latest handover (`bash scripts/worklog.sh latest`). Read `devlog/AGENT_FEEDBACK.md` open entries.
+Read `devlog/roadmap.md`. Read the Milestone Summary table, the `In progress` rows, the selected milestone's section and its open items. Read the latest handover. Read `devlog/AGENT_FEEDBACK.md` open entries.
 
 Determine the finish state. Confirm with the operator that a milestone should be opened or reshaped.
 

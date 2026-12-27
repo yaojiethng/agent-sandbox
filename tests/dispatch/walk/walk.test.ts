@@ -3,8 +3,8 @@
 
 import { strict as assert } from 'node:assert';
 import test from 'node:test';
-import { decideWalk } from '../../../src/libs/dispatch/walk.ts';
-import type { WalkInput } from '../../../src/libs/dispatch/walk.ts';
+import { decideWalk } from '../../../src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch/walk.ts';
+import type { WalkInput } from '../../../src/reasoning/agent-runtime/pi/config/agent/skills/dispatch/scripts/dispatch/walk.ts';
 
 function input(partial: {
   class?: 'success' | 'transient' | 'quota' | 'capability' | 'timeout' | 'unknown';

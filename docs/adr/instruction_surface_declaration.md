@@ -12,7 +12,15 @@
 | R4 | Every finding row is bound | each finding row names a fixture and a mutation id the catalog carries, and the taxonomy renders the table (2026-12-17) |
 | R5 | A model has one source and the document renders it | `tests/model/reach/` states the model, `## Reach` renders its finding table, and a gate holds the render equal (2026-12-03) |
 | R6 | A model input the gate cannot read fails the gate | the gate hands `check_model` each input as text or absent, an absent input is a finding, and an override that cannot be read throws naming its flag and path (2026-12-19) |
-| R7 | A shipped instruction resolves a path-shaped code-span word in a base its reader holds | the bases are the runtime contexts, the file's own directory and the project layout (`devlog/`, `docs/`, `.agents/`, `scripts/`, `tests/`); the span form is judged by the union, links by every context (2026-12-27) |
+| R7 | A shipped instruction resolves a path-shaped code-span word in a base its reader holds | the bases are the runtime contexts, the file's own directory and the project layout (`devlog/`, `docs/`, `.agents/`, `tests/`); the span form is judged by the union, links by every context (2026-12-27) |
+
+## 2026-12-27 -- The base excludes `scripts/`, and dispatch ships with its skill
+
+**Decision:** the project-layout base is `devlog/`, `docs/`, `.agents/` and `tests/` only. `scripts/` leaves the base: no `scripts/` folder ships, so a cited script is one the reader can run only where the project already supplies it. The dispatch entrypoint and library move into the dispatch skill's `scripts/` folder, so the skill cites them skill-root-relative; the provider `AGENTS.md` names the skill and not the script. The remaining seventeen `scripts/` citations state the rule in words.
+
+**Evidence:** after dropping `scripts/` the gate reports seventeen citations in eleven instruction files; the only one with a shipped implementation was dispatch, which the skill now carries.
+
+**Edge cases / drivers:** a script the image ships is cited at its runtime path (`/opt/sandbox/lib/dispatch/cli.ts` before the move; the skill-relative `scripts/dispatch/cli.ts` now).
 
 ## 2026-12-27 -- A shipped instruction names no repository-only path
 
@@ -26,6 +34,8 @@
 - *Mirror the repository tree into the image* - intent. It ships the repository tree into every container and couples the image to this repository's folders, and a provisioned project would still hold its own tree.
 
 **Edge cases / drivers:** a token outside the tree is not a citation (a branch name, an example, a placeholder); a path under the project layout is permitted; a reference document is outside the cells sources.
+
+**Correction 2026-12-27:** `scripts/` is not in the project layout; the entry above drops it and rewrites the citations it permitted.
 
 ## 2026-12-19 -- A model input that cannot be read is a finding, not a clean pass
 
