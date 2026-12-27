@@ -63,7 +63,7 @@ check_base_flags() {
 
 Functions in sourced libraries must `return 1`, not `exit 1`: every entrypoint caller runs under `set -euo pipefail`, so a non-zero return triggers script exit identically, while a bare `exit` is a latent bug when the function is called from a test harness, a subshell or an interactive context. Entrypoint scripts and standalone `main()` blocks may use `exit` legitimately.
 
-Replaces: `exit 1` in `src/libs/` or `src/build/`.
+Replaces: `exit 1` in a sourced library or a build script.
 
 ## p-14 An exit code is a verdict, not a magnitude
 

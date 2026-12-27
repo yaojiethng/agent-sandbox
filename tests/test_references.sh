@@ -73,6 +73,7 @@ EOF2
 | `route` | rule | fixture | `925` |
 | `undeclared-root` | rule | fixture | `251` |
 | `unseeded-convention` | rule | fixture | `923` |
+| `unreachable-span-path` | rule | fixture | `926` |
 <!-- END GENERATED: reach-findings -->
 EOF3
   cat > "$dir/tests/mutations/catalog.jsonl" <<'EOF4'
@@ -84,6 +85,7 @@ EOF3
 {"id":922,"subject":"x","old":"a","new":"b"}
 {"id":923,"subject":"x","old":"a","new":"b"}
 {"id":925,"subject":"x","old":"a","new":"b"}
+{"id":926,"subject":"x","old":"a","new":"b"}
 EOF4
   cat >> "$dir/docs/reference/documentation_taxonomy.md" <<'EOF5'
 <!-- BEGIN GENERATED: reach-findings -->
@@ -96,6 +98,7 @@ EOF4
 | `route` | rule | fixture | `925` |
 | `undeclared-root` | rule | fixture | `251` |
 | `unseeded-convention` | rule | fixture | `923` |
+| `unreachable-span-path` | rule | fixture | `926` |
 <!-- END GENERATED: reach-findings -->
 EOF5
   mkdir -p "$dir/src/reasoning/agent/skills/present"
@@ -208,7 +211,48 @@ test_the_gate_wraps_the_scanner() {
   assert_contains "$GATE_OUT" 'reach: 1 finding(s)' 'the gate states the finding count'
 }
 
+test_a_repository_path_in_an_instruction_file_is_flagged() {
+  local dir; dir="$(fixture span_path_repo)"
+  mkdir -p "$dir/src/libs"
+  printf '# x\n' > "$dir/src/libs/x.md"
+  printf '# Doc\n\nSee `src/libs/x.md` for the rule.\n' > "$dir/src/reasoning/agent/skills/notes.md"
+  WORK="$dir"; scan
+  assert_rc 1 "$SCAN_RC" 'a repository path in an instruction file fails'
+  assert_contains "$SCAN_OUT" 'unreachable-span-path: src/libs/x.md' 'the path is reported'
+  assert_contains "$SCAN_OUT" 'state the rule' 'the finding states the handling'
+}
+
+test_a_project_layout_span_path_is_clean() {
+  local dir; dir="$(fixture span_path_layout)"
+  mkdir -p "$dir/devlog"
+  printf '# roadmap\n' > "$dir/devlog/roadmap.md"
+  printf '# Doc\n\nRead `devlog/roadmap.md`.\n' > "$dir/src/reasoning/agent/skills/notes.md"
+  WORK="$dir"; scan
+  assert_rc 0 "$SCAN_RC" 'a project-layout path is permitted'
+}
+
+test_a_span_path_that_resolves_nowhere_is_clean() {
+  local dir; dir="$(fixture span_path_nowhere)"
+  printf '# Doc\n\nBranch `feat/topic-x`.\n' > "$dir/src/reasoning/agent/skills/notes.md"
+  WORK="$dir"; scan
+  assert_rc 0 "$SCAN_RC" 'a token that resolves nowhere is not a path citation'
+}
+
+test_a_reference_doc_may_name_a_repository_path() {
+  local dir; dir="$(fixture span_path_reference)"
+  mkdir -p "$dir/src/libs"
+  printf '# x\n' > "$dir/src/libs/x.md"
+  mkdir -p "$dir/docs/reference"
+  printf '# Page\n\nSee `src/libs/x.md`.\n' > "$dir/docs/reference/page.md"
+  WORK="$dir"; scan
+  assert_rc 0 "$SCAN_RC" 'a reference doc may name a repository path'
+}
+
 run_test test_a_document_with_no_reference_is_clean
+run_test test_a_repository_path_in_an_instruction_file_is_flagged
+run_test test_a_project_layout_span_path_is_clean
+run_test test_a_span_path_that_resolves_nowhere_is_clean
+run_test test_a_reference_doc_may_name_a_repository_path
 run_test test_an_absent_skill_is_named
 run_test test_a_present_skill_is_clean
 run_test test_a_project_scope_skill_counts_as_provided

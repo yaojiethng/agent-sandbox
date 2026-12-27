@@ -41,4 +41,4 @@ You have access to several files in the repo:
 - `AGENTS.md` and `$AGENT_HOME/agent/AGENTS.md`: these files are pushed to the context window of any agent working in this repo. They should be used incredibly sparingly, usually only for **navigation pointers** to other files.
 - `devlog/AGENT_FEEDBACK.md`: the feedback record; a retro candidate that changes the environment lands here, or in a roadmap row when it creates work.
 - `docs/`: use docs as reference files, pointed to by other files. Look for existing docs before writing new ones.
-- `.agents/skills/` and `src/reasoning/agent/skills/`: use skills for docs (since their description goes into the agent's context window), or for user-invoked commands. Follow the advice in the `writing-for-agents` skill.
+- `.agents/skills/` and the shipped skill roots: use skills for docs (since their description goes into the agent's context window), or for user-invoked commands. Follow the advice in the `writing-for-agents` skill.

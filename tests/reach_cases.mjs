@@ -32,9 +32,10 @@ const MODEL_ROWS = [
   "| `route` | the routes and the mounts disagree | `tests/test_check_reach.sh`: route cases | `925` |",
   "| `undeclared-root` | a mention sits under no declared root | `tests/test_references.sh`: planted case | `251` |",
   "| `unseeded-convention` | the convention is not seeded | `tests/test_linking.sh`: unseeded name | `923` |",
+  "| `unreachable-span-path` | a code-span path in an instruction file resolves in no base its reader holds | `tests/test_references.sh`: planted case | `926` |",
 ].join("\n");
 
-const MODEL_CATALOG = [250, 251, 920, 921, 922, 923, 925]
+const MODEL_CATALOG = [250, 251, 920, 921, 922, 923, 925, 926]
   .map((id) => JSON.stringify({ id, subject: "scripts/lint/reach_gate.mjs", old: "a", new: "b" }))
   .join("\n") + "\n";
 
@@ -230,13 +231,13 @@ for (const [id, rows, rendered, needle] of MODEL_CASES) {
   CASES[id] = () => {
     const model = model_of({ rows, rendered });
     expect_findings(model.findings, needle);
-    if (id === "bound_model") assert(model.rowCount === 7, "the model's row count is " + model.rowCount + ", not 7");
+    if (id === "bound_model") assert(model.rowCount === 8, "the model's row count is " + model.rowCount + ", not 8");
     return needle === null ? "a source the taxonomy renders and the catalog carries is clean" : "the model finding names " + needle;
   };
 }
 CASES.model_malformed_catalog_line = () => {
   const model = model_of({ catalog: MODEL_CATALOG + "not json\n" });
-  expect_findings(model.findings, "line 8 does not parse");
+  expect_findings(model.findings, "line 9 does not parse");
   return "a catalog line that does not parse is named with its line";
 };
 CASES.model_backticked_rule_cell_is_not_drift = () => {
@@ -418,6 +419,62 @@ Object.assign(CASES, {
     return "change scope drops the model finding until the findings table changes";
   },
 });
+
+const SPAN_FILES = {
+  "src/build/container-interface.json": "{}\n",
+  "devlog/roadmap.md": "# roadmap\n",
+  "docs/reference/page.md": "# page\n",
+  "src/reasoning/agent/skills/note/references/x.md": "# x\n",
+};
+
+const SPAN_MANIFEST =
+  JSON.stringify({
+    note: "fixture",
+    image: [
+      { provider: "pi", source: "src/libs/", destination: "/opt/sandbox/lib/" },
+      { provider: "pi", source: "src/reasoning/agent/skills/", destination: "/opt/workflow/agent/skills/" },
+      { provider: "pi", source: "docs/reference/", destination: "/opt/sandbox/docs/reference/" },
+    ],
+    cells: [{ sources: ["src/reasoning/agent/skills/"], runtime_path: "/opt/workflow/agent/skills/", loader: "a skill root" }],
+  }) + "\n";
+
+const span_index = (file, text) =>
+  index_of({
+    ...SPAN_FILES,
+    [MANIFEST_REL]: SPAN_MANIFEST,
+    [file]: text,
+  });
+
+const span_findings = (file, text) => details(check_file_index_rules(span_index(file, text), file, text));
+
+CASES.span_path_repo_only = () => {
+  const out = span_findings("src/reasoning/agent/skills/note/SKILL.md", "See `src/build/container-interface.json`.\n");
+  assert(out.includes("unreachable-span-path: src/build/container-interface.json"), "a repository path in an instruction file is a finding: " + out);
+  assert(out.includes("state the rule"), "the finding names the handling: " + out);
+  return "a repository path in an instruction file is a finding";
+};
+
+CASES.span_path_permitted_forms = () => {
+  const file = "src/reasoning/agent/skills/note/SKILL.md";
+  const cases = [
+    ["project layout", "Read `devlog/roadmap.md`.\n"],
+    ["sibling", "Read `references/x.md`.\n"],
+    ["not a path", "Branch `feat/topic-x`.\n"],
+    ["runtime", "Run `/opt/workflow/agent/modules/note/SKILL.md`.\n"],
+  ];
+  for (const [label, text] of cases) {
+    const out = span_findings(file, text);
+    assert(!out.includes("unreachable-span-path"), label + " is permitted: " + out);
+  }
+  return "project layout, sibling, runtime and non-path tokens are permitted";
+};
+
+CASES.span_path_reference_doc_is_exempt = () => {
+  const file = "docs/reference/page.md";
+  const out = span_findings(file, "See `src/build/container-interface.json`.\n");
+  assert(!out.includes("unreachable-span-path"), "a reference doc may name a repository path: " + out);
+  return "a reference doc may name a repository path";
+};
 
 CASES.index_field_set = () => {
   const model = readFileSync(join(REPO_ROOT, MODEL_REL), "utf8");

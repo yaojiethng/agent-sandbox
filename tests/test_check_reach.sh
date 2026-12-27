@@ -60,6 +60,9 @@ test_a_change_scope_drops_a_route_finding_until_its_documents_change() { run_cas
 test_a_change_scope_drops_a_model_finding_until_its_documents_change() { run_case change_scope_model; }
 test_a_root_with_no_manifest_does_not_borrow_one() { run_case no_borrowed_manifest; }
 test_a_closed_record_citing_an_active_status_is_exempt() { run_case closed_record_citing_an_active_status_is_exempt; }
+test_a_repository_path_in_an_instruction_file_is_flagged() { run_case span_path_repo_only; }
+test_the_permitted_span_path_forms_are_clean() { run_case span_path_permitted_forms; }
+test_a_reference_doc_may_name_a_repository_path() { run_case span_path_reference_doc_is_exempt; }
 
 run_test test_a_case_may_leave_a_file_behind
 run_test test_the_next_case_starts_with_an_empty_root
@@ -102,5 +105,8 @@ run_test test_a_change_scope_drops_a_route_finding_until_its_documents_change
 run_test test_a_change_scope_drops_a_model_finding_until_its_documents_change
 run_test test_a_root_with_no_manifest_does_not_borrow_one
 run_test test_a_closed_record_citing_an_active_status_is_exempt
+run_test test_a_repository_path_in_an_instruction_file_is_flagged
+run_test test_the_permitted_span_path_forms_are_clean
+run_test test_a_reference_doc_may_name_a_repository_path
 
 test_done "reach gate"

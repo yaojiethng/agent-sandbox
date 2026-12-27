@@ -70,7 +70,7 @@ Two surfaces declare one provider's config home: the home itself, which carries 
 | `docs/`, `devlog/`, `.agents/registry/` | no | this repository |
 | this document | no | here |
 
-A shipped file names a repository-only document as a name, which the linking gate allows, and the reader in a provisioned project cannot open it. A shipped file whose procedure depends on one states the rule itself.
+A shipped instruction file names no repository-only path: a path-shaped code-span word that resolves in no base its reader holds is the `unreachable-span-path` finding. State the rule itself, link the shipped copy, or name the skill. A reference document may still name the repository paths it describes.
 
 ## A surface the project tree carries
 

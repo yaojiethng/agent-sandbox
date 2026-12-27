@@ -47,13 +47,29 @@ function tokens_of(doc) {
   return out;
 }
 
-// `references_of(text)` returns `{ links, tokens, invocations }`:
+// A word is a path-shaped token when it carries a slash and no placeholder or
+// glob: `scripts/lint.sh`, `src/build/`, `../docs/x.md`.
+const PATH_WORD = /^[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)+\/?$/;
+
+function span_paths_of(doc) {
+  const out = [];
+  for (const { text: span, line } of doc.spans) {
+    for (const word of span.trim().split(/\s+/)) {
+      const token = path_token(word);
+      if (PATH_WORD.test(token)) out.push({ line, text: token });
+    }
+  }
+  return out;
+}
+
+// `references_of(text)` returns `{ links, tokens, spanPaths, invocations }`:
 //   links        [{ line, target, path, fragment }]  an inline link outside a code block, less its external target
 //   tokens       [{ line, text }]                    the first whitespace-token of each inline code span
+//   spanPaths    [{ line, text }]                    every path-shaped word of each inline code span
 //   invocations  [{ line, name }]                    a code-span name beside the word "skill"
 export function references_of(text) {
   const doc = document(text);
-  return { links: links_of(doc), tokens: tokens_of(doc), invocations: invocations_of(doc) };
+  return { links: links_of(doc), tokens: tokens_of(doc), spanPaths: span_paths_of(doc), invocations: invocations_of(doc) };
 }
 
 export function normalize_ref(raw, base) {

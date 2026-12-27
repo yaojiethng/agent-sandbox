@@ -27,7 +27,7 @@ Not this: which folder a document or a record belongs to inside the repository i
 | `/tmp` | what the operating system and its tools need while they run | nothing, once the container is recreated | this container |
 | `$AGENT_HOME/` | the agent's own configuration | the container, except for the subdirectories the host mounts | this container, and the host for those subdirectories |
 
-The harness's own roots under `/opt/` are image-owned and read-only: they are installed, never written. The manifest `src/build/container-interface.json` declares the session roots and what each holds, so it is the source the table above follows; a root the manifest does not declare is not a place to write.
+The harness's own roots under `/opt/` are image-owned and read-only: they are installed, never written. The container interface manifest declares the session roots and what each holds, so it is the source the table above follows; a root the manifest does not declare is not a place to write.
 
 **`$AGENT_HOME/` is the operator's to own and the agent's to manage.** The agent writes the settings, prompts, skills and model table there; for pi that is often how the operator controls the configuration at all. The host mounts the subdirectories that outlive a container, so the mount follows from the persistence rather than setting a permission.
 

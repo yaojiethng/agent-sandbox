@@ -9,6 +9,7 @@
 | `placement` | `via` (`image`, `provision`, `cell`, `worktree`), `provider`, `source`, `root` |
 | `context` | `id`, `via`, `provider`, `roots`, `file` |
 | `reference` | `line`, `target`, `path`, `fragment` |
+| `span path` | `line`, `text` |
 | `finding` | `file`, `line`, `target`, `name`, `failed` |
 
 **The two derivations.**
@@ -44,6 +45,10 @@ resolve(context, target):
   Ok(repo)
 ```
 
+**The span-path bases.**
+
+For a shipped instruction file `f` the reader holds the bases `B(f) = PROJECT_LAYOUT union {dir(f)} union R(f)`, where `PROJECT_LAYOUT` is the folder prefixes the workflow conventions install (`devlog/`, `docs/`, `.agents/`, `scripts/`, `tests/`), `dir(f)` is the file's own directory, and `R(f)` is the repository path each runtime context of `f` resolves a token to. A path-shaped code-span word `t` of `f` with `t in P` is permitted when it resolves in some base in `B(f)`; otherwise it is a finding. A token outside `P` is not a citation and the rule does not see it.
+
 **The laws.**
 
 | # | Law | Bound by |
@@ -55,5 +60,6 @@ resolve(context, target):
 | L5 | a link whose from-file and target are both untouched by a change still resolves | `tests/test_change_closure.sh` `test_untouched_link_is_outside_the_closure` |
 | L6 | in change scope a finding is reported only when the closure holds a file its check reads: the reference rules read their own file, the route check reads the manifest and the taxonomy, the model check reads the findings table, the taxonomy and the catalog | `tests/test_change_closure.sh`; `tests/test_check_reach.sh` `test_a_change_scope_reports_only_the_closure_files_findings`, `test_a_change_scope_drops_a_route_finding_until_its_documents_change`, `test_a_change_scope_drops_a_model_finding_until_its_documents_change`; `scripts/lint/reach_gate.mjs` |
 | L7 | `index()` computes every derived value a rule reads: the `Index` field list is the closed set | `tests/test_check_reach.sh` `test_index_field_set` compares the model row's field names with `Object.keys(index(...))` |
+| L8 | for a shipped instruction file `f` and a path-shaped code-span word `t in P`, `f` has `unreachable-span-path` unless `t` resolves in some base of `B(f)` | `tests/test_references.sh`; `tests/reach_cases.mjs` `span_path_repo_only`, `span_path_permitted_forms`, `span_path_reference_doc_is_exempt`; mutation 926 |
 
 **What the model does not state.** Whether a writer should reach for a link at all, whether a pointer names the situation it fires in, and whether a clause gives the reader's gain or the writer's motive are judgements about a sentence rather than predicates over the tree. They live in `communication-principle-make-your-referents-reachable`, and the ADR records why the quantifier above beat the alternatives.

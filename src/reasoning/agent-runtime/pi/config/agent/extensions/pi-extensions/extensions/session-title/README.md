@@ -41,7 +41,7 @@ Three guards keep it honest:
 
 ## Where the id comes from
 
-`SESSION_ID` in the agent container's environment, declared in `src/build/docker-compose.yml`. The editor side needs one setting, stated in the quickstart: `"terminal.integrated.tabs.title": "${sequence}"`.
+`SESSION_ID` in the agent container's environment, declared in the harness compose file. The editor side needs one setting, stated in the quickstart: `"terminal.integrated.tabs.title": "${sequence}"`.
 
 ## Tests
 

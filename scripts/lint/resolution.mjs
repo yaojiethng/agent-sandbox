@@ -1,5 +1,5 @@
 
-import { dirname, resolve } from "node:path";
+import { dirname, posix, resolve } from "node:path";
 
 import { context_of_file } from "../../src/build/placements.mjs";
 import { document } from "./markdown.mjs";
@@ -114,11 +114,40 @@ export function check_file_index(ix, file, text, contexts) {
   return findings;
 }
 
+// The folder prefixes the workflow's conventions install in a provisioned
+// project; a shipped instruction may name a path under one of them.
+const PROJECT_LAYOUT = ["devlog/", "docs/", ".agents/", "scripts/", "tests/"];
+
+// A path-shaped code-span word in a shipped instruction is a reference: it must
+// resolve in a base its reader holds -- a runtime context, the file's own
+// directory, or the project layout.
+export function check_span_paths(ix, file, text, contexts) {
+  if (!ix.mention_files.has(file)) return [];
+  const findings = [];
+  for (const { line, text: token } of references_of(text).spanPaths) {
+    if (!has_path(ix, token)) continue;
+    if (PROJECT_LAYOUT.some((prefix) => token.startsWith(prefix))) continue;
+    if (has_path(ix, posix.join(posix.dirname(file), token))) continue;
+    if (contexts.some((context) => resolve_in_index(ix, context, token).ok)) continue;
+    findings.push(
+      finding(
+        file,
+        line,
+        "unreachable-span-path",
+        token + " -- names a repository path the reader cannot resolve; state the rule, link the shipped copy, or name the skill",
+        token,
+      ),
+    );
+  }
+  return findings;
+}
+
 export function check_file_index_rules(ix, file, text) {
   const contexts = context_of_file(ix.placements, ix.project_root, file, ix.readers);
   let findings = check_file_index(ix, file, text, contexts);
   if (ix.has_corpus) findings = findings.concat(unseeded_conventions(file, contexts, text, ix.seeded));
   if (ix.mention_files.has(file)) findings = findings.concat(check_mentions(file, text, ix.mention_sets));
+  findings = findings.concat(check_span_paths(ix, file, text, contexts));
   return findings;
 }
 

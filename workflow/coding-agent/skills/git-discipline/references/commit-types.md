@@ -10,7 +10,7 @@
 | `docs` | Documentation-only changes: descriptive prose, decision records, reports |
 | `plan` | Roadmap and milestone planning: scoping at any grain, task assignment, compaction, close and promotion bookkeeping |
 | `chore` | Inert maintenance: stale refs, index cleanup, linting, formatting |
-| `workflow` | Policy changes, CI/CD rules, governance. A skill file under `src/reasoning/agent/` counts as governance |
+| `workflow` | Policy changes, CI/CD rules, governance. A shipped skill file counts as governance |
 | `test` | Adding or updating tests or test infrastructure: runner, stubs, harness, `tests/libs/` |
 | `build` | Changes to the Dockerfile, build scripts, or the image pipeline |
 

@@ -1,6 +1,6 @@
 # Instruction Surface Declaration
 
-**Current:** 2026-12-19
+**Current:** 2026-12-27
 
 ## Requirements
 
@@ -12,6 +12,20 @@
 | R4 | Every finding row is bound | each finding row names a fixture and a mutation id the catalog carries, and the taxonomy renders the table (2026-12-17) |
 | R5 | A model has one source and the document renders it | `tests/model/reach/` states the model, `## Reach` renders its finding table, and a gate holds the render equal (2026-12-03) |
 | R6 | A model input the gate cannot read fails the gate | the gate hands `check_model` each input as text or absent, an absent input is a finding, and an override that cannot be read throws naming its flag and path (2026-12-19) |
+| R7 | A shipped instruction resolves a path-shaped code-span word in a base its reader holds | the bases are the runtime contexts, the file's own directory and the project layout (`devlog/`, `docs/`, `.agents/`, `scripts/`, `tests/`); the span form is judged by the union, links by every context (2026-12-27) |
+
+## 2026-12-27 -- A shipped instruction names no repository-only path
+
+**Decision:** a path-shaped code-span word of a shipped instruction file is a finding when it resolves at the repository root and in no base its reader holds. The bases are the runtime contexts of the file, its own directory, and the project layout the workflow conventions install. The rule covers the cells sources only: a reference document names the repository paths it describes.
+
+**Evidence:** nine instruction-surface lines named repository-only paths, two of them a CLI the image ships at another root; the gate reports the nine and, before the cells-source scope, the sixty reference-document names, which are the subject matter of those documents.
+
+**Rejected alternatives.**
+
+- *Judge span words by every context, as links are* - execution. A shipped instruction names the provisioned project's own layout, which is not in any container root; the quantifier fits a navigable link, and a span word is a name.
+- *Mirror the repository tree into the image* - intent. It ships the repository tree into every container and couples the image to this repository's folders, and a provisioned project would still hold its own tree.
+
+**Edge cases / drivers:** a token outside the tree is not a citation (a branch name, an example, a placeholder); a path under the project layout is permitted; a reference document is outside the cells sources.
 
 ## 2026-12-19 -- A model input that cannot be read is a finding, not a clean pass
 
