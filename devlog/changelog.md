@@ -335,3 +335,11 @@ A handover files under `devlog/handovers/<milestone>/`, and the track ends when 
 The record layer lost three things it had been carrying: its archive, its cutover exemption and its placement test. Eighty archived records were placed against what a live row still needed, six graduated into the live folder and the rest went, and every surviving record now carries one state token and one status shape. Deletion is decided by tenancy alone: a row that ends, whether it completes or is cancelled, re-points or deletes every record it names in the same commit. The lifecycle gate now holds three findings -- an unowned record, a closed row that names one, and an open row that names a file which is not there -- and the same rule covers the plan-stage working documents under `.agents/drafts/`, so a task's drafts are cleaned up with it.
 
 ---
+
+## M3.3.8 - The reference and reach layer
+
+*A reader can now ask which files a session reads and reach one answer: the reach axis is named once, the reference principle is consolidated, and the reach gate holds every citation to the same rule.*
+
+The reach axis moved to `documentation_taxonomy.md` and each projection cites it, while the reach gate reports links, fragments, conventions, mentions, routes and models in one pass. The reference principles merged into `communication-principle-make-your-referents-reachable`, the pointer rule gained one home, and boundary and see-also relations are explicit. Durable documents now point at durable carriers, with the taxonomy naming the model source among its records.
+
+---
