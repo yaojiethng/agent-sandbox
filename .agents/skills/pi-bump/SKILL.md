@@ -67,8 +67,6 @@ node scripts/lint/pi-extension-compat.mjs --target <NEW>
 
 The probe checks the names the extensions under `config/agent/extensions/` import. It proves a name is still exported, not that the behaviour behind it held.
 
-The full acceptance rule, including the load gate and the fresh-install probe, is [`extension-acceptance`](../extension-acceptance/SKILL.md).
-
 Each extension owns its bump semantics: the assumptions it makes about pi, with the code that would falsify each, in its `README.md`. An extension with no such record has an unaudited surface; note the gap. For each extension, read its record and dispatch one subagent per row, in parallel. Give each subagent this brief, filled in:
 
 ```text
