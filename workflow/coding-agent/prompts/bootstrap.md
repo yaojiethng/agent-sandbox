@@ -33,17 +33,17 @@ Delivery and git:
 Harness records - record each as present, missing, or stale:
 
 - Repo-root `AGENTS.md`, the project context
-- `devlog/roadmap.md`, including the Milestone Summary table's `In progress` rows
-- `docs/reference/iteration_protocol.md`, the protocol the loop's runbooks obey
-- `devlog/handovers/`
-- `devlog/AGENT_FEEDBACK.md`
-- `devlog/discussions/`
+- The roadmap, including the Milestone Summary table's `In progress` rows
+- The iteration protocol, the protocol the loop's runbooks obey
+- The handover chain
+- The feedback record
+- The discussion records
 
 Project conventions - evidence of life, in whatever form it exists:
 
 - Build and test: Makefile, CI configuration (`.github/workflows/` and similar), test framework and its directory, linting setup
 - Language and style: source files, package manifest, formatter configuration. Extract style rules from code and comments; do not invent them.
-- Documentation: readme, `CONTEXT.md`, `docs/adr/`, any existing architecture docs
+- Documentation: readme, `CONTEXT.md`, the ADR folder, any existing architecture docs
 
 Environment:
 
@@ -66,10 +66,10 @@ Present the record table: one row per record, its status, and its source - copy 
 
 Name the expected deviations; do not treat them as breakage:
 
-- A missing `docs/reference/iteration_protocol.md` on a first run is expected before the setup; it must resolve after it.
+- A missing iteration protocol on a first run is expected before the setup; it must resolve after it.
 - `/opt/sandbox/lib` differs between the two containers by design. A file missing in one container is not a regression.
 - `/package-branch` names a capability, not a filesystem path. Verify the tool at first package time.
-- Skills that assume `CONTEXT.md` and `docs/adr/` are inert until that content exists. That is fine.
+- Skills that assume `CONTEXT.md` and the ADR folder are inert until that content exists. That is fine.
 
 ## Decisions
 
@@ -91,12 +91,12 @@ Answer these four during this iteration.
 
 Only after the decisions. One iteration. In this order.
 
-1. `docs/reference/` - copy `iteration_protocol.md` verbatim from `/opt/sandbox/docs/reference/`. The repository owns its copy; the protocol is generic by design. These files are the link targets and wording authority for what follows.
-2. Repo-root `AGENTS.md` - the project context. Contains the primer from decision 3, links to the protocol, the verification contract from decision 5, and the workflow intent from decision 1. Follow the wording rules of the `communication-principle-*` corpus and the form rules of the `project-documentation` convention, `.agents/skills/project-documentation/SKILL.md`.
-3. `devlog/roadmap.md` - the Milestone Summary table's `In progress` row, the goal and definition of done from decision 4, and the first task row: the setup iteration itself, closing with handover 1.
+1. The reference folder - copy the iteration protocol verbatim from `/opt/sandbox/docs/reference/`. The repository owns its copy; the protocol is generic by design. These files are the link targets and wording authority for what follows.
+2. Repo-root `AGENTS.md` - the project context. Contains the primer from decision 3, links to the protocol, the verification contract from decision 5, and the workflow intent from decision 1. Follow the wording rules of the `communication-principle-*` corpus and the form rules of the `project-documentation` convention.
+3. The roadmap - the Milestone Summary table's `In progress` row, the goal and definition of done from decision 4, and the first task row: the setup iteration itself, closing with handover 1.
 4. `devlog/handovers/<track>/` - the first track's folder, ready for handover 1 at this wrap-up.
-5. `devlog/AGENT_FEEDBACK.md` - empty accumulation file, only under the full loop.
-6. `devlog/discussions/` - create it only when the first design doc lands. Not now.
+5. The feedback record - empty accumulation file, only under the full loop.
+6. The discussion records - create the folder only when the first design doc lands. Not now.
 
 The delivery commit lands on the branch from decision 2.
 

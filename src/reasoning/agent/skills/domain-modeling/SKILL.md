@@ -37,9 +37,9 @@ If a `GLOSSARY-MAP.md` exists at the root, the repo has multiple contexts. The m
 │       └── docs/adr/
 ```
 
-Create files lazily: only when you have something to write. If no `GLOSSARY.md` exists, create one when the first term is resolved. If no `docs/adr/` exists, create it when the first ADR is needed.
+Create files lazily: only when you have something to write. If no `GLOSSARY.md` exists, create one when the first term is resolved. If no ADR folder exists, create it when the first ADR is needed.
 
-An ADR here follows the project's living format, not the upstream sequential-numbering template; see [ADR-FORMAT.md](./ADR-FORMAT.md) and the `decision-records` convention at `.agents/skills/decision-records/SKILL.md`.
+An ADR here follows the project's living format, not the upstream sequential-numbering template; see [ADR-FORMAT.md](./ADR-FORMAT.md) and the `decision-records` convention.
 
 ## During the session
 

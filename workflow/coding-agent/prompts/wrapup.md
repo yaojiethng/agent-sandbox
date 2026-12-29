@@ -45,7 +45,7 @@ Set the handover's `status` to `Closed`. The record closes here, as the close's 
 
 ### B2. Findings review/publish
 
-The destinations were decided at the gate, and each finding reached the handover's `## Findings` table when it was raised. Confirm every destination is on disk, and land those the gate decided after the write: the Decisions table, a named `roadmap.md` row, or `devlog/AGENT_FEEDBACK.md`. Record the `[A]` or `[O]` class the operator confirmed. A finding discovered here is `late`, per B6, and stays in the handover. A recurring late entry becomes a roadmap row against the gate that missed it.
+The destinations were decided at the gate, and each finding reached the handover's `## Findings` table when it was raised. Confirm every destination is on disk, and land those the gate decided after the write: the Decisions table, a named roadmap row, or the feedback record. Record the `[A]` or `[O]` class the operator confirmed. A finding discovered here is `late`, per B6, and stays in the handover. A recurring late entry becomes a roadmap row against the gate that missed it.
 
 ### B3. Pending-decision resolution
 
@@ -57,11 +57,11 @@ Read the rows the caller wrote and confirm they are on disk: [`/iter`](iter.md) 
 
 ### B5. Settle the ADR entries and retire the records whose work landed
 
-Settle each `docs/adr/` entry whose work landed this session: a content correction is rewritten in place, and a non-content change takes the `[AMENDMENT]` block the release gate's record check names. A discussion record is not settled, it is retired: the one whose roadmap row closes here is deleted, and the one an open row takes over is re-pointed rather than deleted, per `.agents/skills/decision-records/SKILL.md`. A document whose recorded work shipped but that stays open after the session is a stale record, so settle it here. A finding the gate missed is `late`, per B6.
+Settle each ADR entry whose work landed this session: a content correction is rewritten in place, and a non-content change takes the `[AMENDMENT]` block the release gate's record check names. A discussion record is not settled, it is retired: the one whose roadmap row closes here is deleted, and the one an open row takes over is re-pointed rather than deleted, per the `decision-records` convention. A document whose recorded work shipped but that stays open after the session is a stale record, so settle it here. A finding the gate missed is `late`, per B6.
 
 ### B6. Check what the close wrote
 
-Run the `roadmap-maintenance` skill over `devlog/roadmap.md` and the `work-log` convention's handover runbook (`.agents/skills/work-log/runbooks/handover-maintenance/SKILL.md`) over this session's handover, and fix what they report before the commit. The records B2 and B5 write, and the rows B4 writes for a caller that deferred them, did not exist when the gate ran, so this is the only run that reads them. A finding either skill raises here is a defect in what the close wrote: it is fixed here, and the commit does not land past it. The invariant is the close's own writes are checked, in [`iteration_protocol.md`](/opt/sandbox/docs/reference/iteration_protocol.md).
+Run the `roadmap-maintenance` skill over the roadmap and the `work-log` convention's handover runbook over this session's handover, and fix what they report before the commit. The records B2 and B5 write, and the rows B4 writes for a caller that deferred them, did not exist when the gate ran, so this is the only run that reads them. A finding either skill raises here is a defect in what the close wrote: it is fixed here, and the commit does not land past it. The invariant is the close's own writes are checked, in [`iteration_protocol.md`](/opt/sandbox/docs/reference/iteration_protocol.md).
 
 ## Hand the commit to /commit
 

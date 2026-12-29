@@ -24,7 +24,7 @@ Each concept has one term, and each term one concept. State the term where the c
 
 A term with no concept, and a concept with no term, are the ends of the same problem: cut the first, and find the word for the second.
 
-**A general-use word is qualified by the domain being described.** A word in general use carries the sense of every field that uses it, so on its own it means no one concept: the Diataxis mode, not the mode. Where the word is a value out of a closed set, mark the mention: the "reference" mode, or the mode named reference, never its mode is reference. Which terms this repository reserves, and the qualifier each takes, is `docs/reference/terminology.md`'s.
+**A general-use word is qualified by the domain being described.** A word in general use carries the sense of every field that uses it, so on its own it means no one concept: the Diataxis mode, not the mode. Where the word is a value out of a closed set, mark the mention: the "reference" mode, or the mode named reference, never its mode is reference. Which terms this project reserves, and the qualifier each takes, is the terminology reference's.
 
 A definition stated once and pointed at from every use keeps the term attached where a reader meets it. A definition collected at the end of a long document is read after the work that depended on it.
 

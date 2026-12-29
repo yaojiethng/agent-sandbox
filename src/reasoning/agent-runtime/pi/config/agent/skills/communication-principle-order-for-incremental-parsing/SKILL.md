@@ -50,4 +50,4 @@ Order clauses so the reader can attach each new phrase to the structure already 
 - supply a missing element,
 - reanalyse.
 
-Source: The Global English Style Guide for the modifier, noun string, pronoun and gapped verb; Frazier and Fodor (1978) for incremental parsing; Gibson (1998) for working memory; Ferreira et al. (2002) for good-enough processing. The style-guide record is `.agents/registry/citations/global-english.json`.
+Source: The Global English Style Guide for the modifier, noun string, pronoun and gapped verb; Frazier and Fodor (1978) for incremental parsing; Gibson (1998) for working memory; Ferreira et al. (2002) for good-enough processing.

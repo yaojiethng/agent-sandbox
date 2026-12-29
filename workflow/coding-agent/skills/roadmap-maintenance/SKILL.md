@@ -13,7 +13,7 @@ Read each convention below at `.agents/skills/<name>/SKILL.md`; if one is missin
 
 ## Purpose
 
-Checks the task list -- `devlog/roadmap.md`, `devlog/roadmap_future.md` and `devlog/changelog.md` -- and reports the violations of the project's `task-list` convention and of the transition procedures below.
+Checks the task list and reports the violations of the project's `task-list` convention and of the transition procedures below.
 
 ## When to run
 
@@ -96,7 +96,7 @@ A component that should survive and is gone, or one that should be removed and i
 
 **3.13 A row states no fact the tree can falsify.** Search each row for `\d+`, a `line \d+` or `row \d+` form, a version string, and a path that no longer exists; a row names no line number, no row number in another file, and no version literal. Numbers that go stale live in the record they belong to -- the handover, the report, or the file itself. A row pointing at a sibling record by position rather than by name is a finding, because the position moves with every edit above it. A row that must name a literal names the file that owns it, so a reader re-derives the value.
 
-**3.15 The changelog reads clean.** Read `devlog/changelog.md` once and report:
+**3.15 The changelog reads clean.** Read the changelog once and report:
 
 1. **The section map is unambiguous.** Read the `##` headings in order. A `##` that is not `## M{n}` is a finding, and so is a summary link whose fragment names a correction block.
 2. **An entry written this run states whether its capability still stands.** Read the summary row that links it. A row reading `Complete` for an entry that records removal is a finding.
@@ -134,7 +134,7 @@ Print a one-line summary when the run ends: the findings count and the skip coun
 ## Non-goals
 
 - Does not write a record, apply a correction, or commit. The caller applies the report.
-- Does not check handovers or the handover chain. That is the `work-log` handover runbook (`.agents/skills/work-log/runbooks/handover-maintenance/SKILL.md`).
+- Does not check handovers or the handover chain. That is the `work-log` handover runbook.
 - Does not write policy. A check that no policy text covers is a gap to report, not a rule to add here.
 - Does not open, re-scope, or close an iteration.
 - Does not change a milestone's task set. Adding or removing a task is a roadmap decision, not a maintenance finding.

@@ -11,7 +11,7 @@
 | `plan` | Roadmap and milestone planning: scoping at any grain, task assignment, compaction, close and promotion bookkeeping |
 | `chore` | Inert maintenance: stale refs, index cleanup, linting, formatting |
 | `workflow` | Policy changes, CI/CD rules, governance. A shipped skill file counts as governance |
-| `test` | Adding or updating tests or test infrastructure: runner, stubs, harness, `tests/libs/` |
+| `test` | Adding or updating tests or test infrastructure: runner, stubs, harness |
 | `build` | Changes to the Dockerfile, build scripts, or the image pipeline |
 
 The type is read off the diff, not off the record: a documentation iteration that only touches an ADR is `docs`, and any behaviour change is `feat`, `fix` or `refactor` according to its diff.

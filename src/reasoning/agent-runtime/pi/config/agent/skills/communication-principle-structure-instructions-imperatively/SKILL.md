@@ -48,4 +48,4 @@ A ban that survives sits beside the action it protects.
 - **Whether a brief states the method where it owes the intent.** [`communication-principle-state-intent-delegate-method`](../communication-principle-state-intent-delegate-method/SKILL.md) decides how much method the brief states.
 - **A sentence about the text rather than about its subject.** [`communication-principle-eliminate-metadiscourse`](../communication-principle-eliminate-metadiscourse/SKILL.md) deletes it.
 
-**Where it comes from.** ASD-STE100 Issue 9, Part 1 Rules 5.3, 5.4 and 5.5 and Section 6, from the free copy ASD publishes, and the Google developer documentation style guide's Procedures page. What each source carries and what this repository drops is recorded in `.agents/registry/citations/asd-ste100.json` and `.agents/registry/citations/google-developer-style.json`.
+**Where it comes from.** ASD-STE100 Issue 9, Part 1 Rules 5.3, 5.4 and 5.5 and Section 6, from the free copy ASD publishes, and the Google developer documentation style guide's Procedures page.

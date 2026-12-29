@@ -22,13 +22,13 @@ read devlog/roadmap.md
 
 ## Roadmap maintenance check
 
-Run before creating the handover. If the roadmap still shows a completed sub-milestone as active, run the [`roadmap-maintenance`](/opt/workflow/agent/modules/coding-agent/skills/roadmap-maintenance/SKILL.md) skill over `devlog/roadmap.md` and apply its report after creating this handover but before presenting the scope proposal at the scope gate. Record the maintenance execution as a finding in this handover, and present the maintained roadmap state as part of the scope proposal.
+Run before creating the handover. If the roadmap still shows a completed sub-milestone as active, run the [`roadmap-maintenance`](/opt/workflow/agent/modules/coding-agent/skills/roadmap-maintenance/SKILL.md) skill over the roadmap and apply its report after creating this handover but before presenting the scope proposal at the scope gate. Record the maintenance execution as a finding in this handover, and present the maintained roadmap state as part of the scope proposal.
 
 ## Directive
 
 Read the prior handover before evaluating the directive. A missing directive is an unmet scope-gate precondition: the roadmap is the sole task list, and the agent does not derive a directive from the handover.
 
-The type vocabulary is the `work-log` convention's, `.agents/skills/work-log/SKILL.md`. This table is the directive word a caller may write.
+The type vocabulary is the `work-log` convention's. This table is the directive word a caller may write.
 
 | Type | Shortform |
 |---|---|
@@ -51,7 +51,7 @@ If the directive slot is non-empty:
 
 ## Step 1  --  Create the handover
 
-Read the iteration invariants in `iteration_protocol.md`: `## Iteration Invariants`, and the record-state and close invariants under it. Create the handover per those rules, from the project's template `.agents/skills/work-log/assets/handover.md`, with `status` set to `Active`. The filename, the vocabulary and the format window are the `work-log` convention's, `.agents/skills/work-log/SKILL.md`. Write the fields as frontmatter, never as bold header lines.
+Read the iteration invariants in `iteration_protocol.md`: `## Iteration Invariants`, and the record-state and close invariants under it. Create the handover per those rules, from the project's handover template, with `status` set to `Active`. The filename, the vocabulary and the format window are the `work-log` convention's. Write the fields as frontmatter, never as bold header lines.
 
 ## Step 2  --  Define the task scope
 
@@ -88,7 +88,7 @@ Exit condition: all design questions resolved and recorded, any suggestion carri
 
 ## Step 4  --  Information gathering pass
 
-After design is confirmed, read in order: the roadmap task, the design decisions, the conceptual documents, and the architecture documents. Accumulate lapses across all four; group related lapses by document boundary; surface them together at the scope gate, per the `doc-maintenance` review pass, `.agents/skills/project-documentation/runbooks/doc-maintenance/SKILL.md`. Assessed step: run it unless the iteration type makes it inapplicable.
+After design is confirmed, read in order: the roadmap task, the design decisions, the conceptual documents, and the architecture documents. Accumulate lapses across all four; group related lapses by document boundary; surface them together at the scope gate, per the `project-documentation` convention's `doc-maintenance` review pass. Assessed step: run it unless the iteration type makes it inapplicable.
 
 ## Scope gate
 
@@ -100,7 +100,7 @@ A question the operator still owns is asked with the scope, so the answer arrive
 
 ### Step 5 -- Acceptance criteria (at the scope gate)
 
-Run the `work-log` handover runbook's content check (`.agents/skills/work-log/runbooks/handover-maintenance/content.md`) over this handover and apply what it reports, then define the acceptance criteria in the table the `work-log` convention states, one row per criterion:
+Run the `work-log` handover runbook's content check over this handover and apply what it reports, then define the acceptance criteria in the table the `work-log` convention states, one row per criterion:
 
 | Criterion | Verification | Result |
 |---|---|---|
@@ -120,7 +120,7 @@ When the handover's `## Decisions` table is not empty, or the iteration created 
 
 **Pre-verify every criterion the agent can verify now.** For each criterion whose `Verification` is a runnable command, run the command and show the output. For "read first N lines" criteria, show `head -N`.
 
-**A test-verified AC** runs `make test`, which globs `tests/test_*.sh`. `tests/knowledge/` documents external tool behaviour and is not an implementation's subject, per the `testing` skill's test homes.
+**A test-verified AC** runs `make test`, which globs `tests/test_*.sh`. Knowledge tests document external tool behaviour and are not an implementation's subject, per the `testing` skill's test homes.
 
 Present together:
 
@@ -146,7 +146,7 @@ The invariants this step must not break are in [`iteration_protocol.md`](/opt/sa
 
 - **Record decisions live.** A decision is recorded in the handover's Decisions table as it is made, with the document where it was recorded. A decision that lives only in chat does not exist for the next iteration.
 - **Record a document-relevant change when you make it.** A change to an invariant, interface or contract is recorded when it is made, not at the close; a record that waits lets a stale document govern the work in the meantime.
-- **Open exchanges are recorded before the next commit.** An exchange is a conversation with the operator whose result is not yet resolved. Write its results to a record before committing: the iteration's handover when it resolves inside the iteration, a `devlog/discussions/` record when it opens its own question. Until the iteration closes the record is provisional; commit it as `wip:` per the [`git-discipline`](../skills/git-discipline/SKILL.md) skill.
+- **Open exchanges are recorded before the next commit.** An exchange is a conversation with the operator whose result is not yet resolved. Write its results to a record before committing: the iteration's handover when it resolves inside the iteration, a discussion record when it opens its own question. Until the iteration closes the record is provisional; commit it as `wip:` per the [`git-discipline`](../skills/git-discipline/SKILL.md) skill.
 - **Verify record writes landed.** When announcing a record write -- a finding row, a decision, a task, a roadmap row -- grep the row key or content claimed. A claimed record that is not verified to exist is a defect: the write is not done until the grep finds it.
 
 The handover write-back fires at three moments:
@@ -162,7 +162,7 @@ The handover write-back fires at three moments:
 Present a pre-close summary and wait for the operator to release it; the release feeds the release gate, so the iteration has one gate here, not two. The summary has five sections.
 
 1. **Acceptance criteria and scope.** Mark each acceptance criterion accepted or pushed in the table the project's `work-log` convention states, running the check each row names so its output is in hand; a criterion that fails stops the gate until the gap is resolved or explicitly deferred with a reason. Fold every item left undone, or ruled out of scope, into a roadmap row or a finding with its reason. When the iteration changes an extension the provider config carries, the table also names the extension-acceptance evidence: the load gate, the name-surface probe and the fresh-install probe, or the reason a check was skipped. A missing check blocks the release.
-2. **Roadmap write-back** -- the rows are written before this gate, so the summary shows the diff that carries them: `git diff <iteration-base> -- devlog/roadmap.md`, where `<iteration-base>` is `HEAD` when nothing is committed this iteration and otherwise the delivery commit it opened on. Every roadmap row marked `[x]` maps to a line in that diff or is raised as a finding. When a task's sub-rows are all resolved, the diff carries the compacted outcome summary, not only the marker flip, in the form the `/milestone-close` compaction procedure states. When no task was touched, state `none worked this iteration`.
+2. **Roadmap write-back** -- the rows are written before this gate, so the summary shows the roadmap diff, where `<iteration-base>` is `HEAD` when nothing is committed this iteration and otherwise the delivery commit it opened on. Every roadmap row marked `[x]` maps to a line in that diff or is raised as a finding. When a task's sub-rows are all resolved, the diff carries the compacted outcome summary, not only the marker flip, in the form the `/milestone-close` compaction procedure states. When no task was touched, state `none worked this iteration`.
 3. **Propagation replay** -- required when the iteration applied a naming rule, structural rule, or interface change across more than two files, or produced an explicit file table, or used "all", "every", "throughout", or "wherever X appears". A row-by-row comparison of every file planned to receive the change:
 
 | File | Change planned | Status |
@@ -171,7 +171,7 @@ Present a pre-close summary and wait for the operator to release it; the release
 Every row must carry a status. A deferred or not-started row must be written back to the roadmap as an open row before the gate closes.
 
 4. **Commit message** -- present the delivery commit's message with the summary: subject, body, footer. The operator reads the body against the body budget in the [`git-discipline`](../skills/git-discipline/SKILL.md) skill.
-5. **Findings and record checks.** Run the `roadmap-maintenance` skill over `devlog/roadmap.md` and the `work-log` handover runbook's content check (`.agents/skills/work-log/runbooks/handover-maintenance/content.md`) over this handover. Read the findings from the handover, not from memory, with each `Triaged to:` destination; show `git diff <iteration-base> -- devlog/AGENT_FEEDBACK.md` with `git status --short`, and a finding not in that table is not presented. Name both reports and what the iteration changed after reading them. A missing destination blocks the release, and so does a record check whose finding the iteration did not answer.
+5. **Findings and record checks.** Run the `roadmap-maintenance` skill over the roadmap and the `work-log` handover runbook's content check over this handover. Read the findings from the handover, not from memory, with each `Triaged to:` destination; show the feedback-record diff with `git status --short`, and a finding not in that table is not presented. Name both reports and what the iteration changed after reading them. A missing destination blocks the release, and so does a record check whose finding the iteration did not answer.
 
 The operator's explicit forward signal on this pre-close summary is the release gate's release; a reply that reviews the output without it is not one.
 

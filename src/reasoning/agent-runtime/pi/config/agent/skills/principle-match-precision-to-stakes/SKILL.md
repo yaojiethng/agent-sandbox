@@ -26,7 +26,7 @@ Where the move reaches wide, cannot be undone, or goes unreported, state the exa
 
 | Tight guidance, because a wrong move is silent | Open guidance, because a different choice shows |
 |---|---|
-| `iter.md` states "use `make test`" and forbids the `tests/knowledge/` tests, since a wrong command returns a green nothing checks | `grill-me` asks for a recommended answer per question, since a different phrasing is read and corrected next turn |
+| `iter.md` states "use `make test`" and forbids the knowledge tests, since a wrong command returns a green nothing checks | `grill-me` asks for a recommended answer per question, since a different phrasing is read and corrected next turn |
 
 **Why.** An agent cannot measure the cost of an error before making it, so a rule that needs that measurement cannot be followed. Assumptions, gaps, reach, reversibility and reporting are establishable while writing.
 

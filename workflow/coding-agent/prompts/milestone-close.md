@@ -17,19 +17,19 @@ Read each convention below at `.agents/skills/<name>/SKILL.md`; if one is missin
 
 ## Orient
 
-Read `devlog/roadmap.md`. Read the Milestone Summary table, the `In progress` rows, the named milestone's section and its open items. Read the latest handover. Read `devlog/AGENT_FEEDBACK.md` open entries.
+Read the roadmap. Read the Milestone Summary table, the `In progress` rows, the named milestone's section and its open items. Read the latest handover. Read the open feedback entries.
 
 The milestone name always comes from the operator. Never infer it from the branch or the last handover.
 
 ## Verify completeness
 
-Read the named milestone's section in `devlog/roadmap.md`. Confirm every task row is `[x]`; the project's `task-list` convention, The record's shape, owns the invariant that a milestone holding an open row is never `Complete`, and this step applies it. An open row means the milestone is not ready to close: report it and stop.
+Read the named milestone's section in the roadmap. Confirm every task row is `[x]`; the project's `task-list` convention, The record's shape, owns the invariant that a milestone holding an open row is never `Complete`, and this step applies it. An open row means the milestone is not ready to close: report it and stop.
 
 Confirm the operator will take the review-gate decisions before you execute the close.
 
 ## Run the review gate
 
-Surface every open `[A]` (agent) and `[O]` (operator) entry and every pending sweep in `devlog/AGENT_FEEDBACK.md`. Present one row per entry under probation for a decision:
+Surface every open `[A]` (agent) and `[O]` (operator) entry and every pending sweep in the feedback record. Present one row per entry under probation for a decision:
 
 - **dismiss** -- the fix held. Delete the entry.
 - **maintain** -- the fix is not stress-tested. Extend probation.
@@ -39,7 +39,7 @@ Reconcile the feedback per the operator's decisions; no probation entry is yours
 
 ## Compact the task list
 
-This prompt owns the milestone-grain compaction. Run the [`roadmap-maintenance`](/opt/workflow/agent/modules/coding-agent/skills/roadmap-maintenance/SKILL.md) skill over `devlog/roadmap.md` first and apply its report: it writes nothing, so apply each finding whose correct form the convention or this prompt's procedures determine, and carry a finding the record cannot settle into the close. The skill supplies the checks; the project's `task-list` convention supplies the record's form.
+This prompt owns the milestone-grain compaction. Run the [`roadmap-maintenance`](/opt/workflow/agent/modules/coding-agent/skills/roadmap-maintenance/SKILL.md) skill over the roadmap first and apply its report: it writes nothing, so apply each finding whose correct form the convention or this prompt's procedures determine, and carry a finding the record cannot settle into the close. The skill supplies the checks; the project's `task-list` convention supplies the record's form.
 
 Then compact, for each node whose direct children are all complete:
 
@@ -56,11 +56,11 @@ Every number the close asserts must come from the live record rather than memory
 
 ## Write the changelog entry
 
-Append the milestone's entry to `devlog/changelog.md` in milestone order. The project's `task-list` convention's `references/changelog.md` owns the entry's structure and its writing guidance; read it there. Output the entry as a fenced block labelled `changelog`, for the operator to append verbatim.
+Append the milestone's entry to the changelog in milestone order. The project's `task-list` convention's `references/changelog.md` owns the entry's structure and its writing guidance; read it there. Output the entry as a fenced block labelled `changelog`, for the operator to append verbatim.
 
 ## Update the records
 
-In `devlog/roadmap.md`:
+In the roadmap:
 
 1. **Summary table:** flip the milestone's row to `Complete` with a changelog link. Leave the parent `In progress` unless all its direct children are complete. Done when every row's status and fragment match the section it names.
 2. **Active set:** the closed milestone's row no longer reads `In progress`. Leave the parent's row as its children require; at a full top-level close the promoted milestone's row reads `In progress`. No frontmatter field is written. Done when the rows name the milestones this close leaves active.

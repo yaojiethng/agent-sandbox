@@ -22,7 +22,7 @@ A check-in surveys project state and hands the operator an inventory of open wor
 Run this when the operator wants to know what is open and where to start. Four cases it is not for, and what replaces it:
 
 - **One task, already chosen.** Open the iteration with `/iter`. A check-in named the task in an earlier turn.
-- **A record audit on its own.** Run [`roadmap-maintenance`](/opt/workflow/agent/modules/coding-agent/skills/roadmap-maintenance/SKILL.md) or the `work-log` handover runbook (`.agents/skills/work-log/runbooks/handover-maintenance/SKILL.md`) directly. This prompt runs neither.
+- **A record audit on its own.** Run [`roadmap-maintenance`](/opt/workflow/agent/modules/coding-agent/skills/roadmap-maintenance/SKILL.md) or the `work-log` handover runbook directly. This prompt runs neither.
 - **Which work runs without the operator.** [`/backlog-triage`](/opt/workflow/agent/modules/coding-agent/prompts/backlog-triage.md) answers that narrower question. This prompt reports what is open, not what is dispatchable.
 - **A milestone boundary.** `/milestone-start` and `/milestone-close` own those.
 
@@ -39,11 +39,11 @@ The invocation argument is the intent: any argument filters the inventory.
 Apply the repository's read discipline: grep to locate, then read the needed sections. Do not open files wholesale beyond what the survey needs.
 
 - Handover chain: read the latest ten handovers. When the operator names a different window - a count ("the last three handovers") or a period ("the last seven days") - read that window instead. Read each record's `status` and the parts the `work-log` format carries.
-- Roadmap: `devlog/roadmap.md`. Read the Milestone Summary table's `In progress` rows, their sections and their open items. Check done items for forward-looking text left behind.
+- Roadmap: read the Milestone Summary table's `In progress` rows, their sections and their open items. Check done items for forward-looking text left behind.
 - Recent git history (`git log --oneline -20`): what landed, and the time gap since the last iteration.
-- Open entries in `devlog/AGENT_FEEDBACK.md` -- states `open` and `probation`, both `[A]` (agent-raised) and `[O]` (operator-raised) tags.
+- Open feedback entries -- states `open` and `probation`, both `[A]` (agent-raised) and `[O]` (operator-raised) tags.
 - Stale-state sweep: `git status`, `git stash list`, `git branch` -- uncommitted changes, stashes, leftover branches.
-- Discussion records in `devlog/discussions/` whose roadmap row has closed -- each is a deletion candidate.
+- Discussion records whose roadmap row has closed -- each is a deletion candidate.
 
 Surface every discrepancy as a finding below the inventory table: an open roadmap item whose work already landed on disk; a done item still carrying forward-looking text; a finding marked open whose fix landed; a feedback entry describing files that no longer exist; a test suite whose last recorded run is red or stale.
 

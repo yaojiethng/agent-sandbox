@@ -58,8 +58,8 @@ A brief is executable when it carries:
 Print the suggestion and stop. The brief goes one of three ways, and the operator picks:
 
 - **A run.** The next runbook reads it: [`iter.md`](iter.md) for one iteration, [`plan.md`](plan.md) for a decision.
-- **A saved file.** The brief lands at `.agents/drafts/` for a later run.
-- **A parked prompt.** A prompt the operator has workshopped but is not ready to run lands in `.agents/drafts/`. Landing it is not a review; the `instruction-authoring` convention holds the release rule, and this prompt does not release it.
+- **A saved file.** The brief lands in the drafts folder for a later run.
+- **A parked prompt.** A prompt the operator has workshopped but is not ready to run lands in the drafts folder. Landing it is not a review; the `instruction-authoring` convention holds the release rule, and this prompt does not release it.
 
 `/scope` writes neither without the operator's word, and it opens no handover, no roadmap row and no commit.
 

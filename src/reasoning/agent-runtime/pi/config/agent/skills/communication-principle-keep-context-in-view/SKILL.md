@@ -37,4 +37,4 @@ metadata:
 
 **The test.** At each part, ask what the reader must still hold. If the answer is earlier text, the part is apart from what it needs.
 
-Source: the i-have-adhd skill (ayghri, MIT) for the limited-working-memory premise and the restate-state rule; the record is `.agents/registry/citations/i-have-adhd.json`.
+Source: the i-have-adhd skill (ayghri, MIT) for the limited-working-memory premise and the restate-state rule.

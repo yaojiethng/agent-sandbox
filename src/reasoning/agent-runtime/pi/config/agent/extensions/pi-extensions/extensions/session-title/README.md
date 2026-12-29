@@ -45,4 +45,4 @@ Three guards keep it honest:
 
 ## Tests
 
-`tests/test_session_title.sh` runs the node suite in `tests/extensions/pi/session-title/`: `title.test.ts` for the format and its empty cases; `wire.test.ts` for the registrations, the guard, the inert run, and the claim -- that a write pi makes after the claim reaches the terminal as the run id, and that the widget that reached the terminal is dropped.
+The node suite covers the format and its empty cases, and the registrations, the guard, the inert run, and the claim -- that a write pi makes after the claim reaches the terminal as the run id, and that the widget that reached the terminal is dropped.

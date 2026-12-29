@@ -26,7 +26,7 @@ read "$(bash scripts/worklog.sh latest)"
 read devlog/roadmap.md
 ```
 
-Read the prior handover's Objective and Findings for context, and any open stories in `devlog/discussions/` that concern the session goal.
+Read the prior handover's Objective and Findings for context, and any open stories in the discussion records that concern the session goal.
 
 ## Open the session
 
@@ -41,7 +41,7 @@ Open a plan-session handover, mirroring `/iter` Step 1. Record the goal and the 
 Read the documents the plan needs before interviewing:
 
 - Documents in `docs/` and `devlog/` related to the session goal.
-- `devlog/discussions/` on the same subject.
+- a discussion record on the same subject.
 - Past handovers touching the same problem.
 - Associated `roadmap.md` tasks.
 
@@ -55,7 +55,7 @@ Pass the session context -- the recorded goal and problem, the gathered context,
 
 ## Decide the outcome
 
-Route the interview result to a write-back target. Choose one: a written report in `devlog/discussions/`, a design document, a `roadmap.md` entry, the handover, or the session's persisted record. Match the target to the decision's scope. Confirm the choice with the operator before writing.
+Route the interview result to a write-back target. Choose one: a written report in the discussion records, a design document, a roadmap entry, the handover, or the session's persisted record. Match the target to the decision's scope. Confirm the choice with the operator before writing.
 
 ## Write back
 

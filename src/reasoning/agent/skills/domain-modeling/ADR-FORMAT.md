@@ -1,6 +1,6 @@
 # ADR Format
 
-ADRs live in `docs/adr/` and follow the project's living format defined in the `decision-records` convention at `.agents/skills/decision-records/SKILL.md`. Read that convention before writing or editing an ADR; this file is a working summary, not the authority.
+ADRs follow the project's living format, which the `decision-records` convention owns. Read that convention before writing or editing an ADR; this file is a working summary, not the authority.
 
 An ADR records the *why* behind one standing principle -- a pattern, interface shape, design philosophy, invariant, or interaction contract -- including the rejected alternatives and their reasons. Local design choices ride under an existing ADR; they do not each spawn a file.
 

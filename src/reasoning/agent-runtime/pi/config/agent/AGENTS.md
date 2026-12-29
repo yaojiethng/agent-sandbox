@@ -172,7 +172,7 @@ A subagent is how a second opinion, or a job that should not carry this session'
 
 Anything that resolves a role, holds a timeout and keeps a log goes through the `dispatch` skill's entrypoint. The skill owns the form, the steps and the failure rules; what follows only shapes the job.
 
-- **A dispatch names a role, never a model.** The role resolves against the project's `.agents/model-recommendations.md`, which the operator owns, so a model change is a data edit and nothing here picks one.
+- **A dispatch names a role, never a model.** The role resolves against the project's role table, which the operator owns, so a model change is a data edit and nothing here picks one.
 - **A review is a dispatch with a seat count.** `_REVIEWER` for source, `_ADVISOR_DOCS` for prose, and the caller sets the count.
 - **A reviewer is read-only.** It edits nothing, commits nothing and runs no suite, so the caller applies what the report names.
 - **Attribution goes in the brief.** A subagent cannot see its invocation flags, so the brief states the provider, the model and the level, and the report carries them.

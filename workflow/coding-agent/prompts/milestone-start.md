@@ -17,7 +17,7 @@ Read each convention below at `.agents/skills/<name>/SKILL.md`; if one is missin
 
 ## Orient
 
-Read `devlog/roadmap.md`. Read the Milestone Summary table, the `In progress` rows, the selected milestone's section and its open items. Read the latest handover. Read `devlog/AGENT_FEEDBACK.md` open entries.
+Read the roadmap. Read the Milestone Summary table, the `In progress` rows, the selected milestone's section and its open items. Read the latest handover. Read the open feedback entries.
 
 Determine the finish state. Confirm with the operator that a milestone should be opened or reshaped.
 
@@ -57,7 +57,7 @@ When a task is ambiguous about its bin, ask the operator. When the operator prop
 
 ## Promote and record
 
-Run the [`roadmap-maintenance`](/opt/workflow/agent/modules/coding-agent/skills/roadmap-maintenance/SKILL.md) skill over `devlog/roadmap_future.md` and `devlog/roadmap.md`, and apply its report, before the selection is written.
+Run the [`roadmap-maintenance`](/opt/workflow/agent/modules/coding-agent/skills/roadmap-maintenance/SKILL.md) skill over the future roadmap and the roadmap, and apply its report, before the selection is written.
 
 When several milestones exist, select one as next active with the operator. Update every record the selection touches:
 
