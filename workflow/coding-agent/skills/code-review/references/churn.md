@@ -23,4 +23,4 @@ At each milestone start, and whenever a rewrite is proposed from a finding. The 
 
 ## Conventions
 
-The pass follows the conventions of the files it touches: `task-list` governs a roadmap row's shape, and `work-log` governs a report's. Nothing it derives is committed.
+The pass follows the conventions of the files it touches: `task-list` governs a roadmap row's shape and a report's. Nothing it derives is committed.

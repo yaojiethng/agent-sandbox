@@ -19,7 +19,7 @@ This document is the index and view of the documentation ecosystem. It states no
 | `AGENTS.md` | provider notes, collaboration protocol, role, read discipline, output format rules | durable | no item numbers | -- |
 | Roadmap (`devlog/roadmap.md`) | active planning; future and TODO items land here | durable | identity `M` and `T` codes; no renumbering | the project's `task-list` convention |
 | Changelog (`devlog/changelog.md`) | the roadmap's archived half; a length boundary, not a correction | durable | append-only; no item numbers | the project's `task-list` convention |
-| Discussion record (`devlog/discussions/`) | one session's evidence for a decision, as one of four types: story (problem framing), study (feasibility), design (decision exploration), report (post-action record) | reference-durable: owned by an open roadmap row and deleted when that row closes, per the `work-log` convention | identity date, type, slug; `F`, `Q` items | the `work-log` convention, `.agents/skills/work-log/SKILL.md` |
+| Discussion record (`devlog/discussions/`) | one session's evidence for a decision, as one of four types: story (problem framing), study (feasibility), design (decision exploration), report (post-action record) | reference-durable: owned by an open roadmap row and deleted when that row closes, per the `task-list` convention | identity date, type, slug; `F`, `Q` items | the `task-list` convention, `.agents/skills/task-list/SKILL.md` |
 
 The scheme each class uses belongs to the project's numbering convention, where the project states one; the column above names the scheme and states no rule. The judgement behind a numbered list is `communication-principle-one-addressing-axis` at `$AGENT_HOME/agent/skills/communication-principle-one-addressing-axis/SKILL.md`.
 
@@ -31,11 +31,11 @@ A document lives in exactly one `docs/` folder or in `devlog/`. A model source i
 
 `reference/` reaches every session because the image mounts it; `adr/`, `development/` and `devlog/` are this project's, so a session in a provisioned project reads that project's own. `## Reach` states the axis and `scripts/check_reach.sh` holds it to the manifest.
 
-The `devlog/` records sit outside the four modes, and `.agents/skills/work-log/SKILL.md` states why.
+The `devlog/` records sit outside the four modes, and `.agents/skills/task-list/SKILL.md` states why.
 
 ## Durability
 
-A document is durable when it is kept and maintained as a reference after the session that produced it. Maintained documents are durable. A discussion record is reference-durable: its life is the roadmap row that owns it, and `.agents/skills/work-log/SKILL.md` determines when that life begins and ends. This document classifies durability and states no rule about a record's life. A tmp file or chat record is never kept. The durable source of truth of a rule is its model source, where one exists, and the durable source of the approaches considered and the knowledge tests is the ADR. Rules that depend on the durable/transient line link here for the classification.
+A document is durable when it is kept and maintained as a reference after the session that produced it. Maintained documents are durable. A discussion record is reference-durable: its life is the roadmap row that owns it, and `.agents/skills/task-list/SKILL.md` determines when that life begins and ends. This document classifies durability and states no rule about a record's life. A tmp file or chat record is never kept. The durable source of truth of a rule is its model source, where one exists, and the durable source of the approaches considered and the knowledge tests is the ADR. Rules that depend on the durable/transient line link here for the classification.
 
 ## Reach
 

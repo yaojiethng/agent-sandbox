@@ -12,6 +12,12 @@
 | R4 | A mechanism and a convention do not share a form | a rule that says how and a rule that says what are separate |
 | R5 | Project knowledge survives the work ledger | pruning the ledger must not lose project context |
 
+## 2026-12-29 -- The work-log convention is retired
+
+**Decision:** the exploration record rules move to `task-list`, and the `work-log` convention leaves the convention corpus.
+
+**Correction 2026-12-29:** the entries below that name `work-log` as a convention, a record arm or a handover owner describe the retired convention.
+
 ## 2026-11-16 -- The change pipeline's record arms are optional
 
 **Decision:** The change-pipeline bundle runs when a project provides no `work-log` or `task-list`. The content path is fixed; the record arms are optional, and a skipped arm is named in the report. `work-log` owns `history-cleanup` property 5, the record rewrite, audit check 1, the handover record root, `devlog/AGENT_FEEDBACK.md` and `devlog/discussions`; `task-list` owns the roadmap and changelog record paths in audit check 4. `recovery`'s claim falls back to the operator's description and the repository, and its record step reports instead of writing a handover. `record-correction` keeps the commit fold and skips the record form it cannot serve. The main loop (`iter`, `commit`, `wrapup`) still requires both conventions, and the commit fold is not a record arm.
@@ -134,7 +140,7 @@ The direction of travel is down the chain. **Coexistence is required:** a stage 
 
 **Edge cases / drivers:** The convention list is the set of subjects that carry a maintenance surface: `task-list`, `work-log` (handovers and discussions), `decision-records`, `project-documentation`, `git-discipline`, `testing` and `evals`, of which `evals` is optional. `iteration_protocol` is the protocol, not a convention. A convention may cover more than one structure, and `work-log` carries two. The corpus lives in the `initialize` skill's `assets/` and ships with the skills cell, so no new layout surface is needed. The writing standard that governs all communicated text - chat, code comments, records and documents alike - is the `communication` standard, not a convention: it has no structure and no provision, and it lives in the project's always-loaded steering. Moving the conventions out of the shipped maintenance skills is deferred to the policy-form retirement.
 
-**Correction 2026-12-29:** the handover record is retired; `work-log` carries the exploration record only.
+**Correction 2026-12-29:** the handover record is retired; the exploration record rules move to `task-list` and `work-log` is retired.
 
 ## 2026-10-14 -- The handoff names a convention and its path
 

@@ -17,7 +17,7 @@
 
 **Decision:** the handover record, its track layout, its template and its gate are removed. The declaration keeps the discussion record and the feedback path; the work-log tool is gone.
 
-**Correction 2026-12-29:** R4 and R5's handover scope, and both entries below, describe the retired handover record; the entries stay as written.
+**Correction 2026-12-29:** R4 and R5's handover scope, and both entries below, describe the retired handover record; the entries stay as written. The `work-log` convention is retired; the exploration record rules move to `task-list`.
 
 ## 2026-11-23 -- The record carries the format work-log declares, and recovery reads the transcript
 

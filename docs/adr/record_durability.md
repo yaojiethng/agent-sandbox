@@ -1,10 +1,12 @@
 # Record durability
 
-**Current:** 2026-11-05
+**Current:** 2026-12-29
 
 ## 2026-11-05 -- The determination belongs to work-log, and a discussion record dies with its task
 
 **Decision:** The determination belongs to the `work-log` convention, which owns `devlog/discussions/` and states when a discussion record is opened, when it ends and what inherits it. The `decision-records` convention owns `docs/adr/` and states the ADR side instead: the entry is the authority and does not restate the evidence. This entry records why that is the ruling and fixes the shape it rests on. The record's state is one region of a two-region machine, tenancy being the other, so the state set is `open`, `concluded` and `rejected`, with deletion as the terminal transition. `draft` and `active` merge into `open`, `superseded` merges into `rejected`, and `archived` is removed. `documentation_taxonomy.md` keeps the classification of record kinds and cites the determination, as does the shape `work-log` states. The model is drawn at `docs/reference/workflow_statechart.md` `## The discussion record`.
+
+**Correction 2026-12-29:** the determination belongs to the `task-list` convention; the `work-log` convention is retired.
 
 **Rationale:** The 2026-09-30 entry decided durability and left the determination unstated, so seven statements filled the gap and contradicted each other: this file called a closed record subsumable while `work-log` forbade deleting a study and offered no delete transition. Two facts were also conflated. Whether the enquiry has reached its result and whether the task that owns the record is still open move independently, and a single status column cannot carry both -- which is why records sit in `draft` and `active` months after the row that produced them closed. Ownership follows the object rather than the act: the record lives under `devlog/discussions/`, which `work-log` owns, and `decision-records` owns `docs/adr/`; the first draft of this entry gave the determination to the convention that owns the settling, and the settled text corrects that. Splitting them makes deletion a transition between two states rather than a state the vocabulary lacked, and it makes the state observable: the enquiry reads from the file, tenancy reads from the roadmap. The ground for deleting rather than archiving is `principle-single-source-of-truth`, whose unit is a subject together with a mode: once the ADR holds the subject in explanation, the record is a second source in the same mode, and archiving preserves exactly what the principle removes.
 

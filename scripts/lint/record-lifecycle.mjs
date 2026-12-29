@@ -1,6 +1,6 @@
 // Exploration-record lifecycle gate.
 //
-// Enforces three rules the work-log convention states about a record under
+// Enforces three rules the task-list convention states about a record under
 // devlog/discussions/ and the roadmap rows that own it:
 //
 //   A closed roadmap row names no record. The row is what owns the record, so

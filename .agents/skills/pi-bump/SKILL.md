@@ -153,7 +153,7 @@ chore: bump pi to <NEW>
 Refresh the pinned version and the changelog record.
 ```
 
-A pin bump changes no governance, so it needs no handover. An extension change or a skill edit is a separate `workflow:` commit with its own iteration.
+A pin bump changes no governance. An extension change or a skill edit is a separate `workflow:` commit with its own iteration.
 
 ## Notes
 

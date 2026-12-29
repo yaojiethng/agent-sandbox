@@ -233,7 +233,7 @@ The four types differ in what makes `rec_disc_ended` true -- a story's approach 
 - State: a live record carries exactly one enquiry state and one tenancy state.
 - Transition: a record reaches `rec_disc_retired` from either enquiry state, so the enquiry's state never gates the deletion.
 - Guard: deletion fires while tenancy is `rec_disc_orphaned`, or while the record fails a criterion its review applies; a row that closes re-points or deletes every record it names in the same commit, and a row that loses its record states what carries the evidence now.
-- Guard: an enquiry opens only while in-flight knowledge must outlive the iteration, which is the `work-log` convention's determination.
+- Guard: an enquiry opens only while in-flight knowledge must outlive the iteration, which is the `task-list` convention's determination.
 - Guard: the layer has no parking state. A record is owned under `devlog/discussions/` or it is retired, so no folder sits outside the two regions.
 
 **The checks.** `scripts/check_record_names.sh` holds the state vocabulary and the naming shape, and `scripts/check_record_lifecycle.sh` holds the deletion guard, the closed-row rule, and the rule that an open row names a file that is there. The per-transition cases, and the mapping check that every transition here has one, are not written; the row is named in `## Gaps`.

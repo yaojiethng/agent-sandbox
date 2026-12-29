@@ -7,7 +7,7 @@ description: Install or update a project's convention-skills. Use when a project
 
 ## Purpose
 
-The workflow reads and writes project content through **conventions**. A convention is a structure over a subset of content - the task list, the work log, the decision records, the project documentation, the testing convention, the evals. Each convention is served by a **convention-skill** the project owns, under the project's skill root.
+The workflow reads and writes project content through **conventions**. A convention is a structure over a subset of content - the task list, the decision records, the project documentation, the testing convention, the evals. Each convention is served by a **convention-skill** the project owns, under the project's skill root.
 
 This skill installs and updates that set: a **default convention-skill corpus** in `assets/conventions/`, one directory per convention. Each shipped skill is a **stub**: it states that a skill is expected, that what was found is a stub, and a few open questions offered without direction. It is a failure mode for the agent to reason over, not a default convention, and the stub's questions are its contract.
 
@@ -31,7 +31,3 @@ This skill installs and updates that set: a **default convention-skill corpus** 
 - **The workflow imposes nothing.** This skill installs the project's own skills. It does not enforce a convention, and it does not run as a gate; the agent reasons over a gap with the steering it has loaded.
 - **The stubs are failure directions, not defaults.** They tell the agent what is missing. They do not state a convention the project did not choose.
 - **Generating the project's actual conventions is out of scope.** The operator and the agent establish them. The stub's questions are offered, not answered.
-
-## A convention may cover more than one structure
-
-A convention can hold more than one structure. `work-log` carries `assets/discussion.md` beside its `SKILL.md`. A corpus directory may hold any number of files.

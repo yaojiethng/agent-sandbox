@@ -17,7 +17,7 @@ Each corpus is one folder except the how-to, which is not a folder at all.
 
 A document lives in exactly one folder. Which folder holds what, and each type's durability, is `docs/reference/documentation_taxonomy.md`; that a document lands in exactly one of them is this convention's.
 
-Two corpora sit outside the four. The `devlog/` records are read by a later session continuing the work, and `.agents/skills/work-log/SKILL.md` states why a record has no mode.
+Two corpora sit outside the four. The `devlog/` records are read by a later session continuing the work, and `.agents/skills/task-list/SKILL.md` states why a record has no mode.
 
 ## What each mode is written like
 

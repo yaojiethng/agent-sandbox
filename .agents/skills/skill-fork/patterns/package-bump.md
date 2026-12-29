@@ -49,17 +49,17 @@ One entry, filtered. The paths in `skills` are relative to the **package root**,
 
 2. **Locate the payload.** Resolve the source against the settings file's directory, which is `$AGENT_HOME/agent`. Done when the path exists and `git -C <clone> rev-parse HEAD` prints a commit.
 
-3. **Record what is installed now.** Note the current commit and the package's own version, for example `pstack/plugin.json`'s `version`, because the handover names the range. Done when both are written down.
+3. **Record what is installed now.** Note the current commit and the package's own version, for example `pstack/plugin.json`'s `version`. Done when both are written down.
 
 4. **Move the checkout.** Run `git -C <clone> fetch origin` and `git -C <clone> checkout <new revision>`. Done when `rev-parse HEAD` is the new revision and the working tree is clean.
 
 5. **Check the exclusion still lands.** Confirm each excluded name still exists at the new revision. A name upstream removed makes the filter a harmless no-op, which is acceptable; a name that is now the same as a newly vendored one is not, and it needs a new exclusion before the session loads. Done when every exclusion names a skill that exists, or is recorded as a no-op.
 
-6. **Report what the revision changes.** List the skill names the new revision adds and removes against the ones installed before. Done when the handover names them, so the operator sees the capability the bump brings rather than a commit hash.
+6. **Report what the revision changes.** List the skill names the new revision adds and removes against the ones installed before, so the operator sees the capability the bump brings rather than a commit hash.
 
 7. **Verify.** Run `node scripts/skill_packages.mjs` and confirm no package is absent and no local entry is reported, then `bash scripts/lint.sh` and `bash scripts/run_tests.sh`. Done when the report is clean and the gates are green.
 
-8. **Record the run.** The handover names the package, the revision range, and the skills added and removed. Nothing is committed for the install itself; the clone and the settings entry are sandbox state.
+8. **Report the run.** The report names the package, the revision range, and the skills added and removed. Nothing is committed for the install itself; the clone and the settings entry are sandbox state.
 
 If the clone is absent, clone it at the revision the operator names and continue from step 3. A fresh sandbox starts with an empty `packages/` folder, so this is the ordinary case on a new host rather than a repair.
 

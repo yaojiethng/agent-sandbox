@@ -18,7 +18,7 @@ The cost is not wrongness. It is that the corpus is expensive to be right by: te
 
 ## How the cost propagates
 
-Unsupervised write-back is where text enters the corpus: a handover, a roadmap row, a design record, an instruction. Nobody is answering while it is written, so its register is the agent's rather than the operator's. Compaction then drops the conversation that held the phrasing the two of them settled, and the agent's own write-back becomes the example it writes from. A fresh agent loads that corpus, and it reaches the operator's register only after being corrected in chat.
+Unsupervised write-back is where text enters the corpus: a roadmap row, a design record, an instruction. Nobody is answering while it is written, so its register is the agent's rather than the operator's. Compaction then drops the conversation that held the phrasing the two of them settled, and the agent's own write-back becomes the example it writes from. A fresh agent loads that corpus, and it reaches the operator's register only after being corrected in chat.
 
 Slop is a symptom of this, not the mechanism. It reads badly, and it makes the corpus grow faster than the thinking in it.
 

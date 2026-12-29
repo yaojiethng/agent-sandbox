@@ -1,6 +1,6 @@
 // Exploration-record name gate.
 //
-// Enforces the work-log convention's name for a record under
+// Enforces the task-list convention's name for a record under
 // devlog/discussions/: YYYYMMDD-{type}-{status}-{description}.md.
 //
 //
@@ -16,7 +16,7 @@ import { fileURLToPath } from "url";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
-/** The exploration-record type vocabulary, from the work-log convention. */
+/** The exploration-record type vocabulary, from the task-list convention. */
 const TYPES = ["story", "study", "design", "report"];
 
 /** The state vocabulary, shared by all four types. */

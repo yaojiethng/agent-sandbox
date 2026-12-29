@@ -13,7 +13,7 @@ argument-hint: "[direction or intent - optional]"
 
 Read each convention below at `.agents/skills/<name>/SKILL.md`; if one is missing or holds the seeded stub, skip the arm that reads it and report the skipped arm. Raise only a convention the procedure cannot run without.
 
-- `task-list`, `work-log`
+- `task-list`
 
 ## Orient
 

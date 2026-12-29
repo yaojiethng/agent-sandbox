@@ -13,7 +13,7 @@ argument-hint: "<what the sidequest does - required>"
 
 Read each convention below at `.agents/skills/<name>/SKILL.md`; if one is missing or holds the seeded stub, skip the arm that reads it and report the skipped arm. Raise only a convention the procedure cannot run without.
 
-- `work-log`, `task-list`, `decision-records`
+- `task-list`, `decision-records`
 
 ## When to use
 

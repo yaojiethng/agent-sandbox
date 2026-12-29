@@ -1,10 +1,12 @@
 # Documentation Quadrants
 
-**Current:** 2026-11-02
+**Current:** 2026-12-29
 
 ## 2026-11-02 -- Four quadrants name the four corpora
 
 **Decision:** Each text corpus serves one of the four quadrants an outside documentation framework names, and the mapping is stated rather than left to be inferred from examples. Learning is `docs/development/`. A how-to is the instruction surface, not a document. Understanding is `docs/adr/`. Information is `docs/reference/`. The framework is Diataxis, recorded as [`.agents/registry/citations/diataxis.json`](../../.agents/registry/citations/diataxis.json). The mapping is owned where a writer chooses a corpus: `.agents/skills/project-documentation/references/organization.md` states the documentation half beside the folder table, and `.agents/skills/work-log/SKILL.md` states why the records sit outside the four.
+
+**Correction 2026-12-29:** the exploration record rules belong to `task-list`; `.agents/skills/task-list/SKILL.md` states why the records sit outside the four.
 
 **Rationale:** The repository arrived at the same four independently, as a folder taxonomy, an instruction surface and a record set, so the frame names a boundary that was already being enforced at four places without a name. Naming it makes the boundary checkable at a fifth: a text whose quadrant cannot be named is a text whose reader cannot be named, and that is the defect a placement argument keeps rediscovering.
 

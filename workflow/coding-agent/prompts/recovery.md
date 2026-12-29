@@ -9,7 +9,7 @@ argument-hint: "[what is missing or wrong - e.g. the last change is half there; 
 
 Read each convention below at `.agents/skills/<name>/SKILL.md`; if one is missing or holds the seeded stub, skip the arm that reads it and report the skipped arm. Raise only a convention the procedure cannot run without.
 
-- `work-log`, `task-list`
+- `task-list`
 
 Run the [`recovery`](/opt/workflow/agent/modules/coding-agent/skills/recovery/SKILL.md) skill from the repository root, with the description above as its input. The skill owns the classification, the runbooks and the redirects.
 

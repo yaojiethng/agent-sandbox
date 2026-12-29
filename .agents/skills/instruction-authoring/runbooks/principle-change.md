@@ -8,7 +8,7 @@ Write the judgement only once the discussion has settled it. A principle written
 ## Write discipline
 
 - **An approval writes the artifact**, so a settled part lands in the skill file in the same unit of work and the file carries an incomplete principle while the gaps remain (`principle-approval-writes-the-artifact`).
-- **The record keeps the evidence**, written as each decision lands, so a lost context resumes from it (the `work-log` convention's handover shape).
+- **The record keeps the evidence**, written as each decision lands, so a lost context resumes from it.
 
 ## Settle the judgement in discussion, in any order, and reopen a decision when a later one moves its ground
 

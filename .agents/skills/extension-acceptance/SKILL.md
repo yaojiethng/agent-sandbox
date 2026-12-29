@@ -11,7 +11,7 @@ An extension change is accepted on evidence. Which evidence it owes depends on w
 
 Read each convention below at `.agents/skills/<name>/SKILL.md`; if one is missing or holds the seeded stub, skip the arm that reads it and report the skipped arm. Raise only a convention the procedure cannot run without.
 
-- `testing`, `pi-bump`, `work-log`
+- `testing`, `pi-bump`
 
 ## When to use
 
@@ -52,7 +52,7 @@ The table covers checks. A change under an extension also names the assumption r
 
 1. Name the trigger rows that apply.
 2. Run their commands.
-3. Record each command and its clean result in the handover's acceptance-criteria table or a finding.
+3. Record each command and its clean result.
 4. A check that cannot run is a skip, not a pass. Name the missing prerequisite and keep the gap visible.
 
 Done when every trigger row has a result and every skipped row names its prerequisite.

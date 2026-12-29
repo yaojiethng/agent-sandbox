@@ -28,7 +28,6 @@ A section is dotted and hierarchical, arabic, no trailing dot. An item is its le
 | ADR | sections numbered; each decision a `D` item | `3.2`, `D1` | S3 |
 | Concept or reference | sections numbered where the document navigates by number | `3.2` | S3 |
 | Development document | sections numbered where the document navigates by number | `3.2` | S3 |
-| Handover | identity `YYYYMMDD-NN`; `F`, `Q`, `D` items | `20261018-NN/F3` | S1, S5 |
 | Discussion | identity date, type, slug; `F`, `Q` items | its slug, then `/F2` | S1 |
 | Roadmap | identity `M` path for a milestone, identity `T` code for a track | `M3.3.4` | S5 |
 | Changelog | append-only, version order; no item numbers | `n/a` | S4 |
@@ -60,7 +59,7 @@ In an open document, insert where it belongs and renumber what follows. That is 
 
 ## Direction of flow
 
-A derived record cites its source. A handover cites a milestone, a discussion cites a decision, a roadmap row records the finding that raised it. A handover's `YYYYMMDD-NN` is an identity code, not an ordered item; order is read from git. A durable record does not cite a transient item, because the reference would outlive its target's scope.
+A derived record cites its source. A discussion cites a decision, a roadmap row records the finding that raised it. A durable record does not cite a transient item, because the reference would outlive its target's scope.
 
 ## Do not number
 

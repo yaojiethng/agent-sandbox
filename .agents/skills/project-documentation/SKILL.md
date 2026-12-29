@@ -7,7 +7,7 @@ description: "Apply when writing or editing project documentation under `docs/`:
 
 ## The folder and its mode
 
-This convention covers the project documentation under `docs/`. The `devlog/` records are the `work-log` convention's, the roadmap and changelog are `task-list`'s, and ADR entry structure is `decision-records`'s.
+This convention covers the project documentation under `docs/`. The `devlog/discussions/` records and the roadmap and changelog are `task-list`'s, `devlog/AGENT_FEEDBACK.md` is the `feedback` skill's, and ADR entry structure is `decision-records`'s.
 
 Each document belongs to exactly one folder and serves one Diataxis mode. Which folder each mode serves, and what each folder holds, are [`references/organization.md`](references/organization.md), which is this convention's organization rule; the modes themselves are `communication-principle-organize-by-diataxis`. Which folder holds what, and each type's durability, is [`documentation_taxonomy.md`](../../../docs/reference/documentation_taxonomy.md#folder-taxonomy).
 
@@ -19,7 +19,7 @@ A document under `docs/` opens with its title, then a frontmatter block declarin
 
 - Top-level sections use `##` and subsections use `###`. Use `####` only inside a long task list where grouping is genuinely needed.
 - A reference document carries no status line: the layer table in `system_overview.md` governs it.
-- A record's status line, its redirect and ADR entry structure are `work-log`'s and `decision-records`'s.
+- A record's status line, its redirect and ADR entry structure are `task-list`'s and `decision-records`'s.
 
 ## What a document may contain
 
