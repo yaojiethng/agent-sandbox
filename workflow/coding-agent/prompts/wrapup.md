@@ -45,7 +45,7 @@ Set the handover's `status` to `Closed`. The record closes here, as the close's 
 
 ### B2. Findings review/publish
 
-The destinations were decided at the gate, and each finding reached the handover's `## Findings` table when it was raised. Confirm every destination is on disk, and land those the gate decided after the write: the Decisions table, a named roadmap row, or the feedback record. Record the `[A]` or `[O]` class the operator confirmed. A finding discovered here is `late`, per B6, and stays in the handover. A recurring late entry becomes a roadmap row against the gate that missed it.
+The destinations were decided at the gate, and each finding reached the handover's `## Findings` table when it was raised. Confirm every destination is on disk, and land those the gate decided after the write: the Decisions table or a named roadmap row. A finding discovered here is `late`, per B6, and stays in the handover. A recurring late entry becomes a roadmap row against the gate that missed it.
 
 ### B3. Pending-decision resolution
 

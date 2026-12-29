@@ -121,7 +121,7 @@ Its definitions are `docs/reference/terminology.md` `## modality`, the scale is 
 
 ### Persistent devlog records (interim)
 
-`devlog/AGENT_FEEDBACK.md` records the agent's feedback and gotchas -- a non-authoritative living record populated at the close review/publish step, distinct from policy documents (authoritative) and from ephemeral per-iteration handovers. Entries are tagged `[A]` (raised by the agent) or `[O]` (raised by the operator). The record is **interim** rather than a durable fixture: a long record signals that a durable fix is due, not an index, and the trim it belongs to is held by the `devlog/roadmap.md#t5---archival` task.
+`devlog/AGENT_FEEDBACK.md` records the agent's feedback and gotchas -- a non-authoritative living record, distinct from policy documents (authoritative) and from ephemeral per-iteration handovers. Entries are tagged `[A]` (raised by the agent) or `[O]` (raised by the operator). The record is **interim** rather than a durable fixture: a long record signals that a durable fix is due, not an index, and the trim it belongs to is held by the `devlog/roadmap.md#t5---archival` task.
 
 ## Policy Map
 
@@ -133,7 +133,7 @@ Maps each area of the workflow to the document that specifies it, what that docu
 | Handover lifecycle | the project's `.agents/skills/work-log/SKILL.md` convention | Handover format, naming, population rules at each step, scope confirmation rules, pre-close verification | Step sequencing, roadmap update rules |
 | Roadmap maintenance | the `roadmap-maintenance` skill and the project's `task-list` convention | Roadmap update sequence, task compaction, roadmap maintenance, top-level milestone close, changelog format, milestone promotion | Handover format, iteration step definitions |
 | Milestone planning | the project's `task-list` convention and the `/milestone-start` and `/plan` prompts | Milestone states, the record shape, scoping criteria, and the close rules | Iteration execution |
-| Agent feedback and gotchas | routing: [`iteration_protocol.md`](../reference/iteration_protocol.md) (close review/publish invariants); record: `devlog/AGENT_FEEDBACK.md` | Entry classification (A/B/C, tagged `[A]`/`[O]`), routing at close, record format and lifecycle (declared in the record file) | Rule authoring, iteration-step sequencing |
+| Agent feedback and gotchas | `devlog/AGENT_FEEDBACK.md` | Entry classification (A/B/C, tagged `[A]`/`[O]`) | Rule authoring, iteration-step sequencing |
 | Discussion record types | the `work-log` convention, `.agents/skills/work-log/SKILL.md` | The four types, their statuses, their names and their closure | Iteration sequencing, roadmap entry format, ADR authoring |
 | Documentation rules | the `project-documentation` convention, `.agents/skills/project-documentation/SKILL.md` | Folder ownership, the header, the content rules, grep navigation, the per-type obligations | Workflow sequencing |
 | Document references | `communication-principle-make-your-referents-reachable`, and the project's reference convention where it states one | What to link and what to name, where a link resolves, handoff links, link form | Documentation rules |

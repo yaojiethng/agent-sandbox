@@ -17,7 +17,7 @@ Read each convention below at `.agents/skills/<name>/SKILL.md`; if one is missin
 
 ## Orient
 
-Read the roadmap. Read the Milestone Summary table, the `In progress` rows, the selected milestone's section and its open items. Read the latest handover. Read the open feedback entries.
+Read the roadmap. Read the Milestone Summary table, the `In progress` rows, the selected milestone's section and its open items. Read the latest handover.
 
 Determine the finish state. Confirm with the operator that a milestone should be opened or reshaped.
 

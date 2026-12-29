@@ -22,7 +22,7 @@ The user has asked for a **retrospective**. You are suggesting improvements to t
 - **No-ops**: look for instructions in steering files that don't modify the agent's behavior. _Use when_ the steering files are large and unwieldy.
 - **Information access**: look for opportunities to increase the agent's access to information. Teeing dev server logs, readonly access to third-party services. _Use when_ a crucial piece of information was not available to the agent.
 
-4. Present these candidates to the user, in order of severity. A candidate that is a durable change to this repository is filed in the feedback record as an `[A]` entry, or as a roadmap row when it creates work; a session-specific candidate stays in the retro.
+4. Present these candidates to the user, in order of severity. A candidate that is a durable change to this repository is filed as a roadmap row when it creates work; a session-specific candidate stays in the retro.
 
 ## Reference
 
@@ -39,6 +39,5 @@ This means that the review agent should be responsible for imposing coding stand
 You have access to several files in the repo:
 
 - `AGENTS.md` and `$AGENT_HOME/agent/AGENTS.md`: these files are pushed to the context window of any agent working in this repo. They should be used incredibly sparingly, usually only for **navigation pointers** to other files.
-- The feedback record: a retro candidate that changes the environment lands here, or in a roadmap row when it creates work.
 - `docs/`: use docs as reference files, pointed to by other files. Look for existing docs before writing new ones.
 - The convention and shipped skill roots: use skills for docs (since their description goes into the agent's context window), or for user-invoked commands. Follow the advice in the `writing-for-agents` skill.

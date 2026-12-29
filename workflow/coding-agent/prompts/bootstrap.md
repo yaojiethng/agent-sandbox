@@ -36,7 +36,6 @@ Harness records - record each as present, missing, or stale:
 - The roadmap, including the Milestone Summary table's `In progress` rows
 - The iteration protocol, the protocol the loop's runbooks obey
 - The handover chain
-- The feedback record
 - The discussion records
 
 Project conventions - evidence of life, in whatever form it exists:
@@ -75,7 +74,7 @@ Name the expected deviations; do not treat them as breakage:
 
 Answer these two first. They decide what gets created at all.
 
-1. Workflow intent: the full loop (roadmap, check-ins, one typed commit per iteration, handover chain), or a light mode (records only, no handovers, no `AGENT_FEEDBACK.md` file)?
+1. Workflow intent: the full loop (roadmap, check-ins, one typed commit per iteration, handover chain), or a light mode (records only, no handovers)?
 2. Branch line: does the current branch stay the working line, or must work land on `main` first? If the branch is far ahead of `main`, state the numbers and ask. Never guess.
 
 If the argument already names the workflow intent and the branch line, use them; ask only for what is missing.
@@ -85,7 +84,7 @@ Answer these four during this iteration.
 1. Project primer: one to three sentences on what the project does; which parts are current and which are legacy; where config lives; anything that must not be touched.
 2. Goal and definition of done: the first milestone line for `roadmap.md`.
 3. Verification contract: tests run operator-side or in the capability layer - this container may lack the runtimes. State the test command. State whether network calls are permitted; assume offline-only unless the operator says otherwise.
-4. Convention overrides: commit-type vocabulary, language, and whether feedback and gotchas entries are welcome.
+4. Convention overrides: commit-type vocabulary and language.
 
 ## Materialize
 
@@ -95,8 +94,7 @@ Only after the decisions. One iteration. In this order.
 2. Repo-root `AGENTS.md` - the project context. Contains the primer from decision 3, links to the protocol, the verification contract from decision 5, and the workflow intent from decision 1. Follow the wording rules of the `communication-principle-*` corpus and the form rules of the `project-documentation` convention.
 3. The roadmap - the Milestone Summary table's `In progress` row, the goal and definition of done from decision 4, and the first task row: the setup iteration itself, closing with handover 1.
 4. `devlog/handovers/<track>/` - the first track's folder, ready for handover 1 at this wrap-up.
-5. The feedback record - empty accumulation file, only under the full loop.
-6. The discussion records - create the folder only when the first design doc lands. Not now.
+5. The discussion records - create the folder only when the first design doc lands. Not now.
 
 The delivery commit lands on the branch from decision 2.
 

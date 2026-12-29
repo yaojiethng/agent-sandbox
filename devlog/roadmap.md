@@ -720,9 +720,7 @@ The host-side entry: the wizard and installer, the pre-snapshot check, the repos
 
 **Depends on:** M3.5.1.
 
-- [ ] **The feedback record has one stated shape and one mechanism that holds it** -- `devlog/AGENT_FEEDBACK.md` grows by append: no convention states its shape, no cap bounds it and no gate reads it, while two maintenance skills read it and every session writes it. The work-log record model and the read surface the feedback command will extend are in [`work_log_record_seam.md`](../docs/adr/work_log_record_seam.md). Parked here on operator direction 2026-10-29.
-  - [ ] **The record's shape is stated once, where its writer already looks** -- the convention entry, and every procedure that reads or writes the record hands off there. Moved from M3.3.3 on operator direction 2026-10-29.
-  - [ ] **The record's mechanism is decided** -- whether it stays a log or is generated from a store, and what bounds and reads it.
+- [x] **A feedback skill appends fixed-format entries to the feedback file** -- `devlog/AGENT_FEEDBACK.md` stays the channel; the project-owned `feedback` skill and its append script own the entry format and the write, and no other skill or prompt reads or reconciles the record. **Mechanism:** a skill, script and test. **Landed:** `.agents/skills/feedback/` with `scripts/append.sh`, `tests/test_feedback_append.sh`, and the feedback-record handoffs trimmed from the carriers.
 
 ##### M3.5.6 - The discussion record corpus
 

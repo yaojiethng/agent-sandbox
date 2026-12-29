@@ -1,11 +1,11 @@
 ---
 name: work-log
-description: "agent-sandbox's work-log convention - the handover record, the exploration record (discussions) and the feedback record. Use when a workflow procedure reads or writes one of these records."
+description: "agent-sandbox's work-log convention - the handover record and the exploration record (discussions). Use when a workflow procedure reads or writes one of these records."
 ---
 
 # work-log
 
-This project's work log holds three records.
+This project's work log holds two records.
 
 A record is not documentation and has no documentation mode. Its reader is a later session continuing the work, rather than a learner, a practitioner, an explainer or an index, so the four modes `project-documentation` states do not apply to it.
 
@@ -13,7 +13,6 @@ A record is not documentation and has no documentation mode. Its reader is a lat
 |---|---|---|
 | The handover record | `devlog/handovers/<track>/` | [`assets/handover.md`](assets/handover.md) |
 | The exploration record | `devlog/discussions/` | one of four types, below |
-| The agent-feedback and gotchas record | `devlog/AGENT_FEEDBACK.md` | stated below |
 
 A workflow procedure that reads or writes a record hands off here for its structure. This file states the rules; the template states the shape.
 
@@ -160,10 +159,6 @@ A row that closes re-points or deletes every record it names, in the same commit
 **A design concludes into an ADR.** When the design settles an implementation decision, record the decision in `docs/adr/` per the [`decision-records`](../decision-records/SKILL.md) convention and set the state to `ended`. The ADR is the authority and the durable seat; the record is the evidence, and it is deleted once its row closes.
 
 **A report has no fixed section order.** Three rules bind it: it is `open` while its run is in flight and `ended` when the run ends; it states the context, what came of it, and the artifacts it produced, each naming the artifact's source of truth; and it is deleted once its facts are in the handover or the ADR it justified.
-
-## The feedback record
-
-`devlog/AGENT_FEEDBACK.md`. It is append-only, one entry per topic. The agent records a recurrence on the existing entry, not as a new entry. Each entry carries a `state` and a `scoped` field in a fenced block, and a `mitigation` line.
 
 ## Runbooks
 

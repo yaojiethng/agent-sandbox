@@ -65,11 +65,9 @@ When the phrase fits more than one row, ask which is meant.
 
 ## Feedback and Gotchas Record
 
-- [`devlog/AGENT_FEEDBACK.md`](devlog/AGENT_FEEDBACK.md) -- the single living record of the coding agent's experience and recurring mistakes. Entries are tagged `[A]` (raised by the agent) or `[O]` (raised by the operator). Reviewed by the operator. Before writing an entry, grep the file for an existing entry on the same topic; record a recurrence on that entry (re-open it, note the prior fix in `legacy:`) instead of creating a new one. The agent surfaces open entries to the operator at the sub-milestone pre-close review gate.
+- [`devlog/AGENT_FEEDBACK.md`](devlog/AGENT_FEEDBACK.md) -- the single living record of the coding agent's experience and recurring mistakes. Entries are tagged `[A]` (raised by the agent) or `[O]` (raised by the operator). Reviewed by the operator.
 
 Bash friction is one class of that record, held in its `## Bash` section: consult it when diagnosing unexpected shell behaviour or weighing a workaround, and take the canonical rule from the [`code-review-bash/patterns/`](workflow/coding-agent/skills/code-review/runbooks/code-review-bash/patterns/) entry a finding cites by id.
-
-This file is tied into the iteration's Findings for recording and into the sub-milestone pre-close review gate for reconciliation.
 
 ## Model Recommendations
 

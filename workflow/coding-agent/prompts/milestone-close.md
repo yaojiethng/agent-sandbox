@@ -17,25 +17,13 @@ Read each convention below at `.agents/skills/<name>/SKILL.md`; if one is missin
 
 ## Orient
 
-Read the roadmap. Read the Milestone Summary table, the `In progress` rows, the named milestone's section and its open items. Read the latest handover. Read the open feedback entries.
+Read the roadmap. Read the Milestone Summary table, the `In progress` rows, the named milestone's section and its open items. Read the latest handover.
 
 The milestone name always comes from the operator. Never infer it from the branch or the last handover.
 
 ## Verify completeness
 
 Read the named milestone's section in the roadmap. Confirm every task row is `[x]`; the project's `task-list` convention, The record's shape, owns the invariant that a milestone holding an open row is never `Complete`, and this step applies it. An open row means the milestone is not ready to close: report it and stop.
-
-Confirm the operator will take the review-gate decisions before you execute the close.
-
-## Run the review gate
-
-Surface every open `[A]` (agent) and `[O]` (operator) entry and every pending sweep in the feedback record. Present one row per entry under probation for a decision:
-
-- **dismiss** -- the fix held. Delete the entry.
-- **maintain** -- the fix is not stress-tested. Extend probation.
-- **escalate** -- the problem resurfaced. Re-scope with awareness of the prior fix.
-
-Reconcile the feedback per the operator's decisions; no probation entry is yours to decide. Escalation of far-reaching correctness work defers the close until the work completes. Low-urgency escalation files as a named task at the top of the next milestone.
 
 ## Compact the task list
 

@@ -41,11 +41,10 @@ Apply the repository's read discipline: grep to locate, then read the needed sec
 - Handover chain: read the latest ten handovers. When the operator names a different window - a count ("the last three handovers") or a period ("the last seven days") - read that window instead. Read each record's `status` and the parts the `work-log` format carries.
 - Roadmap: read the Milestone Summary table's `In progress` rows, their sections and their open items. Check done items for forward-looking text left behind.
 - Recent git history (`git log --oneline -20`): what landed, and the time gap since the last iteration.
-- Open feedback entries -- states `open` and `probation`, both `[A]` (agent-raised) and `[O]` (operator-raised) tags.
 - Stale-state sweep: `git status`, `git stash list`, `git branch` -- uncommitted changes, stashes, leftover branches.
 - Discussion records whose roadmap row has closed -- each is a deletion candidate.
 
-Surface every discrepancy as a finding below the inventory table: an open roadmap item whose work already landed on disk; a done item still carrying forward-looking text; a finding marked open whose fix landed; a feedback entry describing files that no longer exist; a test suite whose last recorded run is red or stale.
+Surface every discrepancy as a finding below the inventory table: an open roadmap item whose work already landed on disk; a done item still carrying forward-looking text; a finding marked open whose fix landed; a test suite whose last recorded run is red or stale.
 
 ## Inventory
 
@@ -53,11 +52,11 @@ One row per open work item.
 
 | Item | Type | Size | Progress | Impact | Verification |
 |---|---|---|---|---|---|
-| `<work item>` -- `<roadmap entry, handover, or feedback entry that names it>` | impl | small | deferred, no pickup date | degrading | offline `make test` |
+| `<work item>` -- `<roadmap entry or handover that names it>` | impl | small | deferred, no pickup date | degrading | offline `make test` |
 
 The axes below are this prompt's to define. `/milestone-start` grades its audited pool on the same axes, and reads them here.
 
-- Item -- the work, plus the record that names it (roadmap entry, handover, feedback entry).
+- Item -- the work, plus the record that names it (roadmap entry or handover).
 - Type -- impl (build or fix code), design, chore (housekeeping), investigation, doc.
 - Size -- how much of one iteration it fills: small, medium, large.
 - Progress -- where it sits in the work sequence: closes the active sub-milestone / gates other planned tasks / urgent housekeeping (misleads or blocks others until fixed) / deferred, no pickup date.

@@ -57,7 +57,7 @@ Two rows that cannot be separated by the records alone are one row. Merge them a
 
 A parked row is not a verdict. Each one gets the single question that parks it, in the operator's terms, and the two or three options that would answer it. "Needs design" is not a question. "Which of the three sources is authoritative for the session identity, the compose project name, or the container label?" is.
 
-Where the records already answer the question, the row is not parked. A decision recorded in a handover's Decisions table, an ADR, a settled discussion, or a feedback entry counts as answered; cite the record in the sheet and judge the row on the answer.
+Where the records already answer the question, the row is not parked. A decision recorded in a handover's Decisions table, an ADR or a settled discussion counts as answered; cite the record in the sheet and judge the row on the answer.
 
 Where the row is parked on a decision the operator already made but the agent has not seen, cite the record rather than parking it. Re-reading the records is cheaper than a question.
 
