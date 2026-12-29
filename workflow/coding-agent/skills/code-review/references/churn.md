@@ -21,6 +21,6 @@ A churn count quoted without the method behind it cannot be re-derived, so a lat
 
 At each milestone start, and whenever a rewrite is proposed from a finding. The pass is a prioritisation instrument, not a gate: it runs when the tree has moved enough that the ranking would differ.
 
-## Conventions
+## Output
 
-The pass follows the conventions of the files it touches: `task-list` governs a roadmap row's shape and a report's. Nothing it derives is committed.
+Nothing the pass derives is committed.
