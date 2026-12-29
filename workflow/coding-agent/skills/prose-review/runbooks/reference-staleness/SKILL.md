@@ -64,4 +64,4 @@ One verdict per run. The family's words are `HOLD` and `APPROVE`, stated in the 
 - which folder a document belongs to, and what a document of its type owes, which the documentation convention decides
 - the wording of a sentence that is accurate but hard to read, which the prose review answers
 - code, prompts and skills, which their own runbooks answer
-- the roadmap and the handover chain, which their own procedures answer
+- the roadmap, which its own procedure answers

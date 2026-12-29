@@ -47,7 +47,7 @@ The skill owns its filenames. A caller names one root with `--root`, defaulting 
 | `later` | continues later |
 | `elsewhere` | continues elsewhere |
 
-There is no resolved state: a resolved node is pruned, because its history is the roadmap and the handover. `elsewhere` names no destination, because the roadmap owns filing.
+There is no resolved state: a resolved node is pruned, because its history is the roadmap. `elsewhere` names no destination, because the roadmap owns filing.
 
 ## The memory
 

@@ -24,7 +24,7 @@ One finding per form. Each names the file, the line and the assertion.
 - **File-exists.** The assertion is that a file, directory or string is present, with no claim about its content or behaviour.
 - **String-presence.** The assertion searches the source for a phrase rather than exercising the behaviour the phrase describes.
 - **Removed feature.** The test exercises a path the product no longer has.
-- **Pin with no record.** The assertion pins an output string or a count, and no ADR, design record or handover explains why it must not change.
+- **Pin with no record.** The assertion pins an output string or a count, and no ADR or design record explains why it must not change.
 - **Lock-step edit.** The test was edited in the same change as an output contract, with no propagation checklist, so it follows the change instead of holding it.
 - **Cannot turn red.** The assertion is true whether or not the behaviour works: an unreachable branch, a guard the fixture guarantees, an awaited call that cannot fail.
 

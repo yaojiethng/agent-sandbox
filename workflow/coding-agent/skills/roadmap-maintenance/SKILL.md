@@ -80,9 +80,7 @@ A component that should survive and is gone, or one that should be removed and i
 
 **3.5 Dangling dependencies.** Report a "Depends on" line on an active item that points at a removed or compacted item.
 
-**3.6 Landed narrative in a closed row.** Report a closed row that has not been reduced to one line of what landed plus a handover link. The implementation narrative and the counts live in the handover. A number in a closed row is true exactly once, so a suite count or version literal there goes stale at the next change.
-
-**3.7 Related rows that are one task.** Report rows that share an owner, a bar and a subject, keeping each subtask's handover link. Tell-tales: the same work described in different words, and one subject split across several rows with no owner distinguishing them.
+**3.7 Related rows that are one task.** Report rows that share an owner, a bar and a subject. Tell-tales: the same work described in different words, and one subject split across several rows with no owner distinguishing them.
 
 **3.8 A row that restates a known entry.** Report a row whose first half is already recorded elsewhere, unless it names what is new.
 
@@ -94,7 +92,7 @@ A component that should survive and is gone, or one that should be removed and i
 
 **3.12 No item is restated across the records.** For each open row and each closed row in the active milestone, search the other file for the same subject. Two rows describing one piece of work, in different words or with different boundaries, are one finding: name the duplicate and the copy that the placement default does not claim. The project's `task-list` convention, Filing rules, owns that rule. A copy of a row still open, in another record, is the case that rule does not name.
 
-**3.13 A row states no fact the tree can falsify.** Search each row for `\d+`, a `line \d+` or `row \d+` form, a version string, and a path that no longer exists; a row names no line number, no row number in another file, and no version literal. Numbers that go stale live in the record they belong to -- the handover, the report, or the file itself. A row pointing at a sibling record by position rather than by name is a finding, because the position moves with every edit above it. A row that must name a literal names the file that owns it, so a reader re-derives the value.
+**3.13 A row states no fact the tree can falsify.** Search each row for `\d+`, a `line \d+` or `row \d+` form, a version string, and a path that no longer exists; a row names no line number, no row number in another file, and no version literal. Numbers that go stale live in the record they belong to -- the report, or the file itself. A row pointing at a sibling record by position rather than by name is a finding, because the position moves with every edit above it. A row that must name a literal names the file that owns it, so a reader re-derives the value.
 
 **3.15 The changelog reads clean.** Read the changelog once and report:
 
@@ -108,7 +106,7 @@ Parts 2 and 3 read only the section this run wrote or amended; an entry closed e
 ### Step 4 - Pre-compaction readiness
 
 1. Every task in a group that is a compaction candidate is `- [x]`, not `- [ ]`.
-2. No task was marked `- [x]` before the operator verified it. Read the handover's Step 7 acceptance-criteria status.
+2. No task was marked `- [x]` before the operator verified it.
 3. The compaction proposal text is drafted and ready for operator review.
 
 A premature `- [x]` blocks the pass until the operator resolves it, and is reported as a finding the operator must resolve.
@@ -134,7 +132,6 @@ Print a one-line summary when the run ends: the findings count and the skip coun
 ## Non-goals
 
 - Does not write a record, apply a correction, or commit. The caller applies the report.
-- Does not check handovers or the handover chain. That is the `work-log` handover runbook.
 - Does not write policy. A check that no policy text covers is a gap to report, not a rule to add here.
 - Does not open, re-scope, or close an iteration.
 - Does not change a milestone's task set. Adding or removing a task is a roadmap decision, not a maintenance finding.

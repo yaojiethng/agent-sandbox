@@ -30,7 +30,7 @@ A check-in whose recommended direction is an unattended run rather than a superv
 Routing:
 
 - A specific multi-iteration plan the operator has already released has no runbook in the tree: the dispatch family that runs one is a draft. Triage produces the candidate rows either way, and the operator runs them.
-- A situational check-in that surveys the whole project and recommends a starting task is [`gm.md`](gm.md). Triage answers the narrower question of what runs unattended, and does not survey handovers, stashes, or git state.
+- A situational check-in that surveys the whole project and recommends a starting task is [`gm.md`](gm.md). Triage answers the narrower question of what runs unattended, and does not survey stashes or git state.
 - The generalized dispatcher that resolves execution order and picks a dispatch shape is the M4 `/auto` milestone.
 
 ## Step 1 - Build the candidate set
@@ -57,7 +57,7 @@ Two rows that cannot be separated by the records alone are one row. Merge them a
 
 A parked row is not a verdict. Each one gets the single question that parks it, in the operator's terms, and the two or three options that would answer it. "Needs design" is not a question. "Which of the three sources is authoritative for the session identity, the compose project name, or the container label?" is.
 
-Where the records already answer the question, the row is not parked. A decision recorded in a handover's Decisions table, an ADR or a settled discussion counts as answered; cite the record in the sheet and judge the row on the answer.
+Where the records already answer the question, the row is not parked. A decision recorded in an ADR or a settled discussion counts as answered; cite the record in the sheet and judge the row on the answer.
 
 Where the row is parked on a decision the operator already made but the agent has not seen, cite the record rather than parking it. Re-reading the records is cheaper than a question.
 
@@ -92,7 +92,7 @@ Verdict is one of four values:
 
 Order the rows: runnable first, then the parked ones grouped by question, so the operator can answer a group in one reply. Follow the table with the count of runnable rows and the number of distinct questions among the parked ones. That count is the operator's real workload and is usually the number they want.
 
-Then recommend the next row to dispatch, if the argument or the run's shape points at one, and name which rows must land first. Stop. Do not open a handover and do not dispatch.
+Then recommend the next row to dispatch, if the argument or the run's shape points at one, and name which rows must land first. Stop. Do not dispatch.
 
 ## Non-goals
 
@@ -107,4 +107,4 @@ Then recommend the next row to dispatch, if the argument or the run's shape poin
 - **Every parked row carries one question.** A parked row without a question is a refusal, and it sends the operator back to the records to find the question the agent should have found.
 - **No verdict is inferred from a row's position.** A row at the top of a milestone is not better specified than one at the bottom. Judge from the row's own text and the records it cites.
 - **A merge is stated, never silent.** When two rows merge, the table shows one row and names both source rows.
-- **Triage changes nothing.** No file is edited, no record is written, no handover is opened. The table is the entire output.
+- **Triage changes nothing.** No file is edited, no record is written. The table is the entire output.

@@ -17,7 +17,6 @@ GATES=(
   check_eval_entrypoint.sh
   check_eval_fixtures.sh
   check_eval_layout.sh
-  check_handover_format.sh
   check_instruction_surfaces.sh
   check_launch_sites.sh
   check_mutation_anchors.sh
@@ -31,7 +30,6 @@ GATES=(
   check_skill_sources.sh
   check_statechart.sh
   check_surface_table.sh
-  check_track_lifecycle.sh
   check_vocabulary.sh
 )
 

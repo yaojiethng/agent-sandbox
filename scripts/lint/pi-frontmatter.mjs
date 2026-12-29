@@ -7,7 +7,7 @@
 //
 // The package is resolved from the `pi` on PATH rather than hardcoded, so a
 // moved install fails the gate loudly instead of silently skipping it. Every
-// scanner that reads frontmatter goes through here, so a handover's block is
+// scanner that reads frontmatter goes through here, so a record's block is
 // read by the same parser a prompt's block is.
 
 import { execFileSync } from "child_process";

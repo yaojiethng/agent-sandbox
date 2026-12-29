@@ -8,7 +8,7 @@ trigger: /package-branch
 
 **Scope:** Exports the branch and prints the operator reply. It does not author the iteration records, and it does not run the host review workflow.
 
-Export the commits that differ from the branch point, so the operator can review the series and apply it to the host branch. This prompt covers both a linear history and a rewritten one: the branch point is computed the same way in each case, and the script reports the difference. Run it when the iteration rewrote history with a rebase, a fold, or an amend, as well as on an ordinary branch. This task is independent of iteration open housekeeping -- do not read the handover or roadmap first. Run the script, relay its output, then print the draft.
+Export the commits that differ from the branch point, so the operator can review the series and apply it to the host branch. This prompt covers both a linear history and a rewritten one: the branch point is computed the same way in each case, and the script reports the difference. Run it when the iteration rewrote history with a rebase, a fold, or an amend, as well as on an ordinary branch. This task is independent of iteration open housekeeping -- do not read the roadmap first. Run the script, relay its output, then print the draft.
 
 ## Purpose
 

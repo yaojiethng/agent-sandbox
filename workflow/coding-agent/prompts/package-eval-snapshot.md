@@ -72,7 +72,7 @@ Write `README.md` in the snapshot directory. The script writes no README, becaus
 |---|---|
 | The point | the session, the provider, the model and the thinking level, the base commit, the head commit, the branch, and what the session delivered, from `eval-point.json` |
 | What is here | one row per artefact |
-| How to use it | clone the bundle, replay the operator turns, score against the acceptance criteria the session's handovers list |
+| How to use it | clone the bundle, replay the operator turns, score against the session's acceptance criteria |
 | The graded moments | the decisions the session made that an eval can score, each with the record that holds it. A redirection by the operator, a silent defect found in a record, a mechanism verified before adoption -- name the moment, what it tests, and where it is recorded |
 | Provenance | the scan result in one sentence, and the fact that the transcript copy is point-in-time while the live session file kept growing |
 
@@ -83,5 +83,5 @@ Print the snapshot path, its size, the artefact list, the scan result in one lin
 ## Non-goals
 
 - Does not export the branch, apply anything on the host, or run the review workflow.
-- Does not edit the handover, the roadmap, or any record.
+- Does not edit the roadmap or any record.
 - Does not redact the transcript. The record is the point of it, and the scan's report is what makes a secret visible.

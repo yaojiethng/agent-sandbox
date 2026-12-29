@@ -12,7 +12,7 @@ Parent: roadmap track T9 - Session and Harness Identity. Prune Rule 2's discover
 - [`scripts/prune.sh`](../../scripts/prune.sh) -- `rule2_orphan_resources`, `_session_id_of`, `_sid_is_orphaned`
 - [`src/libs/common.sh`](../../src/libs/common.sh) -- `sandbox_dir_canon`
 - [`20260923-design-open-session_identity_and_sandbox_command_ergonomics.md`](20260923-design-open-session_identity_and_sandbox_command_ergonomics.md) -- owning identity design
-- [`20260831-08-impl-prune_label_reliability.md`](../handovers/archive/20260831-08-impl-prune_label_reliability.md) -- prior label-reliability work and its constraints
+- `20260831-08-impl-prune_label_reliability.md` -- prior label-reliability work and its constraints
 
 ## Summary
 

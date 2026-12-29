@@ -1,5 +1,5 @@
 ---
-description: "Land an iteration's work as one delivery commit: the three operations (commit, amend, squash), the fold by autosquash, the in-session checkpoint, and the post-commit self-check. Use at an iteration's close, after /wrapup has closed the record."
+description: "Land an iteration's work as one delivery commit: the three operations (commit, amend, squash), the fold by autosquash, the in-session checkpoint, and the post-commit self-check. Use at an iteration's close after /wrapup."
 argument-hint: "[optional: a commit range to audit]"
 ---
 
@@ -7,7 +7,7 @@ argument-hint: "[optional: a commit range to audit]"
 
 # /commit - The Delivery Commit
 
-**Scope:** landing the iteration's work as one commit. It owns the three operations, the checkpoint and the self-check. The close that prepares the record is [`/wrapup`](wrapup.md)'s, and the rules a commit satisfies are the protocol's and the [`git-discipline`](../skills/git-discipline/SKILL.md) skill's.
+**Scope:** landing the iteration's work as one commit. It owns the three operations, the checkpoint and the self-check. The close is [`/wrapup`](wrapup.md)'s, and the rules a commit satisfies are the protocol's and the [`git-discipline`](../skills/git-discipline/SKILL.md) skill's.
 
 ## The three operations
 
@@ -60,7 +60,7 @@ bash scripts/lint.sh
 
 ### B1. Stage what the close prepared
 
-[`/wrapup`](wrapup.md) has closed the handover and written the roadmap row. Confirm both are staged; the handover format gate checks the record's shape.
+[`/wrapup`](wrapup.md) has written the roadmap row. Confirm it is staged.
 
 ### B2. Land the single commit
 

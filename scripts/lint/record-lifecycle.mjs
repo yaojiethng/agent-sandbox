@@ -9,8 +9,8 @@
 //   removes.
 //
 //   A record that no open row names is a deletion the cleanup has not run. The
-//   record's task has ended, so the file is a second source beside the ADR or
-//   handover that holds its result.
+//   record's task has ended, so the file is a second source beside the ADR
+//   that holds its result.
 //
 //   An open row names no record that is not there. A row names the evidence it
 //   has, so a name that resolves to nothing is a row with no source, and the

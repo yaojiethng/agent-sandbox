@@ -1,5 +1,5 @@
 ---
-description: "Run a sidequest: operator-directed work raised while an iteration is open. Pauses the open iteration, runs the standard lifecycle at the sidequest's own grain - one handover, one scope gate, one delivery commit, one close - records the handover to resume, and returns to it. Use when work arrives that the open iteration does not own and cannot wait for the next iteration. Run /iter to open a normal iteration from the roadmap."
+description: "Run a sidequest: operator-directed work raised while an iteration is open. Pauses the open iteration, runs the standard lifecycle at the sidequest's own grain - one scope gate, one delivery commit, one close - and returns to it. Use when work arrives that the open iteration does not own and cannot wait for the next iteration. Run /iter to open a normal iteration from the roadmap."
 argument-hint: "<what the sidequest does - required>"
 ---
 
@@ -7,7 +7,7 @@ argument-hint: "<what the sidequest does - required>"
 
 # Sidequest - Operator-Directed Interruption
 
-**Scope:** an operator-directed work item raised while an iteration is open. The runbook pauses the open iteration, runs the standard lifecycle at the sidequest's own grain, and returns control to the handover the open iteration was working. It owns the interruption and the return; the lifecycle steps are [`/iter`](iter.md)'s and [`/wrapup`](wrapup.md)'s, and the invariants are [`iteration_protocol.md`](/opt/sandbox/docs/reference/iteration_protocol.md#sidequests)'s.
+**Scope:** an operator-directed work item raised while an iteration is open. The runbook pauses the open iteration and runs the standard lifecycle at the sidequest's own grain. It owns the interruption and the return; the lifecycle steps are [`/iter`](iter.md)'s and [`/wrapup`](wrapup.md)'s, and the invariants are [`iteration_protocol.md`](/opt/sandbox/docs/reference/iteration_protocol.md#sidequests)'s.
 
 ## Project conventions
 
@@ -18,29 +18,16 @@ Read each convention below at `.agents/skills/<name>/SKILL.md`; if one is missin
 ## When to use
 
 - A task inside the open iteration's scope is that iteration's work. Amend the scope; do not open a sidequest.
-- No iteration is open, or none is `Active`: the work is a normal iteration. Run `/iter`.
+- No iteration is open: the work is a normal iteration. Run `/iter`.
 - The work needs decisions before it can be shaped: run `/plan`.
 
 The operator invokes a sidequest; the agent does not open one on its own.
 
 ## Orient
 
-Read the most recent handover and the roadmap, as `/iter` Orient does.
+Read the roadmap, as `/iter` Orient does.
 
-## Identify the interrupted iteration
-
-The interrupted iteration is the handover whose status is `Active`. When more than one is `Active`, the one the operator names is the parent; when none is, stop and say so.
-
-Record the parent's handle.
-
-## Create the sidequest handover
-
-Create the handover as `/iter` Create the handover does, with Status `Active`. Set the type from the work, not from the parent.
-
-Two writes belong to this step, and both land before the scope gate:
-
-1. The sidequest handover's Scope opens with one continuation line naming the interrupted handover.
-2. The interrupted handover's Findings gains one row naming the sidequest and its reason.
+The interrupted iteration is the one open in this conversation.
 
 ## Scope gate
 
@@ -64,19 +51,16 @@ Run the consolidated close from [`/wrapup`](wrapup.md), as `/iter` Steps 8-9 do;
 
 ## Return
 
-After the close, state the handover to resume and the step it reached. `/iter` continues that handover; the sidequest does not carry the parent's remaining work.
+After the close, the sidequest does not carry the parent's remaining work.
 
 ## Non-goals
 
 - A sidequest does not change the interrupted iteration's scope.
-- A sidequest does not close the interrupted handover. The parent keeps its `Active` status; only the resumed iteration closes it.
 - A sidequest does not renumber or re-order the roadmap.
 
 ## Failure modes and invariants
 
 | Failure | Response |
 |---|---|
-| No `Active` handover | stop and say so; the work is a normal iteration, and `/iter` owns it |
-| Two `Active` handovers and the operator has not named the parent | ask which one is paused |
 | The work turns out to sit inside the parent's scope | stop at the scope gate and amend the parent's scope instead |
-| The sidequest grows past one slice | split it; each part closes on its own handover, or the excess is written back as an open roadmap row |
+| The sidequest grows past one slice | split it; each part closes on its own, or the excess is written back as an open roadmap row |

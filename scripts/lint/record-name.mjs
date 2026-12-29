@@ -3,12 +3,6 @@
 // Enforces the work-log convention's name for a record under
 // devlog/discussions/: YYYYMMDD-{type}-{status}-{description}.md.
 //
-// The failure this gate exists for: the handover name carries a per-day index
-// (YYYYMMDD-NN-<shortform>-<slug>.md) and the exploration record's name does
-// not. Copy the index into a discussion name and the date carries two sequences
-// with nothing in common, so "the day's max plus one" reads as a handover
-// number that is not one, and a reader sorting the folder cannot tell which
-// kind of record the number belongs to.
 //
 // Scope: the default scan reads the live discussions folder. `archive/` is not
 // walked, and every live record is held to the shape: no date exempts one.
@@ -31,9 +25,6 @@ const STATUSES = ["open", "ended"];
 /** The conforming name: date, type, state, description. */
 const CONFORMING = /^(\d{8})-([a-z]+)-([a-z]+)-([a-z0-9][a-z0-9._-]*)\.md$/;
 
-/** The handover name: date, per-day index, shortform, slug. */
-const HANDOVER_SHAPE = /^(\d{8})-(\d{2})-(.+)$/;
-
 function parseArgs(argv) {
   const opts = { root: REPO_ROOT, files: [] };
   for (const arg of argv) {
@@ -46,13 +37,6 @@ function parseArgs(argv) {
 /** The leading date of a record name, or null when the name carries none. */
 /** Every finding for one filename. */
 function checkName(name) {
-  const indexed = HANDOVER_SHAPE.exec(name);
-  if (indexed) {
-    return [
-      `${name}: carries the per-day index "${indexed[2]}", which belongs to the handover record. ` +
-        `An exploration record is named YYYYMMDD-{type}-{status}-{description}.md`,
-    ];
-  }
   const match = CONFORMING.exec(name);
   if (!match) {
     return [

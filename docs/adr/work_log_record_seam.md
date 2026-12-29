@@ -1,6 +1,6 @@
 # Work-log record seam
 
-**Current:** 2026-11-23
+**Current:** 2026-12-29
 
 ## Requirements
 
@@ -12,6 +12,12 @@
 | R4 | Identity is not order | A record's `YYYYMMDD-NN` is a unique identity allocated from a per-track reserved block; order is read from git. |
 | R5 | Work-log scope | The seam covers the work-log records first: handovers, then discussions and the feedback record. The task list is not in it. |
 | R6 | Residue, not a transcript copy | The record carries only what continuity cannot re-derive; recovery reads the session transcript. |
+
+## 2026-12-29 -- The handover record and its tool are retired
+
+**Decision:** the handover record, its track layout, its template and its gate are removed. The declaration keeps the discussion record and the feedback path; the work-log tool is gone.
+
+**Correction 2026-12-29:** R4 and R5's handover scope, and both entries below, describe the retired handover record; the entries stay as written.
 
 ## 2026-11-23 -- The record carries the format work-log declares, and recovery reads the transcript
 

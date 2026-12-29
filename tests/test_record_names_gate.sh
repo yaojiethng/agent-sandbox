@@ -59,8 +59,7 @@ test_index_in_a_discussion_name_flagged() {
   write_record "$root/devlog/discussions/20261105-06-report-ended-x.md"
   out="$(RECORD_NAME_SCAN_ROOT="$root" bash "$GATE" 2>&1)" || rc=$?
   assert_rc 1 "$rc" 'a per-day index in a discussion name fails'
-  assert_contains "$out" 'per-day index' 'the index slot is named'
-  assert_contains "$out" 'belongs to the handover record' 'and the record it belongs to'
+  assert_contains "$out" 'YYYYMMDD-{type}-{status}-{description}' 'the shape is named'
 }
 
 test_missing_status_flagged() {

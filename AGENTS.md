@@ -23,7 +23,7 @@ Run throwaway verification in `.scratchpad/`, the session-local scratch, never e
 
 **Git hygiene.** [`workflow/coding-agent/skills/git-discipline/SKILL.md`](workflow/coding-agent/skills/git-discipline/SKILL.md) is the git-hygiene document: the commit message, the commit types, the branch names, the fold rules, and the names of the git maintenance runbooks. It is the change-pipeline mechanism, shipped with the `coding-agent` module; it is not a project convention.
 
-**Output is complete and ready for review when:** a single branch, one commit per outcome plus corresponding handover, type prefix per the [`git-discipline`](workflow/coding-agent/skills/git-discipline/SKILL.md) skill. Intermediate `wip:` and correction commits during the iteration are free-form; `wip:` commits squash into the delivery commit of their outcome. Only a delivery commit is subject to format enforcement.
+**Output is complete and ready for review when:** a single branch, one commit per outcome, type prefix per the [`git-discipline`](workflow/coding-agent/skills/git-discipline/SKILL.md) skill. Intermediate `wip:` and correction commits during the iteration are free-form; `wip:` commits squash into the delivery commit of their outcome. Only a delivery commit is subject to format enforcement.
 
 **Makefile targets are the operator's.** `scripts/templates/Makefile.template` is the operator's curated alias table: do not add, rename or remove a target, and do not add another Makefile template, unless the operator asks. A change that needs an invocation adds a script and states the command in the document that uses it, or asks the operator for the alias.
 
@@ -89,7 +89,7 @@ Every file serves one subject in one Diataxis mode. Two documents may serve one 
 
 **Documents** -- Markdown, one file per document, correct folder and header per the `project-documentation` convention, `.agents/skills/project-documentation/SKILL.md`. Drafting rule: skeleton first for an ADR, a concept document or an architecture document -- propose the section skeleton in chat and confirm before writing prose.
 
-**Iteration scoping.** One iteration is one roadmap task, scoped as one vertical slice and landed as one commit per outcome, each with its own handover. Propose no split by default. When one slice cannot deliver the task's outcome, name the handling method you propose:
+**Iteration scoping.** One iteration is one roadmap task, scoped as one vertical slice and landed as one commit per outcome. Propose no split by default. When one slice cannot deliver the task's outcome, name the handling method you propose:
 
 - **Split.** Each part delivers an outcome of its own. Carry a work table in the scope proposal and release it at the scope gate.
 - **Consolidate.** No part delivers an outcome of its own. Such a part is work inside one iteration.
@@ -106,11 +106,7 @@ If a document's referencing link is marked `[REMOVED]`, the absence is expected 
 
 ## Iteration Lifecycle
 
-A design settles an incomplete milestone first, per the roadmap's `Depends on:` lines. The iteration -- handover first, scope confirmation, design, implementation, pre-close verification, close and seed -- is defined in [`docs/reference/iteration_protocol.md`](docs/reference/iteration_protocol.md), and the iteration rule and the work table are in the same file. The project's [`.agents/skills/work-log/SKILL.md`](.agents/skills/work-log/SKILL.md) holds the handover's shape and structure, the Roadmap as the sole task list in the project's [`.agents/skills/task-list/SKILL.md`](.agents/skills/task-list/SKILL.md) convention, the commit and delivery rules in the [`git-discipline`](workflow/coding-agent/skills/git-discipline/SKILL.md) skill, and the Markdown lint gate in [`doc-maintenance`](.agents/skills/project-documentation/runbooks/doc-maintenance/SKILL.md) `## The lint rule set`. Every gate requires explicit operator release, and the pre-close summary (per `/iter` Step 7) includes the Roadmap write-back row governed by the [iteration-policy close invariants](docs/reference/iteration_protocol.md#iteration-invariants).
-
-The operator signalling a new iteration -- by saying "new iteration", "next iteration", or by re-scoping the current work -- opens the handover (Open handover, per [`iteration_protocol.md`](docs/reference/iteration_protocol.md)) before any further output.
-
-**Handover rules.** Type the handover from the dominant activity at close, and rename it if that diverged. Give an implementation its own handover; a design handover does not cover implementation commits, per [`docs/reference/iteration_protocol.md`](docs/reference/iteration_protocol.md). Mark a roadmap task `- [x]` in the same iteration its resolving handover closes, per the project's [`.agents/skills/task-list/SKILL.md`](.agents/skills/task-list/SKILL.md) convention.
+A design settles an incomplete milestone first, per the roadmap's `Depends on:` lines. The iteration -- scope confirmation, design, implementation, pre-close verification, close and seed -- is defined in [`docs/reference/iteration_protocol.md`](docs/reference/iteration_protocol.md), and the iteration rule and the work table are in the same file. The Roadmap is the sole task list in the project's [`.agents/skills/task-list/SKILL.md`](.agents/skills/task-list/SKILL.md) convention, the commit and delivery rules are in the [`git-discipline`](workflow/coding-agent/skills/git-discipline/SKILL.md) skill, and the Markdown lint gate in [`doc-maintenance`](.agents/skills/project-documentation/runbooks/doc-maintenance/SKILL.md) `## The lint rule set`. Every gate requires explicit operator release, and the pre-close summary (per `/iter` Step 7) includes the Roadmap write-back row governed by the [iteration-policy close invariants](docs/reference/iteration_protocol.md#iteration-invariants).
 
 ### Loop prompts
 
@@ -137,7 +133,7 @@ Read these in order. Each answers a distinct question -- do not skip. Verify you
 |---|---|
 | `AGENTS.md` (this file) | How do I work here? |
 | `$AGENT_HOME/agent/AGENTS.md` | What can I do in this specific interface? |
-| `YYYYMMDD-NN-TYPE-*.md` (most recent) | What milestone am I on, what files are in scope, and where did the last iteration end? |
+| Earlier conversation history and recent git history | What milestone am I on, what files are in scope, and where did the last iteration end? |
 | [`devlog/roadmap.md`](devlog/roadmap.md) | What is the current sub-milestone and what are the pending tasks? -- after reading, state your proposed scope and wait for confirmation before producing any output |
 
 ### Milestone planning
@@ -158,5 +154,5 @@ Read these in addition to the above when opening a milestone planning iteration.
 | [`.agents/skills/instruction-authoring/SKILL.md`](.agents/skills/instruction-authoring/SKILL.md) | Writing or revising a prompt or a skill, or placing one in a root |
 | [`.agents/skills/task-list/SKILL.md`](.agents/skills/task-list/SKILL.md) | Any roadmap update |
 | [`docs/reference/iteration_protocol.md`](docs/reference/iteration_protocol.md) | Any iteration start or end, new task, story, investigation, or milestone transition |
-| [`.agents/skills/work-log/SKILL.md`](.agents/skills/work-log/SKILL.md) | Any iteration start or end, creating or updating a handover or a record in `devlog/discussions/` |
+| [`.agents/skills/work-log/SKILL.md`](.agents/skills/work-log/SKILL.md) | Any iteration start or end or a record in `devlog/discussions/` |
 | [`.agents/skills/decision-records/SKILL.md`](.agents/skills/decision-records/SKILL.md) | Creating or superseding an ADR in `docs/adr/` |

@@ -17,9 +17,11 @@ Read each convention below at `.agents/skills/<name>/SKILL.md`; if one is missin
 
 ## Orient
 
-Read the roadmap. Read the Milestone Summary table, the `In progress` rows, the named milestone's section and its open items. Read the latest handover.
+Read the roadmap. Read the Milestone Summary table, the `In progress` rows, the named milestone's section and its open items.
 
-The milestone name always comes from the operator. Never infer it from the branch or the last handover.
+Read recent git history and earlier conversation history for context.
+
+The milestone name always comes from the operator. Never infer it from the branch.
 
 ## Verify completeness
 
@@ -31,7 +33,7 @@ This prompt owns the milestone-grain compaction. Run the [`roadmap-maintenance`]
 
 Then compact, for each node whose direct children are all complete:
 
-1. **Compact the node** - replace each child's checklist with a `- [x]` outcome summary of 1-3 sentences. Keep the marker and the "Not in scope" or deferred tags; drop the design document link, the task breakdown, the file lists and the implementation notes, which the handover retains. A record the row still needs is re-pointed to an open row before this step, because a closed row owns nothing and the record-lifecycle gate fails on the link. A child that is work in its own right keeps its row beneath the parent; the test is in the project's `task-list` convention, Filing rules. An iteration of this workflow's own execution folds into the summary. Flip the node's heading status to `Complete` when one is shown.
+1. **Compact the node** - replace each child's checklist with a `- [x]` outcome summary of 1-3 sentences. Keep the marker and the "Not in scope" or deferred tags; drop the design document link, the task breakdown, the file lists and the implementation notes. A record the row still needs is re-pointed to an open row before this step, because a closed row owns nothing and the record-lifecycle gate fails on the link. A child that is work in its own right keeps its row beneath the parent; the test is in the project's `task-list` convention, Filing rules. An iteration of this workflow's own execution folds into the summary. Flip the node's heading status to `Complete` when one is shown.
 2. **Check the node's own parent** - when every sibling of this node is also compacted, compact the parent the same way, to a single `- [x]` entry.
 3. **Repeat upward** until the pass reaches a node whose siblings are not all complete, or the top-level milestone.
 4. **Continue into the top-level close** when the pass reached the top-level milestone.
@@ -68,14 +70,12 @@ Before the record edits and the close commit, present to the operator the compac
 
 Then:
 
-1. Mark every acceptance criterion accepted in the handover.
-2. Run scope reconciliation and the deferred-resolution gate at milestone grain; see [iteration_protocol.md](/opt/sandbox/docs/reference/iteration_protocol.md). The items compared are the milestone's Carried forward entries across its iterations -- not one iteration's scope.
-3. Set the handover `Status: Closed` before the commit -- the commit is the close.
-4. Land one delivery commit per the [`git-discipline`](../skills/git-discipline/SKILL.md) skill. Milestone-close bookkeeping -- compaction, changelog, and promotion -- types `plan`, per the `plan` row of the active types there.
+1. Run scope reconciliation and the deferred-resolution gate at milestone grain; see [iteration_protocol.md](/opt/sandbox/docs/reference/iteration_protocol.md). The items compared are the milestone's Carried forward entries across its iterations -- not one iteration's scope.
+2. Land one delivery commit per the [`git-discipline`](../skills/git-discipline/SKILL.md) skill. Milestone-close bookkeeping -- compaction, changelog, and promotion -- types `plan`, per the `plan` row of the active types there.
 
 After the close commit, stop: report the landed commit and the updated records; nothing substantive lands after it.
 
 ## Invariants
 
 - The roadmap is the sole task list; the project's `task-list` convention owns when it is touched.
-- A closed milestone's detail lives in the changelog and the handovers; the roadmap shows the compacted summary.
+- A closed milestone's detail lives in the changelog; the roadmap shows the compacted summary.

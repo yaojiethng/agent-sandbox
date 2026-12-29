@@ -29,8 +29,8 @@ Dense, self-carrying commits cost the writer a minute and save every later reade
 
 **self-explanatory**
 
-- **Invariant:** each commit explains itself, its subject naming the change and its body stating the reason, so no reader needs the chat, the handover or the diff.
-- **Violated when** a reader cannot tell why a commit exists without the chat, the handover or the diff.
+- **Invariant:** each commit explains itself, its subject naming the change and its body stating the reason, so no reader needs the chat or the diff.
+- **Violated when** a reader cannot tell why a commit exists without the chat or the diff.
 - **Check:** the project's commit-message check on `<message-file>`, then read the series cold.
 - **Rewrite when:** instead of a subject naming a file and a body restating the diff, name the change in the subject and the reason in the body.
 
@@ -81,7 +81,7 @@ The check runs in one of two modes: the default is the strict delivery check and
 
 A correction to the work of a closed iteration folds into that iteration's commit and never opens a new one; the record amendments ride with the fold. When the caller names no record set, the fold is the commit alone; there are no record amendments to ride with it.
 
-[`record-correction`](/opt/workflow/agent/modules/coding-agent/prompts/record-correction.md) runs the fold and carries the record arm for a closed artifact. A correction that would change the target's type, or that needs a handover the target does not have, is its own commit with its own handover.
+[`record-correction`](/opt/workflow/agent/modules/coding-agent/prompts/record-correction.md) runs the fold and carries the record arm for a closed artifact. A correction that would change the target's type is its own commit with its own iteration.
 
 ## The working tree
 

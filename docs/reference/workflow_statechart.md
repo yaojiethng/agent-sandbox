@@ -10,8 +10,6 @@ A node is a state the loop rests in. A gate is a node where the loop waits for t
 
 **A story is a path.** A behaviour this app supports is a route through these states, and writing that route down is how the behaviour is declared. `sess_oriented -> it_open -> it_scope_gate -> it_implementing -> it_acceptance_gate -> it_closed -> it_committed` is the story of one delivered iteration. A declared path resolves when every id in it is a state here and every consecutive pair is an edge, which is the cheapest test this map offers of its own completeness.
 
-The chart models one handover track. `it_open` means no `Active` handover on this track; another track may hold one while this iteration waits for a directive.
-
 **An id is the name.** A state's id is what a story cites, and it does not change when the label beside it is rewritten. Ids carry no colon, so that a path is readable in a Mermaid diagram and in a shell command alike. The labels in the diagram carry the reading; the id carries the identity.
 
 The diagram is Mermaid 12.1.0, `stateDiagram-v2`, in the conservative subset: composite states, labelled transitions, notes, and no experimental directives. A render capability is planned and the intended target is Pele, at `https://pele.run/compatibility`; that page cannot be read from this container, so the chart is written to standard 12.1.0 syntax rather than to guessed restrictions. The version is stated so that a rendering difference has a version to blame.
@@ -38,11 +36,10 @@ stateDiagram-v2
     state "Maintenance checks" as checks {
         state "chk_orientation -- the /gm survey runs" as chk_orientation
         state "chk_roadmap -- the roadmap-maintenance skill runs" as chk_roadmap
-        state "chk_record -- the work-log handover runbook runs" as chk_record
         state "chk_docs -- the documentation pass runs" as chk_docs
         state "chk_history -- the history-cleanup skill runs" as chk_history
         state "chk_corpus -- the initialize skill runs" as chk_corpus
-        state "chk_close -- both record checks rerun over the rows the close wrote" as chk_close
+        state "chk_close -- the roadmap-maintenance check reruns over the rows the close wrote" as chk_close
     }
 
     state "Milestone grain" as milestone {
@@ -59,11 +56,11 @@ stateDiagram-v2
     }
 
     state "Iteration grain" as iteration {
-        state "it_open -- no Active handover on this track, awaiting a directive" as it_open
+        state "it_open -- awaiting a directive" as it_open
         state "it_scope_gate -- scope table and acceptance criteria presented" as it_scope_gate
-        state "it_implementing -- work is landing in the tree, findings appended" as it_implementing
+        state "it_implementing -- work is landing in the tree" as it_implementing
         state "it_acceptance_gate -- the six-section summary presented, awaiting release" as it_acceptance_gate
-        state "it_closed -- the handover reads Closed, the write-back applied" as it_closed
+        state "it_closed -- the write-back applied" as it_closed
         state "it_committed -- the iteration's delivery commit landed" as it_committed
         it_open --> it_scope_gate : /iter or /sidequest opens the iteration
         it_scope_gate --> it_implementing : operator releases the scope
@@ -71,7 +68,7 @@ stateDiagram-v2
         it_implementing --> it_acceptance_gate : /iter reaches its pre-close summary
         it_acceptance_gate --> it_implementing : a defect is fixed rather than filed
         it_acceptance_gate --> chk_close : operator releases, /wrapup writes its rows
-        chk_close --> it_closed : both reports clean, the close hands off to /commit
+        chk_close --> it_closed : the report is clean, the close hands off to /commit
         it_closed --> it_committed : /commit
         it_committed --> it_open : the operator picks the next iteration
     }
@@ -94,7 +91,7 @@ stateDiagram-v2
         plan_scoping --> it_open : the operator releases the brief to a run
         plan_interview --> plan_released : operator releases the scope
         plan_released --> chk_close : /wrapup writes its rows
-    chk_close --> ms_active : both reports clean, no delivery commit
+    chk_close --> ms_active : the report is clean, no delivery commit
     }
 
     state "Recovery" as recovery {
@@ -116,21 +113,16 @@ stateDiagram-v2
     }
 
     state "Records at rest" as records {
-        state "rec_handover_active -- the iteration's record is open" as rec_handover_active
-        state "rec_handover_closed -- the iteration's record is closed" as rec_handover_closed
         state "rec_roadmap_open -- a row is open" as rec_roadmap_open
         state "rec_roadmap_closed -- a row is closed with its outcome" as rec_roadmap_closed
         state "rec_discussion_open -- an enquiry is in flight" as rec_discussion_open
         state "rec_discussion_concluded -- the enquiry concluded, its row still open" as rec_discussion_concluded
         state "rec_adr_accepted -- a decision record is current" as rec_adr_accepted
-        it_scope_gate --> rec_handover_active : the handover is opened
-        rec_handover_active --> rec_handover_closed : /commit lands the status flip
         plan_released --> rec_roadmap_open : a row is filed
         it_closed --> rec_roadmap_closed : the write-back closes the row
         plan_interview --> rec_discussion_open : a design or study opens
         it_closed --> rec_discussion_concluded : an enquiry reaches its result
         plan_released --> rec_adr_accepted : a settled decision gets an ADR
-        rec_handover_closed --> sess_oriented : the next iteration reads the prior record
         rec_roadmap_open --> it_open : the operator picks the row
         rec_roadmap_open --> plan_scoping : the milestone's rows are read
         rec_roadmap_closed --> chk_roadmap : the closed rows are the compaction's input
@@ -146,14 +138,12 @@ stateDiagram-v2
     sess_oriented --> chk_orientation : /gm surveys the project
     ms_active --> chk_roadmap : /milestone-close runs the compaction pass
     it_implementing --> chk_roadmap : /iter runs the roadmap record check
-    it_implementing --> chk_record : /iter runs the handover record check
     it_implementing --> chk_docs : /iter's information-gathering pass
     sess_initialized --> chk_corpus : /bootstrap installs the corpus
 
     chk_corpus --> sess_oriented : the corpus is installed
     chk_orientation --> sess_oriented : the inventory is presented
-    chk_roadmap --> chk_record : the two reports meet at one gate
-    chk_record --> it_acceptance_gate : the findings queue carries the report
+    chk_roadmap --> it_acceptance_gate : the report meets the gate
     chk_docs --> it_implementing : the report is applied
     chk_history --> it_committed : the series is clean
 ```
@@ -170,20 +160,19 @@ The id and region columns are generated from the chart's declarations: edit the 
 | `sess_triaged` | entry | the open rows are sorted into runnable and questioned |
 | `chk_orientation` | checks | the `/gm` survey runs |
 | `chk_roadmap` | checks | the `roadmap-maintenance` skill runs |
-| `chk_record` | checks | the `work-log` handover runbook runs |
 | `chk_docs` | checks | the documentation pass runs |
 | `chk_history` | checks | the `history-cleanup` skill runs |
 | `chk_corpus` | checks | the `initialize` skill runs |
-| `chk_close` | checks | both record checks rerun over the rows the close wrote |
+| `chk_close` | checks | the `roadmap-maintenance` check reruns over the rows the close wrote |
 | `ms_none` | milestone | no milestone is active |
 | `ms_active` | milestone | one or more milestones are active; the summary table's `In progress` rows |
 | `ms_close_gate` | milestone | compaction and changelog presented, awaiting release |
 | `ms_closed` | milestone | the close is recorded and its bookkeeping commit landed |
-| `it_open` | iteration | no `Active` handover on this track; awaiting a directive |
+| `it_open` | iteration | awaiting a directive |
 | `it_scope_gate` | iteration | scope table and acceptance criteria presented |
-| `it_implementing` | iteration | work is landing in the tree and findings are appended |
+| `it_implementing` | iteration | work is landing in the tree |
 | `it_acceptance_gate` | iteration | the six-section summary is presented, awaiting release |
-| `it_closed` | iteration | the handover reads `Closed` and the write-back is applied |
+| `it_closed` | iteration | the write-back is applied |
 | `it_committed` | iteration | the iteration's delivery commit landed |
 | `sq_running` | sidequest | the open iteration is paused for operator-directed work |
 | `sq_committed` | sidequest | the sidequest's own delivery commit landed |
@@ -194,8 +183,6 @@ The id and region columns are generated from the chart's declarations: edit the 
 | `rep_absent` | recovery | the record claims a commit the repository lacks; the evidence search decides retrieve or rebuild |
 | `cor_bad` | correction | the commit is wrong; it is amended or dropped |
 | `cor_messy` | correction | the series is noisy; history-cleanup rewrites it |
-| `rec_handover_active` | records | the iteration's record is open |
-| `rec_handover_closed` | records | the iteration's record is closed |
 | `rec_roadmap_open` | records | a row is open |
 | `rec_roadmap_closed` | records | a row is closed with its outcome |
 | `rec_discussion_open` | records | an enquiry is in flight |
@@ -263,13 +250,13 @@ Every prompt in the iteration loop is an event here, and the command table's row
 | `/milestone-start` | `ms_none` | `ms_active` | none |
 | `/plan` | `ms_active` | `plan_released` | `grill-me`, `/wrapup` |
 | `/scope` | `ms_active` | `plan_scoping` | none - suggests a run, or a saved brief in `.agents/drafts` |
-| `/iter` | `it_open` | `it_committed` | `roadmap-maintenance`, the `work-log` handover runbook, `doc-maintenance`, `/wrapup`, `/commit` |
+| `/iter` | `it_open` | `it_committed` | `roadmap-maintenance`, `doc-maintenance`, `/wrapup`, `/commit` |
 | `/sidequest` | `it_implementing` | `sq_committed` | `/iter`'s orient steps, `/commit` |
 | `/milestone-close` | `ms_active` | `ms_closed` | `roadmap-maintenance`; its own bookkeeping commit, not `/commit` |
 | `/recovery` | `it_implementing`, `it_committed` | the repaired state | none |
 | `/record-correction` | `cor_bad` | `it_closed` | the `prepare` runbook when the fold needs a port |
 | `/read-back` | `rep_partial` | `rep_partial` | none |
-| `/wrapup` | a released gate | `chk_close` | `roadmap-maintenance`, the `work-log` handover runbook, `/commit` |
+| `/wrapup` | a released gate | `chk_close` | `roadmap-maintenance`, `/commit` |
 | `/commit` | a closed iteration | `it_committed` | none |
 | `/package-eval-snapshot` | any settled state | the same state | `eval` |
 
@@ -295,7 +282,7 @@ Each row is a behaviour, written as a path. A path resolves when every id is a s
 | Recovering partial work | `it_implementing -> rep_partial -> it_committed -> it_open` |
 | Recovering a wrong commit | `it_committed -> cor_bad -> it_closed -> it_committed -> it_open` |
 | A project bootstrapped and oriented | `sess_start -> sess_initialized -> sess_oriented -> it_open` |
-| The record checks before a release | `it_implementing -> chk_roadmap -> chk_record -> it_acceptance_gate` |
+| The record check before a release | `it_implementing -> chk_roadmap -> it_acceptance_gate` |
 
 ## Checks
 
@@ -308,7 +295,7 @@ Each check is a query a reader makes on the chart and the defect the query finds
 | Unchecked record write | every edge whose effect writes a `rec_*` state is followed, on every path to a gate, by a `chk_*` state or a gate the chart marks as checked | maintenance work with no check on its path |
 | Dangling dispatch | every dispatch named in the command table resolves to a file under `prompts/`, `skills/` or the reference tree | a dispatch to something that does not exist |
 | Dead end | every state outside the records region has an outbound edge; a record state in the records region is terminal by design | a command that strands the agent |
-| Unsatisfied entry | a command's input contract holds in the state it fires from: `/commit` requires an open handover, `/milestone-close` requires an active milestone | a runbook's precondition the chart violates |
+| Unsatisfied entry | a command's input contract holds in the state it fires from: `/milestone-close` requires an active milestone | a runbook's precondition the chart violates |
 | Guard collision | no state has two outbound edges on one event whose guards can both hold | an ambiguous transition |
 | Orphan record | every `rec_*` state has an inbound write edge and an outbound read edge | a record kept and never consulted |
 | Path resolution | every path in `## Stories` resolves id by id: each id is a declared state, and each consecutive pair is an edge | a story the map does not support |

@@ -51,7 +51,7 @@ A brief is executable when it carries:
 - the material to start from, with the path or command that produced it;
 - the method, as instruments rather than intentions;
 - the check that proves the result, as the artifact a reviewer reruns;
-- the work rows, when the work is more than one iteration: one row per iteration, naming the iteration, its commit type, the owned files and its handover, in the form `task-list` states.
+- the work rows, when the work is more than one iteration: one row per iteration, naming the iteration, its commit type and the owned files, in the form `task-list` states.
 
 ## Hand off
 
@@ -61,7 +61,7 @@ Print the suggestion and stop. The brief goes one of three ways, and the operato
 - **A saved file.** The brief lands in the drafts folder for a later run.
 - **A parked prompt.** A prompt the operator has workshopped but is not ready to run lands in the drafts folder. Landing it is not a review; the `instruction-authoring` convention holds the release rule, and this prompt does not release it.
 
-`/scope` writes neither without the operator's word, and it opens no handover, no roadmap row and no commit.
+`/scope` writes neither without the operator's word, and it opens no roadmap row and no commit.
 
 ## Non-goals
 

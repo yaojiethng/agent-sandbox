@@ -1,6 +1,6 @@
 # Harness Iterative Improvement Loop
 
-**Current:** 2026-09-21
+**Current:** 2026-12-29
 
 ## Requirements
 
@@ -11,6 +11,8 @@
 | R3 | A durable fix routes to a roadmap or skill home | the agent follows the elevated rule, not the raw tracking file |
 | R4 | The operator sees the pattern and scopes elevation | the frequency signal surfaces at scoping time, not in a per-session read |
 | R5 | One record hosts all entries | class is an entry tag, not a file boundary |
+
+**Correction 2026-12-29:** the handover record is retired; R1's iteration-record finding has no handover carrier.
 
 ## 2026-09-21 -- Unified record
 

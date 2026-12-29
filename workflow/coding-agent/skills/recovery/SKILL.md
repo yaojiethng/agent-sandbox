@@ -30,7 +30,7 @@ A session that is merely open is resumed, not recovered. These are not recovery 
    - the session transcript or log
    - the host checkpoints
 4. **Decide from the evidence.** `partial` when a fragment survives; `absent` only when the search above found nothing. Within `absent`, the evidence state selects retrieval or rebuild: work in a ref, the reflog, a dangling object or a bundle is retrieved; work only in the record is rebuilt.
-5. **Restore and verify.** Apply the retrieval or the rebuild, then check it against the claim: the file set, the suite, and the commit or handover the record names. Where the record overclaimed, correct the record.
+5. **Restore and verify.** Apply the retrieval or the rebuild, then check it against the claim: the file set, the suite, and the commit the record names. Where the record overclaimed, correct the record.
 6. **Record.** In the record the caller names, state what was lost, what survived, the source that decided it, what you searched, and what the repair did. When the caller names no record set, report the class, the evidence and the repair in the response; there is no record to write.
 
 ## The classes and their runbooks

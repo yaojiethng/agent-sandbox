@@ -1,18 +1,9 @@
 {
   "recordTrees": [
-    "devlog/handovers/",
     "devlog/discussions/",
     "docs/adr/archive/"
   ],
   "kinds": {
-    "handover": {
-      "root": "devlog/handovers",
-      "idBlock": {
-        "start": 20,
-        "size": 20
-      },
-      "filename": "^\\d{8}-\\d{2}-.*\\.md$"
-    },
     "discussion": {
       "root": "devlog/discussions",
       "filename": "^\\d{8}-[a-z]+-[a-z]+-.*\\.md$"

@@ -1,5 +1,5 @@
 ---
-description: Fold a correction into a closed commit that is not HEAD, without rewriting anything else. The target commit is rewritten in place and the correction lands inside it, with its own handover where the record requires one.
+description: Fold a correction into a closed commit that is not HEAD, without rewriting anything else. The target commit is rewritten in place and the correction lands inside it.
 argument-hint: "[target commit hash or subject] [what the correction changes] [why it belongs to that commit]"
 ---
 
@@ -19,7 +19,7 @@ Two rules govern the run.
 
 First, verify the fold, never assume it. `git rebase --autosquash` reports success when it has matched nothing at all, and it matches on the target's subject line, not on the hash you named. Every failure this runbook exists to prevent came from a rebase that exited zero over a fixup still sitting at the top of the branch. Read the change out of the target commit by hand before you report.
 
-Second, a correction that changes the commit's type does not fold. If the correction would change the target's type, or would make it need a handover it does not have, it is its own commit with its own iteration and handover. Folding is for a correction that belongs to the commit it names.
+Second, a correction that changes the commit's type does not fold. If the correction would change the target's type, it is its own commit with its own iteration. Folding is for a correction that belongs to the commit it names.
 
 Report and stop when the fold needs an interactive rebase with several conflict edits. The cost has moved past an amendment, and the alternative instrument is a port, the `prepare` runbook. What may be amended after a close is in [`iteration_protocol.md`](/opt/sandbox/docs/reference/iteration_protocol.md); this runbook decides only where it lands.
 
@@ -47,7 +47,7 @@ If the commit is HEAD, stop. A HEAD commit is not closed and takes an ordinary c
 Read the commit type policy before folding anything, and answer one question: does the correction change what this commit is?
 
 - The correction restores what the commit already claimed, or fixes its content, and the type stands. Fold it.
-- The correction changes the commit's type, or adds a handover the commit's type requires and it lacks. Stop folding. The correction is its own commit with its own iteration and handover, placed after the target.
+- The correction changes the commit's type. Stop folding. The correction is its own commit with its own iteration, placed after the target.
 
 ## Create the fixup
 
@@ -105,7 +105,7 @@ git status --porcelain    # clean
 
 This section runs for the record form the caller names. When the caller names no record form, skip the form that reads it, keep the commit fold, and report the skipped arm.
 
-A closed record is edited only at the operator's direction, and every edit carries the corresponding form. The operator signals direction any way it is said: "amend the handover", "reopen the handover", "edit it", "fix the typo", or by naming the change. A correction is never applied unasked.
+A closed record is edited only at the operator's direction, and every edit carries the corresponding form. The operator signals direction any way it is said: "edit it", "fix the typo", or by naming the change. A correction is never applied unasked.
 
 Three forms qualify:
 
@@ -123,13 +123,12 @@ A record that states what is true is corrected in place. The changelog, which tr
 
 | Record | Nature | Form |
 |---|---|---|
-| Handover | states what the iteration did | rewrite the paragraph, or reopen and close it again |
 | Roadmap entry | a task in the live list | edit in place, no marker; a correction that creates work is a new open row |
 | Changelog entry | tracks closed tasks, archived | keep the entry, add the marker, add the successor entry |
 | Discussion record | states reasoning and evidence | rewrite |
 | ADR, concept, architecture, policy | states what the system does | rewrite |
 
-**Propagation.** A correction inherits the record set of the iteration it corrects: an iteration that changed code, a task description and a handover is corrected in all three, and every closed record among them takes its type's form. A correction that leaves a closed record contradicting its successor is incomplete.
+**Propagation.** A correction inherits the record set of the iteration it corrects: an iteration that changed code and a task description is corrected in both, and every closed record among them takes its type's form. A correction that leaves a closed record contradicting its successor is incomplete.
 
 **Archival is not amendment.** Moving a closed milestone's entries from the roadmap to the changelog is a length boundary, not a correction, and carries no marker.
 
@@ -139,8 +138,8 @@ A record that states what is true is corrected in place. The changelog, which tr
 
 1. Confirm the operator's direction and identify the paragraph or section.
 2. Rewrite the entire affected paragraph, or section, in place. Do not leave an inline marker such as a reference count or a `[see correction below]` label. The rewritten text reads as the record.
-3. Do not alter the `status`, the date, or any other frontmatter field in the corrected record. A reopen and re-close cycle is a procedure step, not a record edit: the record ends `Closed`, with the date and metadata it carried before.
-4. **Findings triage.** If the correction surfaces a new finding, route it before the correction is finalised: to the active handover's `## Findings`, to a new roadmap row, or to the document the finding concerns. The record states where the finding was routed.
+3. Do not alter the `status`, the date, or any other frontmatter field in the corrected record.
+4. **Findings triage.** If the correction surfaces a new finding, route it before the correction is finalised: to a new roadmap row, or to the document the finding concerns. The record states where the finding was routed.
 
 ### What this is not
 

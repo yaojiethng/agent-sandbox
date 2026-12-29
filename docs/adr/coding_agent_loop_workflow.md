@@ -17,7 +17,9 @@
 - `/milestone-close` keeps its `roadmap-maintenance` run, because its input is the whole milestone record rather than one iteration.
 - The iteration edits the roadmap rows and completes the handover before the gate. The close sets `Status: Closed`, runs the handover format gate over the record, and commits what the gate read.
 
-**Current:** 2026-10-20
+**Correction 2026-12-29:** the handover record and its format gate are retired; the gate runs `roadmap-maintenance` only.
+
+**Current:** 2026-12-29
 
 ## 2026-10-01 -- The dispatch work-loop expansions move to M3.2.3; `/auto` and `/goal` become M4
 

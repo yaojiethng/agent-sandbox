@@ -20,7 +20,7 @@ A run needs three facts no runbook can know, plus whatever the chosen runbook de
 
 | Fact | Where it comes from |
 |---|---|
-| what the artifact is for | the operator, or the objective of the handover the change serves |
+| what the artifact is for | the operator, or the objective of the change |
 | who reads it | the named consumer: a later session, the operator, a program |
 | the range | the operator's, in whatever form they state it, as `git diff <base>..<head>`; when they name none, the branch point the session started at, `.git/SESSION_STATE`'s `init_sha` |
 
@@ -28,7 +28,7 @@ A run needs three facts no runbook can know, plus whatever the chosen runbook de
 
 ## When this runs
 
-At the operator's direction, review code changes. Not prose (`prose-review`) or a check over the agent's own records (`doc-maintenance`, `roadmap-maintenance`, `handover-maintenance`). Each dispatch corresponds to only one review pass. This skill holds no round state, cap or convergence rule.
+At the operator's direction, review code changes. Not prose (`prose-review`) or a check over the agent's own records (`doc-maintenance`, `roadmap-maintenance`). Each dispatch corresponds to only one review pass. This skill holds no round state, cap or convergence rule.
 
 The churn survey reads [`references/churn.md`](references/churn.md); it dispatches no seat.
 

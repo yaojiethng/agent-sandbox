@@ -20,7 +20,6 @@ A description of undone work is a forecast, and a forecast belongs only where a 
 | a plan for a later milestone, written into a record | the task that owns it, and a pointer from the record |
 | a TODO in a reference document | a gap, or the task that owns the work |
 | "we will soon support X" in a guide | nothing, until X is built |
-| a promise in a handover about work a later milestone owns | the task, or the gap it rests on |
 
 **Why.** Two readers of one document take two different dates from it. The forecast reads as a commitment, and no task row made it, so a reader plans around work that no row owns and that nobody has scheduled.
 
@@ -34,7 +33,6 @@ Nothing reports the error. The sentence is grammatical, and it names a real mile
 | a sub-milestone section | the tasks inside it |
 | a milestone section | its own sub-milestones |
 | a milestone's acceptance criteria | the check that its close runs |
-| a handover | nothing past its own commit, so it points at the task |
 | a discussion page | its own question and its options |
 | a reference document, a changelog entry | nothing, because they describe what is built or in force |
 

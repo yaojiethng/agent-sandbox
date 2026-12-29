@@ -1,6 +1,6 @@
 # Task Type Taxonomy
 
-**Current:** 2026-09-19
+**Current:** 2026-12-29
 
 > This ADR records the design as it stands and is expected to evolve. A later
 > change supersedes the current entry by adding a dated entry, per the ADR
@@ -50,3 +50,6 @@ the `git-discipline` skill, `workflow/coding-agent/skills/git-discipline/referen
 This ADR records the principle; those tables record the current sets. The
 AGENTS.md guard carries the single chore carveout: a chore commit may land
 with no handover when the operator explicitly requires it.
+
+**Correction 2026-12-29:** the handover record and its type vocabulary are
+retired; the commit type vocabulary remains.

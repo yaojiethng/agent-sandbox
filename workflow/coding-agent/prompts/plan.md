@@ -19,22 +19,21 @@ Read each convention below at `.agents/skills/<name>/SKILL.md`; if one is missin
 
 ## Orient
 
-Read the most recent handover and the roadmap:
+Read the roadmap:
 
 ```text
-read "$(bash scripts/worklog.sh latest)"
 read devlog/roadmap.md
 ```
 
-Read the prior handover's Objective and Findings for context, and any open stories in the discussion records that concern the session goal.
+Read recent git history and earlier conversation history for context.
+
+Read any open stories in the discussion records that concern the session goal.
 
 ## Open the session
 
 Capture the goal and the problem for this session. Read the goal from the invocation argument or from the operator's direction. When no goal is stated, state it and confirm it with the operator. Capture the problem statement from the invocation argument or from the operator as well. Keep every planned item inside the goal.
 
-Open a plan-session handover, mirroring `/iter` Step 1. Record the goal and the problem in the handover. Assign the handover to the session's milestone. When no major milestone is open, stop and ask the operator.
-
-**Skip condition.** If the work is already well-scoped and needs no planning, record that decision in the handover, say so, and end the session.
+**Skip condition.** If the work is already well-scoped and needs no planning, say so and end the session.
 
 ## Gather context
 
@@ -42,7 +41,6 @@ Read the documents the plan needs before interviewing:
 
 - Documents in `docs/` and `devlog/` related to the session goal.
 - a discussion record on the same subject.
-- Past handovers touching the same problem.
 - Associated `roadmap.md` tasks.
 
 ## Align scope
@@ -55,7 +53,7 @@ Pass the session context -- the recorded goal and problem, the gathered context,
 
 ## Decide the outcome
 
-Route the interview result to a write-back target. Choose one: a written report in the discussion records, a design document, a roadmap entry, the handover, or the session's persisted record. Match the target to the decision's scope. Confirm the choice with the operator before writing.
+Route the interview result to a write-back target. Choose one: a written report in the discussion records, a design document, a roadmap entry, or the session's persisted record. Match the target to the decision's scope. Confirm the choice with the operator before writing.
 
 ## Write back
 
@@ -65,4 +63,4 @@ Stop and wait: a plan is complete when the operator confirms the written plan.
 
 ## Close
 
-After the operator confirms the written plan, run the consolidated close from [`/wrapup`](wrapup.md). `/wrapup` owns the close steps -- roadmap write-back, settling the ADR entries and retiring the discussion records whose work landed, closing the handover, and seeding what's next -- applied to a planning session, whose write-back produces roadmap rows, decisions, and ADRs rather than a delivery commit. Land the plan as a single commit through [`/commit`](commit.md) per the [`git-discipline`](../skills/git-discipline/SKILL.md) skill.
+After the operator confirms the written plan, run the consolidated close from [`/wrapup`](wrapup.md). `/wrapup` owns the close steps -- roadmap write-back, settling the ADR entries and retiring the discussion records whose work landed, and seeding what's next -- applied to a planning session, whose write-back produces roadmap rows, decisions, and ADRs rather than a delivery commit. Land the plan as a single commit through [`/commit`](commit.md) per the [`git-discipline`](../skills/git-discipline/SKILL.md) skill.

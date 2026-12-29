@@ -12,7 +12,7 @@ type/milestone_description
 | `milestone` | the milestone or sub-milestone ID with dots replaced by underscores |
 | `description` | lowercase, hyphen-separated, and never an underscore: that character is the milestone separator |
 
-Examples: `feat/m2_1-snapshot-pipeline`, `fix/m2_1-diff-baseline-sha`, `docs/m2_1-two-layer-model`, `workflow/m2_1-handover-policy-restructure`.
+Examples: `feat/m2_1-snapshot-pipeline`, `fix/m2_1-diff-baseline-sha`, `docs/m2_1-two-layer-model`.
 
 A change not tied to a milestone omits the milestone, as in `workflow/git-policy` or `chore/readme-typos`.
 
@@ -42,7 +42,7 @@ The track's lifetime is the node's lifetime. It carries the type prefix of the w
 
 ## The trunk is a role
 
-At every node the parent branch is the trunk for its children. The trunk accepts or refuses; it never authors and never resolves a conflict. The child owns its rebase and its own merge-back. The merge-back includes the branch's records: it writes its own handover and roadmap row, and resolves their conflicts at prepare. The trunk never writes them.
+At every node the parent branch is the trunk for its children. The trunk accepts or refuses; it never authors and never resolves a conflict. The child owns its rebase and its own merge-back. The merge-back includes the branch's records: it writes its own roadmap row, and resolves their conflicts at prepare. The trunk never writes them.
 
 `main` carries the host branch-protection rules in `docs/development/standard_operating_procedures.md#5-human--operational-protocols`. Every track carries the accept rule: it only fast-forwards.
 
@@ -60,4 +60,4 @@ A branch's life from its fork to its deletion is the change pipeline's [`## The 
 
 Tags mark milestone boundaries on `main`, placed on the merge commit that completes the milestone. The format is a lower-case `m`, the milestone number, and the dot-separated sub-milestone: `m1`, `m1.5`, `m2.1`. There is no `v` prefix, because these are milestone markers rather than version releases.
 
-Tagging becomes worth doing when one of these applies: CI/CD triggers off milestone tags, a run is reproduced against a milestone state, two milestones are diffed, or the repository is shared with contributors who need stable reference points. Until then it is optional, because the changelog and the handover chain carry the same history in prose.
+Tagging becomes worth doing when one of these applies: CI/CD triggers off milestone tags, a run is reproduced against a milestone state, two milestones are diffed, or the repository is shared with contributors who need stable reference points. Until then it is optional, because the changelog carries the same history in prose.

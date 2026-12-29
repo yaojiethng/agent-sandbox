@@ -22,13 +22,13 @@ A check-in surveys project state and hands the operator an inventory of open wor
 Run this when the operator wants to know what is open and where to start. Four cases it is not for, and what replaces it:
 
 - **One task, already chosen.** Open the iteration with `/iter`. A check-in named the task in an earlier turn.
-- **A record audit on its own.** Run [`roadmap-maintenance`](/opt/workflow/agent/modules/coding-agent/skills/roadmap-maintenance/SKILL.md) or the `work-log` handover runbook directly. This prompt runs neither.
+- **A record audit on its own.** Run [`roadmap-maintenance`](/opt/workflow/agent/modules/coding-agent/skills/roadmap-maintenance/SKILL.md) directly.
 - **Which work runs without the operator.** [`/backlog-triage`](/opt/workflow/agent/modules/coding-agent/prompts/backlog-triage.md) answers that narrower question. This prompt reports what is open, not what is dispatchable.
 - **A milestone boundary.** `/milestone-start` and `/milestone-close` own those.
 
 ## Scope
 
-The check-in's only write is an inert fix: a stale path, a broken link, an index entry, a formatting artefact. It applies those in one commit, typed off the diff per `git-discipline`, and opens no handover. Every other change waits for the operator to pick the next task.
+The check-in's only write is an inert fix: a stale path, a broken link, an index entry, a formatting artefact. It applies those in one commit, typed off the diff per `git-discipline`. Every other change waits for the operator to pick the next task.
 
 ## Arguments
 
@@ -38,9 +38,8 @@ The invocation argument is the intent: any argument filters the inventory.
 
 Apply the repository's read discipline: grep to locate, then read the needed sections. Do not open files wholesale beyond what the survey needs.
 
-- Handover chain: read the latest ten handovers. When the operator names a different window - a count ("the last three handovers") or a period ("the last seven days") - read that window instead. Read each record's `status` and the parts the `work-log` format carries.
 - Roadmap: read the Milestone Summary table's `In progress` rows, their sections and their open items. Check done items for forward-looking text left behind.
-- Recent git history (`git log --oneline -20`): what landed, and the time gap since the last iteration.
+- Recent git history (`git log --oneline -20`) and earlier conversation history: what landed, and the time gap since the last iteration.
 - Stale-state sweep: `git status`, `git stash list`, `git branch` -- uncommitted changes, stashes, leftover branches.
 - Discussion records whose roadmap row has closed -- each is a deletion candidate.
 
@@ -52,11 +51,11 @@ One row per open work item.
 
 | Item | Type | Size | Progress | Impact | Verification |
 |---|---|---|---|---|---|
-| `<work item>` -- `<roadmap entry or handover that names it>` | impl | small | deferred, no pickup date | degrading | offline `make test` |
+| `<work item>` -- `<roadmap entry that names it>` | impl | small | deferred, no pickup date | degrading | offline `make test` |
 
 The axes below are this prompt's to define. `/milestone-start` grades its audited pool on the same axes, and reads them here.
 
-- Item -- the work, plus the record that names it (roadmap entry or handover).
+- Item -- the work, plus the record that names it (roadmap entry).
 - Type -- impl (build or fix code), design, chore (housekeeping), investigation, doc.
 - Size -- how much of one iteration it fills: small, medium, large.
 - Progress -- where it sits in the work sequence: closes the active sub-milestone / gates other planned tasks / urgent housekeeping (misleads or blocks others until fixed) / deferred, no pickup date.
@@ -96,7 +95,6 @@ Then ask which direction to take. Stop there; no work begins before the operator
 ## Non-goals
 
 - Does not open, re-scope or close an iteration.
-- Does not open a handover.
 
 ## Failure modes
 

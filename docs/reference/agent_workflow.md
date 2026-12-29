@@ -44,7 +44,7 @@ Provider-layer content is narrow and environment-specific. It does not carry pro
 
 Each project commits an `AGENTS.md` at its repository root. This file is discovered by the agent through working-directory lookup at iteration start. It carries everything project-specific: iteration workflow, navigation instructions (what to read and in what order), durable operational decisions, and collaboration principles scoped to this project.
 
-Project-layer content is stable across iterations. It is not per-iteration state -- that is carried by the handover. It is not a rule set -- that is carried by the convention corpus under `.agents/skills/`. It is the orienting layer between the two.
+Project-layer content is stable across iterations. It is not a rule set -- that is carried by the convention corpus under `.agents/skills/`. It is the orienting layer between the two.
 
 ### Model recommendations
 
@@ -121,7 +121,7 @@ Its definitions are `docs/reference/terminology.md` `## modality`, the scale is 
 
 ### Persistent devlog records (interim)
 
-`devlog/AGENT_FEEDBACK.md` records the agent's feedback and gotchas -- a non-authoritative living record, distinct from policy documents (authoritative) and from ephemeral per-iteration handovers. Entries are tagged `[A]` (raised by the agent) or `[O]` (raised by the operator). The record is **interim** rather than a durable fixture: a long record signals that a durable fix is due, not an index, and the trim it belongs to is held by the `devlog/roadmap.md#t5---archival` task.
+`devlog/AGENT_FEEDBACK.md` records the agent's feedback and gotchas -- a non-authoritative living record, distinct from policy documents (authoritative). Entries are tagged `[A]` (raised by the agent) or `[O]` (raised by the operator). The record is **interim** rather than a durable fixture: a long record signals that a durable fix is due, not an index, and the trim it belongs to is held by the `devlog/roadmap.md#t5---archival` task.
 
 ## Policy Map
 
@@ -129,9 +129,8 @@ Maps each area of the workflow to the document that specifies it, what that docu
 
 | Workflow area | Document | Owns | Does not own |
 |---|---|---|---|
-| Iteration sequencing and loop structure | [`iteration_protocol.md`](../reference/iteration_protocol.md) | Step order, gate definitions, tag semantics, information gathering pass rules | Handover population rules, roadmap update mechanics |
-| Handover lifecycle | the project's `.agents/skills/work-log/SKILL.md` convention | Handover format, naming, population rules at each step, scope confirmation rules, pre-close verification | Step sequencing, roadmap update rules |
-| Roadmap maintenance | the `roadmap-maintenance` skill and the project's `task-list` convention | Roadmap update sequence, task compaction, roadmap maintenance, top-level milestone close, changelog format, milestone promotion | Handover format, iteration step definitions |
+| Iteration sequencing and loop structure | [`iteration_protocol.md`](../reference/iteration_protocol.md) | Step order, gate definitions, tag semantics, information gathering pass rules | Roadmap update mechanics |
+| Roadmap maintenance | the `roadmap-maintenance` skill and the project's `task-list` convention | Roadmap update sequence, task compaction, roadmap maintenance, top-level milestone close, changelog format, milestone promotion | Iteration step definitions |
 | Milestone planning | the project's `task-list` convention and the `/milestone-start` and `/plan` prompts | Milestone states, the record shape, scoping criteria, and the close rules | Iteration execution |
 | Agent feedback and gotchas | `devlog/AGENT_FEEDBACK.md` | Entry classification (A/B/C, tagged `[A]`/`[O]`) | Rule authoring, iteration-step sequencing |
 | Discussion record types | the `work-log` convention, `.agents/skills/work-log/SKILL.md` | The four types, their statuses, their names and their closure | Iteration sequencing, roadmap entry format, ADR authoring |
@@ -144,8 +143,6 @@ Maps each area of the workflow to the document that specifies it, what that docu
 Every cell names its document in the form its reader can open. A document under `docs/reference/` ships beside this one, so its cell is a link. A cell naming a project-only root -- `.agents/skills/`, `devlog/`, `docs/development/` -- names it in a code span, because this document ships into the image at `/opt/sandbox/docs/reference/` and those roots do not travel with it; the rule is the project's linking convention under `.agents/skills/`, and [`documentation_taxonomy.md`](documentation_taxonomy.md) `## Reach` states which roots ship. A cell naming a skill or a prompt names it in a code span for the same reason: it is read at its own image path, not from this document's.
 
 ### Boundary notes
-
-**iteration_protocol.md and the record's shape** are the most adjacent pair. iteration protocol owns the step sequence and gate definitions -- when steps run and what makes them complete. The project's `work-log` convention owns the handover's shape, and together they own what happens within each step from the handover's perspective: what to populate, what format to use, what constitutes a valid handover at each stage. An agent executing a step reads iteration protocol to know the step exists and what its exit condition is; it reads the convention to know how to produce a conforming handover for that step.
 
 **The roadmap's rules and the iteration protocol** share the iteration boundary. The transition procedures -- compaction, the top-level close and the promotion invariant -- live in the `roadmap-maintenance` skill. The record's shape, its states, its numbering, its filing rules and its changelog form live in the project's `task-list` convention. The close invariants live in `iteration_protocol.md`. An agent updating the roadmap reads the convention and the maintenance skill; an agent opening an iteration reads `iteration_protocol.md`, which directs it to both at the moments a roadmap update is required.
 

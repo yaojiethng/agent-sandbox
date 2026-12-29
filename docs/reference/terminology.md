@@ -8,9 +8,9 @@ reader: [agent, operator]
 
 ## Usage
 
-These are reserved technical terms: use them with exactly the meanings defined below, and do not use either as a bare noun or loose synonym in prose or code. Historical records and past handovers are not retro-renamed. Deprecated tokens are noted in the relevant term's entry.
+These are reserved technical terms: use them with exactly the meanings defined below, and do not use either as a bare noun or loose synonym in prose or code. Historical records are not retro-renamed. Deprecated tokens are noted in the relevant term's entry.
 
-The bare noun is never left unqualified. A size of text is a [language unit](#language-unit): give the full term at its first mention in a document and `unit` after it. Every other sense carries its own qualifier, a `work unit`, a `test unit`, a `unit of a pass`, a `unit of measure`, and `unit test`, `unit suite` and `test unit` are compounds that stand as they are. It is not a synonym for a record entity: where the sentence means the [iteration](#iteration), the delivery commit, the branch, the handover, the roadmap row or the numbered item, name that. `harness unit` and `operator unit` are the session and the iteration.
+The bare noun is never left unqualified. A size of text is a [language unit](#language-unit): give the full term at its first mention in a document and `unit` after it. Every other sense carries its own qualifier, a `work unit`, a `test unit`, a `unit of a pass`, a `unit of measure`, and `unit test`, `unit suite` and `test unit` are compounds that stand as they are. It is not a synonym for a record entity: where the sentence means the [iteration](#iteration), the delivery commit, the branch, the roadmap row or the numbered item, name that. `harness unit` and `operator unit` are the session and the iteration.
 
 Two compounds are reserved, and only these two: `capability layer` and `reasoning layer`. The word `layer` alone is ordinary, so qualify it by what stacks; the execution extent and the environment ownership of a session are the [sub-domain](#sub-domain) and the [plane](#plane), not a stack position. `scripts/check_vocabulary.sh` fails the qualifiers that stand for those harness concepts.
 
@@ -148,11 +148,7 @@ Session-scoped resources: the container lifecycle, the compose project, the name
 
 ## iteration
 
-One work cycle that produces a handover and a commit. The operator unit of governance. Targets one sub-milestone step; recorded in `devlog/handovers/<track>/`.
-
-### Identity
-
-- Handover `YYYYMMDD-NN`; governed by `iteration_protocol.md`
+One work cycle that produces a commit. The operator unit of governance. Targets one sub-milestone step.
 
 ### Scope
 

@@ -1,6 +1,6 @@
 # Coding-Agent Project Bindings
 
-**Current:** 2026-11-16
+**Current:** 2026-12-29
 
 ## Requirements
 
@@ -23,6 +23,8 @@
 **Evidence:** `audit.sh` hardcoded the record paths in `record_paths_regex`; `recovery` read the handover and roadmap in step 1 and wrote the handover in step 6; `record-correction` assumed all three record conventions. Each is a record arm beside a content path that already ran.
 
 **Edge cases / drivers:** the audit defaults are unchanged; the runbook passes `--records=` and `--record-paths=` when the conventions are absent. A project with `task-list` but no `work-log` keeps the roadmap and changelog exclusions and skips check 1. A project with `work-log` but no `task-list` keeps the feedback and discussion exclusions and drops the roadmap and changelog paths. A project with neither passes `--records=` and `--record-paths=`.
+
+**Correction 2026-12-29:** the handover record is retired; no record arm covers a handover.
 
 ## 2026-11-16 -- Git discipline is workflow mechanism
 
@@ -132,6 +134,8 @@ The direction of travel is down the chain. **Coexistence is required:** a stage 
 
 **Edge cases / drivers:** The convention list is the set of subjects that carry a maintenance surface: `task-list`, `work-log` (handovers and discussions), `decision-records`, `project-documentation`, `git-discipline`, `testing` and `evals`, of which `evals` is optional. `iteration_protocol` is the protocol, not a convention. A convention may cover more than one structure, and `work-log` carries two. The corpus lives in the `initialize` skill's `assets/` and ships with the skills cell, so no new layout surface is needed. The writing standard that governs all communicated text - chat, code comments, records and documents alike - is the `communication` standard, not a convention: it has no structure and no provision, and it lives in the project's always-loaded steering. Moving the conventions out of the shipped maintenance skills is deferred to the policy-form retirement.
 
+**Correction 2026-12-29:** the handover record is retired; `work-log` carries the exploration record only.
+
 ## 2026-10-14 -- The handoff names a convention and its path
 
 **Decision:** A workflow step that needs a project convention names the convention and the path `initialize` installs, `.agents/skills/<convention>/SKILL.md`, and reads that file for the project's structure. When the file is absent or holds the seeded stub, the step states that and hands control to the agent; the workflow prescribes neither a stop nor a continuation, because at that point control has already passed to the agent, which reasons over the failure with the steering it has loaded. The workflow keeps the procedure; the project's convention-skill holds the structure.
@@ -186,3 +190,5 @@ The record's shape is its template, `.agents/skills/work-log/assets/handover.md`
 - **The gate reads the project's format.** Rejected: the gate is the project's own artifact, so it enforces the project's structure, and the workflow owns no format for it to read.
 
 **Edge cases / drivers:** The handover check held project structure - the storage path, the section set, a date window, a gate path and two policy references - which the `Retire handover_policy` slice extracted to `work-log`; the runbook now names a section by role. The shipped procedures still use the project's word "handover" for the iteration record, 251 times across 20 files. The follow-up is recorded as its own roadmap row.
+
+**Correction 2026-12-29:** the handover record, its template and its protocol/convention split are retired.

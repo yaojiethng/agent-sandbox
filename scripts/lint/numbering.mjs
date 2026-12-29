@@ -86,8 +86,8 @@ for (const [f, list] of sections) {
   }
 }
 
-// qualified references: a handover id, a milestone id, or a backticked path,
-// then a slash, then a unit number
+// qualified references: a dated id or a backticked path, then a slash, then a
+// unit number
 const docRef = /(?:\b(\d{8}-\d{2})|`([^`]+\.md)`)\s*\/\s*([FQDR])(\d{1,3})\b/g;
 const byBase = new Map();
 for (const f of files) {

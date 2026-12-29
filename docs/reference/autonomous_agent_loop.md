@@ -22,10 +22,10 @@ Each workflow enforces one group of the loop's transitions. The set -- the comma
 
 ## Skills
 
-A workflow dispatches a narrow, repeatable job to a skill rather than inlining its procedure. The record-check skills [`roadmap-maintenance`](/opt/workflow/agent/modules/coding-agent/skills/roadmap-maintenance/SKILL.md) and the `work-log` handover runbook own the record checks and report the violations they find; they write nothing, and the workflow that dispatches one applies the report. A skill owns its procedure; the workflow owns the transition that invokes it.
+A workflow dispatches a narrow, repeatable job to a skill rather than inlining its procedure. The record-check skill [`roadmap-maintenance`](/opt/workflow/agent/modules/coding-agent/skills/roadmap-maintenance/SKILL.md) owns the record checks and reports the violations it finds; it writes nothing, and the workflow that dispatches it applies the report. A skill owns its procedure; the workflow owns the transition that invokes it.
 
 Which command invokes which skill is not stated here. [`workflow_statechart.md`](workflow_statechart.md) declares the maintenance set and draws the edge from each dispatching command, and its `## Checks` section names the query that finds a check no command reaches.
 
 ## Responsibilities
 
-A workflow owns its steps and the transitions it drives. Policy owns the invariants those transitions must not break. A gate is a stop-and-wait check that output conforms to the expected state. A finding is a record with a destination from the moment it is written. The handover's Findings section is the one surface it lives on. Details are in the ADR and in the workflow prompts under `workflow/coding-agent/prompts/`.
+A workflow owns its steps and the transitions it drives. Policy owns the invariants those transitions must not break. A gate is a stop-and-wait check that output conforms to the expected state. A finding is a record with a destination from the moment it is written. Details are in the ADR and in the workflow prompts under `workflow/coding-agent/prompts/`.

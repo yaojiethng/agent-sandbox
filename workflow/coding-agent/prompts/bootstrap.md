@@ -35,7 +35,6 @@ Harness records - record each as present, missing, or stale:
 - Repo-root `AGENTS.md`, the project context
 - The roadmap, including the Milestone Summary table's `In progress` rows
 - The iteration protocol, the protocol the loop's runbooks obey
-- The handover chain
 - The discussion records
 
 Project conventions - evidence of life, in whatever form it exists:
@@ -74,7 +73,7 @@ Name the expected deviations; do not treat them as breakage:
 
 Answer these two first. They decide what gets created at all.
 
-1. Workflow intent: the full loop (roadmap, check-ins, one typed commit per iteration, handover chain), or a light mode (records only, no handovers)?
+1. Workflow intent: the full loop (roadmap, check-ins, one typed commit per iteration), or a light mode (records only)?
 2. Branch line: does the current branch stay the working line, or must work land on `main` first? If the branch is far ahead of `main`, state the numbers and ask. Never guess.
 
 If the argument already names the workflow intent and the branch line, use them; ask only for what is missing.
@@ -92,9 +91,8 @@ Only after the decisions. One iteration. In this order.
 
 1. The reference folder - copy the iteration protocol verbatim from `/opt/sandbox/docs/reference/`. The repository owns its copy; the protocol is generic by design. These files are the link targets and wording authority for what follows.
 2. Repo-root `AGENTS.md` - the project context. Contains the primer from decision 3, links to the protocol, the verification contract from decision 5, and the workflow intent from decision 1. Follow the wording rules of the `communication-principle-*` corpus and the form rules of the `project-documentation` convention.
-3. The roadmap - the Milestone Summary table's `In progress` row, the goal and definition of done from decision 4, and the first task row: the setup iteration itself, closing with handover 1.
-4. `devlog/handovers/<track>/` - the first track's folder, ready for handover 1 at this wrap-up.
-5. The discussion records - create the folder only when the first design doc lands. Not now.
+3. The roadmap - the Milestone Summary table's `In progress` row, the goal and definition of done from decision 4, and the first task row: the setup iteration itself.
+4. The discussion records - create the folder only when the first design doc lands. Not now.
 
 The delivery commit lands on the branch from decision 2.
 
@@ -107,4 +105,4 @@ The delivery commit lands on the branch from decision 2.
 
 ## Close
 
-Present a short summary: the state class, the files created, the two decisions as recorded, and the verification contract in force. The first wrap-up produces handover 1 and the loop starts. Under light mode, name what is intentionally absent.
+Present a short summary: the state class, the files created, the two decisions as recorded, and the verification contract in force. Under light mode, name what is intentionally absent.

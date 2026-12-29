@@ -21,7 +21,7 @@ A statement is vacuous when no observation separates its holding from its not ho
 
 | Vacuous | Informative twin |
 |---|---|
-| This step is not optional and not a formality. | Run this step every time; skipping it fails the handover gate. |
+| This step is not optional and not a formality. | Run this step every time; skipping it fails the gate. |
 | Document repository suitability is a remaining unknown. | The document repository has not been tested above 500 files; that test is W1. |
 | The system handles errors gracefully. | A failed fetch retries three times, then reports the status code. |
 

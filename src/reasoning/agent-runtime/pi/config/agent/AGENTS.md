@@ -87,7 +87,7 @@ Rules:
 
 Goal: Enable "scanning ten lines at a glance". The structure itself should allow the reader to decide how deep to go.
 
-**Every output gets one read-back.** After drafting, read the text once against `writing-for-agents` and cut what it catches; a reply, a handover and a document all take it.
+**Every output gets one read-back.** After drafting, read the text once against `writing-for-agents` and cut what it catches; a reply and a document all take it.
 
 **Audit findings** -- Identify the document or code, state the rule violated, propose the correction.
 

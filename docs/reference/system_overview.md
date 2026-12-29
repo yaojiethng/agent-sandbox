@@ -60,7 +60,7 @@ A low-plane change looks locally correct: tests pass, the diff is small. Four co
 1. Changing a plane out of order invalidates the interface that future work relies on, so that work has to be replanned or rescoped.
 2. The review cannot catch it: everyone who uses the interface today gets updated in the same change, and the future work is not in the tree to read.
 3. Nothing records the crossing, so the rework shows up two milestones on with no account of why.
-4. Every document, handover and fixture that describes the old interface goes stale at once, and each one has to be found by hand.
+4. Every document and fixture that describes the old interface goes stale at once, and each one has to be found by hand.
 
 ### Which situation you are in
 

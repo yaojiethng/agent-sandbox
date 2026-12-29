@@ -100,7 +100,7 @@ A module may declare the project conventions it needs. A **convention** is a str
 
 The workflow ships a **default convention-skill corpus**; the `initialize` skill states what it holds, what a stub is and how it is installed. A shipped skill is a stub and not a default convention, so it is a failure mode for the agent to reason over. A stated convention is the project's own, so the corpus does not carry one: this repository's `instruction-authoring` bar is stated here and is not seeded, and a project that wants one writes it.
 
-A workflow step hands off to a convention-skill. When the skill is absent the handoff fails and the agent recovers; the workflow imposes nothing and runs no gate over a project, whose hooks it does not control. The corpus lives under a skill's `assets/` directory, so it ships with the `skills/` payload folder and no new surface is declared. A convention may cover more than one structure; `work-log` carries the handover record and the exploration record.
+A workflow step hands off to a convention-skill. When the skill is absent the handoff fails and the agent recovers; the workflow imposes nothing and runs no gate over a project, whose hooks it does not control. The corpus lives under a skill's `assets/` directory, so it ships with the `skills/` payload folder and no new surface is declared. A convention may cover more than one structure; `work-log` carries the exploration record.
 
 ## The layers
 
@@ -114,7 +114,7 @@ The two tables split the `session` rows between them, and every row belongs to e
 
 A rule about where sections belong is maintenance material and lives here, not in either layer. The reader of a layer is an agent doing the work, and the dividing test is whether the working agent can act on the sentence now, which a pointer passes and a filing rule fails. The rule's two reach points are a layer's pointer in `## Scope` and the check's failure message.
 
-**Editing a layer.** A section added, renamed or moved takes its subject-table row in the same change, and the ruling is recorded on the iteration's handover. The provider layer's repo source is its only source: the `provision` row in `src/build/container-interface.json` names it, and the entrypoint copies it into `$AGENT_HOME/agent/` at every start, so no maintainer copies it by hand. Both layers pass the same gates as the rest of the tree.
+**Editing a layer.** A section added, renamed or moved takes its subject-table row in the same change, and the ruling is recorded. The provider layer's repo source is its only source: the `provision` row in `src/build/container-interface.json` names it, and the entrypoint copies it into `$AGENT_HOME/agent/` at every start, so no maintainer copies it by hand. Both layers pass the same gates as the rest of the tree.
 
 **Standing in for the general provider layer.** A sentence true of every provider -- the sandbox boundary, no push, no secrets, the tool set -- has no provider-neutral always-loaded carrier: `src/reasoning/agent/` holds prompts and skills, and each provider seeds its own config home from its own template. Until that carrier exists, the pi provider layer stands in for the general provider layer, and such a sentence is filed there. Building the carrier is a filed roadmap row.
 
@@ -150,7 +150,7 @@ A rule about where sections belong is maintenance material and lives here, not i
 
 The table is the judgement; it proves nothing about whether a ruling was right, which is what the ruling classes are for.
 
-**Ruling classes.** A ruling is one of five, and the five are stated by the review procedure that produces them, [`instruction-cleanup`](../../workflow/coding-agent/skills/prose-review/runbooks/instruction-cleanup/SKILL.md) `## Returns`. A ruling is recorded on the iteration's handover.
+**Ruling classes.** A ruling is one of five, and the five are stated by the review procedure that produces them, [`instruction-cleanup`](../../workflow/coding-agent/skills/prose-review/runbooks/instruction-cleanup/SKILL.md) `## Returns`.
 
 ## Reading the surface from the tree
 
