@@ -302,3 +302,13 @@ Progressive enforcement maturity for the documentation and architecture governan
 **Reopens when:** the delivery-commit rules or the change model need a size test, and the operator wants a suggestion rather than a gate.
 
 **Objective:** the project states a size suggestion for a unit of work as advice a reviewer and an agent may apply, never a gate. A mass rename, a regenerated artifact or a lockfile exceeds any line count while remaining one unit, so a threshold that failed a commit would refuse the changes most obviously single. The method is the implementer's; the requirement is that the suggestion carries the two sources and the exception it cannot judge.
+
+### Rewrite the coding-agent skills to reduce cross-skill coupling (permanently deferred)
+
+**Status:** Permanently deferred (2026-12-29). The earlier convention-pointer row is rejected as written: a central pointer in the provider or project `AGENTS.md` would couple every agent-sandbox run to one convention and narrow portability. The replacement work is to rewrite the coding-agent skills so fewer procedures require conventions they do not own, without making any convention mandatory at runtime.
+
+**Objective:** greatly reduce coupling across coding-agent prompts and skills, so each procedure names only the conventions its own work cannot run without, and shared conventions are handled through the step that owns them rather than through every caller.
+
+**Scope:** the shipped `workflow/coding-agent/` prompts and skills, especially the remaining `## Project conventions` blocks, direct cross-skill references, and delegation paths such as `wrapup`, `scope`, `plan`, `sidequest`, `iter`, `milestone-start`, `milestone-close`, `roadmap-maintenance`, and the review shells. The rewrite decides which procedures need a convention directly, which delegate to an owning procedure, and which rules move to the owning skill.
+
+**Reopens when:** the operator wants a coding-agent skill-surface rewrite, or a concrete coupling blocks a portable project workflow.
