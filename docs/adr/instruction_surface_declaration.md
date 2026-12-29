@@ -12,7 +12,20 @@
 | R4 | Every finding row is bound | each finding row names a fixture and a mutation id the catalog carries, and the taxonomy renders the table (2026-12-17) |
 | R5 | A model has one source and the document renders it | `tests/model/reach/` states the model, `## Reach` renders its finding table, and a gate holds the render equal (2026-12-03) |
 | R6 | A model input the gate cannot read fails the gate | the gate hands `check_model` each input as text or absent, an absent input is a finding, and an override that cannot be read throws naming its flag and path (2026-12-19) |
-| R7 | A shipped instruction resolves a path-shaped code-span word in a base its reader holds | the bases are the runtime contexts, the file's own directory and the project layout (`devlog/`, `docs/`, `.agents/`, `tests/`); the span form is judged by the union, links by every context (2026-12-27) |
+| R7 | A shipped instruction resolves a path-shaped code-span word in a base its reader holds | the bases are the runtime contexts and the file's own directory; the span form is judged by the union, links by every context (2026-12-27) |
+
+## 2026-12-27 -- The span-path base is the reader's context and the file's own directory
+
+**Decision:** the project-layout base is removed. A shipped instruction resolves a path-shaped code-span word in the runtime contexts of the file or in the file's own directory; a folder the workflow's conventions install is no longer a base, so a shipped instruction names a record or a convention rather than a folder path.
+
+**Evidence:** a trim pass over the 81 citations that needed the base removed all but two as surplus prose: 52 named a project convention's content folder beside the convention itself, 7 named a repository-only artefact (citation registry, extension tests, this repository's development document), and the rest were parenthetical skill-file paths redundant with the convention or runbook name. The two survivors stated a root a shipped skill installs: `initialize`'s skill root and the `.agents` folder `setup-model-recommendations` writes its file into; each now states the root in prose without a path-shaped word, and `setup-model-recommendations`'s description loses this repository's absolute path.
+
+**Rejected alternatives.**
+
+- *Declare the conventions' installed layout as data and let the rule read it* - intent. A project-owned convention chooses its own folder and the shipped stubs ask the project to pick one; no shipped declaration can promise a folder that every provisioned project has.
+- *Keep `scripts/` in the base* - execution. No image row ships `scripts/`, so a cited script is one the reader can run only where the project supplies it.
+
+**Edge cases / drivers:** a token that resolves in neither the runtime contexts nor the file's own directory is a finding when it exists in the repository tree; a token that names nothing in the tree (a branch, a placeholder) is not a citation.
 
 ## 2026-12-27 -- The base excludes `scripts/`, and dispatch ships with its skill
 
@@ -21,6 +34,8 @@
 **Evidence:** after dropping `scripts/` the gate reports seventeen citations in eleven instruction files; the only one with a shipped implementation was dispatch, which the skill now carries.
 
 **Edge cases / drivers:** a script the image ships is cited at its runtime path (`/opt/sandbox/lib/dispatch/cli.ts` before the move; the skill-relative `scripts/dispatch/cli.ts` now).
+
+**Correction 2026-12-27:** the project-layout base is gone; see the entry above.
 
 ## 2026-12-27 -- A shipped instruction names no repository-only path
 
@@ -36,6 +51,8 @@
 **Edge cases / drivers:** a token outside the tree is not a citation (a branch name, an example, a placeholder); a path under the project layout is permitted; a reference document is outside the cells sources.
 
 **Correction 2026-12-27:** `scripts/` is not in the project layout; the entry above drops it and rewrites the citations it permitted.
+
+**Correction 2026-12-27:** the project-layout base is gone; the bases are the runtime contexts and the file's own directory.
 
 ## 2026-12-19 -- A model input that cannot be read is a finding, not a clean pass
 

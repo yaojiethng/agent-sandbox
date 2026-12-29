@@ -457,7 +457,6 @@ CASES.span_path_repo_only = () => {
 CASES.span_path_permitted_forms = () => {
   const file = "src/reasoning/agent/skills/note/SKILL.md";
   const cases = [
-    ["project layout", "Read `devlog/roadmap.md`.\n"],
     ["sibling", "Read `references/x.md`.\n"],
     ["not a path", "Branch `feat/topic-x`.\n"],
     ["runtime", "Run `/opt/workflow/agent/modules/note/SKILL.md`.\n"],
@@ -466,7 +465,9 @@ CASES.span_path_permitted_forms = () => {
     const out = span_findings(file, text);
     assert(!out.includes("unreachable-span-path"), label + " is permitted: " + out);
   }
-  return "project layout, sibling, runtime and non-path tokens are permitted";
+  const layout = span_findings(file, "Read `devlog/roadmap.md`.\n");
+  assert(layout.includes("unreachable-span-path: devlog/roadmap.md"), "a project-folder path is a finding: " + layout);
+  return "sibling, runtime and non-path tokens are permitted; a project-folder path is not";
 };
 
 CASES.span_path_reference_doc_is_exempt = () => {

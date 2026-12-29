@@ -47,7 +47,7 @@ resolve(context, target):
 
 **The span-path bases.**
 
-For a shipped instruction file `f` the reader holds the bases `B(f) = PROJECT_LAYOUT union {dir(f)} union R(f)`, where `PROJECT_LAYOUT` is the folder prefixes the workflow conventions install (`devlog/`, `docs/`, `.agents/`, `tests/`), `dir(f)` is the file's own directory, and `R(f)` is the repository path each runtime context of `f` resolves a token to. A path-shaped code-span word `t` of `f` with `t in P` is permitted when it resolves in some base in `B(f)`; otherwise it is a finding. A token outside `P` is not a citation and the rule does not see it.
+For a shipped instruction file `f` the reader holds the bases `B(f) = {dir(f)} union R(f)`, where `dir(f)` is the file's own directory and `R(f)` is the repository path each runtime context of `f` resolves a token to. A path-shaped code-span word `t` of `f` with `t in P` is permitted when it resolves in some base in `B(f)`; otherwise it is a finding. A token outside `P` is not a citation and the rule does not see it.
 
 **The laws.**
 

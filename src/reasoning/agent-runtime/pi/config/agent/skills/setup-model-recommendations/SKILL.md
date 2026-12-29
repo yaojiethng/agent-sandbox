@@ -1,13 +1,13 @@
 ---
 name: setup-model-recommendations
-description: Read and write the project's role-to-model recommendations at /home/agentuser/sandbox/.agents/model-recommendations.md, exactly as the operator states them. Writes only when the operator asks. Never detects, probes, or invokes a model. Use for /setup-model-recommendations, "initialize model recommendations", "set the role models", or when a dispatch reports an uninitialized role.
+description: Read and write the project's role-to-model recommendations file, exactly as the operator states them. Writes only when the operator asks. Never detects, probes, or invokes a model. Use for /setup-model-recommendations, "initialize model recommendations", "set the role models", or when a dispatch reports an uninitialized role.
 ---
 
 # Setup model recommendations
 
 Write `model-recommendations.md`, the single source of truth for the role-to-model recommendations this project dispatches by.
 
-The operator owns the values. The agent is an interface to them: it reads the file and writes what the operator says, and nothing else. The file is committed at `.agents/model-recommendations.md`, so an edit there is a reviewable change and pi never rewrites it on its own.
+The operator owns the values. The agent is an interface to them: it reads the file and writes what the operator says, and nothing else. The file is committed in the project's `.agents` folder, so an edit there is a reviewable change and pi never rewrites it on its own.
 
 Nothing here validates a model. A model id is a fact about the operator's accounts, and this skill has no way to check one that does not spend a request or read a catalogue that drifts. An id that does not exist is discovered at dispatch, where the failure is attributed to the route, and the run reports it.
 

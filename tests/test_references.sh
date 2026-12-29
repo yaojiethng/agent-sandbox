@@ -222,13 +222,14 @@ test_a_repository_path_in_an_instruction_file_is_flagged() {
   assert_contains "$SCAN_OUT" 'state the rule' 'the finding states the handling'
 }
 
-test_a_project_layout_span_path_is_clean() {
+test_a_project_layout_span_path_is_flagged() {
   local dir; dir="$(fixture span_path_layout)"
   mkdir -p "$dir/devlog"
   printf '# roadmap\n' > "$dir/devlog/roadmap.md"
   printf '# Doc\n\nRead `devlog/roadmap.md`.\n' > "$dir/src/reasoning/agent/skills/notes.md"
   WORK="$dir"; scan
-  assert_rc 0 "$SCAN_RC" 'a project-layout path is permitted'
+  assert_rc 1 "$SCAN_RC" 'a project-layout path fails'
+  assert_contains "$SCAN_OUT" 'unreachable-span-path: devlog/roadmap.md' 'the path is reported'
 }
 
 test_a_span_path_that_resolves_nowhere_is_clean() {
@@ -250,7 +251,7 @@ test_a_reference_doc_may_name_a_repository_path() {
 
 run_test test_a_document_with_no_reference_is_clean
 run_test test_a_repository_path_in_an_instruction_file_is_flagged
-run_test test_a_project_layout_span_path_is_clean
+run_test test_a_project_layout_span_path_is_flagged
 run_test test_a_span_path_that_resolves_nowhere_is_clean
 run_test test_a_reference_doc_may_name_a_repository_path
 run_test test_an_absent_skill_is_named
