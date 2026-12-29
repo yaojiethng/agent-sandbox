@@ -15,7 +15,7 @@ Run a plan session for planning and design work. Run `/iter` for feature work.
 
 Read each convention below at `.agents/skills/<name>/SKILL.md`; if one is missing or holds the seeded stub, skip the arm that reads it and report the skipped arm. Raise only a convention the procedure cannot run without.
 
-- `task-list`, `decision-records`
+- `decision-records`
 
 ## Orient
 
@@ -57,7 +57,7 @@ Route the interview result to a write-back target. Choose one: a written report 
 
 ## Write back
 
-Write the plan to the confirmed target: decisions and ADRs. The decomposition into iterations is not written here. Hand it to [`scope.md`](scope.md), whose brief carries the work table, and let the close file it per the project's `task-list` convention. Apply the binding rules in [`iteration_protocol.md`](/opt/sandbox/docs/reference/iteration_protocol.md) [Iteration Invariants](/opt/sandbox/docs/reference/iteration_protocol.md#iteration-invariants), the project's `task-list` and `decision-records` conventions. When one decision crosses several `roadmap.md` rows, run a propagation checklist per [`propagation-check`](/opt/workflow/agent/skills/propagation-check/SKILL.md).
+Write the plan to the confirmed target: decisions and ADRs. The decomposition into iterations is not written here. Hand it to [`scope.md`](scope.md), whose brief carries the work table, and let the close file it per the project's conventions. Apply the binding rules in [`iteration_protocol.md`](/opt/sandbox/docs/reference/iteration_protocol.md) [Iteration Invariants](/opt/sandbox/docs/reference/iteration_protocol.md#iteration-invariants) and the project's `decision-records` convention. When one decision crosses several `roadmap.md` rows, run a propagation checklist per [`propagation-check`](/opt/workflow/agent/skills/propagation-check/SKILL.md).
 
 Stop and wait: a plan is complete when the operator confirms the written plan.
 

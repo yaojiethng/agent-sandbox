@@ -9,12 +9,6 @@ argument-hint: "<what the sidequest does - required>"
 
 **Scope:** an operator-directed work item raised while an iteration is open. The runbook pauses the open iteration and runs the standard lifecycle at the sidequest's own grain. It owns the interruption and the return; the lifecycle steps are [`/iter`](iter.md)'s and [`/wrapup`](wrapup.md)'s, and the invariants are [`iteration_protocol.md`](/opt/sandbox/docs/reference/iteration_protocol.md#sidequests)'s.
 
-## Project conventions
-
-Read each convention below at `.agents/skills/<name>/SKILL.md`; if one is missing or holds the seeded stub, skip the arm that reads it and report the skipped arm. Raise only a convention the procedure cannot run without.
-
-- `task-list`, `decision-records`
-
 ## When to use
 
 - A task inside the open iteration's scope is that iteration's work. Amend the scope; do not open a sidequest.
@@ -47,7 +41,7 @@ Present the pre-close summary and wait for the release gate, per `/iter` Step 7 
 
 Run the consolidated close from [`/wrapup`](wrapup.md), as `/iter` Steps 8-9 do; the close hands the sidequest's single delivery commit to [`/commit`](commit.md).
 
-**Roadmap write-back.** A durable outcome raises a roadmap row and marks it `[x]` in the sidequest's own close commit, per the project's `task-list` convention. A fix, check or record that belongs in no roadmap row states that as the write-back outcome; the step is never skipped.
+The `/wrapup` close performs the write-back, including any roadmap row, per the project's conventions.
 
 ## Return
 

@@ -9,12 +9,6 @@ argument-hint: "[the rough ask - required]"
 
 **Scope:** the four questions, and the one brief they rewrite the ask into. `/scope` writes the brief and nothing else.
 
-## Project conventions
-
-Read each convention below at `.agents/skills/<name>/SKILL.md`; if one is missing or holds the seeded stub, skip the arm that reads it and report the skipped arm. Raise only a convention the procedure cannot run without.
-
-- `task-list` - the work row a brief carries.
-
 ## When to use
 
 An ask that needs decisions resolved before it can be written is [`plan.md`](plan.md)'s. Work already scoped and waiting to run is [`iter.md`](iter.md)'s.
@@ -51,7 +45,7 @@ A brief is executable when it carries:
 - the material to start from, with the path or command that produced it;
 - the method, as instruments rather than intentions;
 - the check that proves the result, as the artifact a reviewer reruns;
-- the work rows, when the work is more than one iteration: one row per iteration, naming the iteration, its commit type and the owned files, in the form `task-list` states.
+- the work rows, when the work is more than one iteration: one row per iteration, naming the iteration, its commit type and the owned files.
 
 ## Hand off
 
